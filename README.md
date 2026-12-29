@@ -14,7 +14,7 @@ A web client and grid-based virtual tabletop for [Lancer](https://massif-press.i
 >
 > This is a retired attempt to build a fully rules-adjudicated VTT for Lancer. In building and using it, I discovered that a good VTT should default to letting users edit the state of combat freely, with scripting as a utility layer on top. This VTT does the opposite: it enforces RAW, and doing anything outside of RAW means going through clunky escape hatches. This would not be prohibitive to fix.
 >
-> The most valuable contribution of this repo, I believe, is **[an engine and DSL for arbitrating the rules of Lancer](#the-rules-engine-and-dsl)**, along with code written in that DSL for many of Lancer's hulls, weapons, and items. It is also designed to be extensible: a Lancer content pack can have an analogous lancer-vtt data pack that adds DSL code to make all the new items work in the engine.
+> The most valuable contribution of this repo, I believe, is **[an engine and DSL for arbitrating the rules of Lancer](#the-rules-engine-and-dsl)**, along with code written in that DSL for many of Lancer's chassis, weapons, and items. It is also designed to be extensible: a Lancer content pack can have an analogous lancer-vtt data pack that adds DSL code to make all the new items work in the engine.
 >
 > I expect that [Lancer Tactics](https://wick.itch.io/lancer-tactics) has more complete solutions to all of these problems, but it's closed source! So if you're looking for something like that but open, this may be a good place to start.
 
