@@ -2,7 +2,7 @@
 
 A web client and grid-based virtual tabletop for [Lancer](https://massif-press.itch.io/corebook-pdf), with an engine that adjudicates the rules.
 
-![The world of Aubade as a slowly turning 3D planet, its atmosphere streaming away in the stellar wind](docs/screenshots/planet-aubade.jpg)
+![The green world of Verdigris as a slowly turning 3D planet, shown between fights](docs/screenshots/planet-verdigris.jpg)
 
 ## A note from Ben
 
@@ -25,7 +25,7 @@ A web client and grid-based virtual tabletop for [Lancer](https://massif-press.i
 | | |
 |---|---|
 | ![The cliffside map at the start of a turn](docs/screenshots/forest.jpg) | ![The foundry map, with mechs in repair gantries around a reactor](docs/screenshots/foundry.jpg) |
-| ![The green world of Verdigris, shown between fights](docs/screenshots/planet-verdigris.jpg) | |
+| ![The world of Aubade, its atmosphere streaming away in the stellar wind](docs/screenshots/planet-aubade.jpg) | |
 
 ## The rules engine and DSL
 
