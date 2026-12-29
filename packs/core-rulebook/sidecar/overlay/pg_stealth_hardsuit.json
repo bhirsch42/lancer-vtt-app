@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Invisible",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Invisible",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "on": "damage"
+    }
+  ],
+  "id": "pg_stealth_hardsuit"
+}

@@ -1,0 +1,83 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "bind": "beckon",
+          "count": 1,
+          "on_hit": [
+            {
+              "amount": {
+                "add": 2,
+                "rolled": "beckon"
+              },
+              "ap": true,
+              "dtype": "energy",
+              "op": "damage",
+              "target": "self"
+            }
+          ],
+          "op": "roll",
+          "sides": 6,
+          "threshold": 1
+        },
+        {
+          "op": "teleport",
+          "swap": "target",
+          "who": "self"
+        }
+      ],
+      "key": "beckon",
+      "kind": "invade_option",
+      "label": "Beckon",
+      "when": {
+        "op": "and",
+        "preds": [
+          {
+            "capability": "structureTrack",
+            "op": "has_capability",
+            "who": "target"
+          },
+          {
+            "cmp": ">=",
+            "op": "size_vs",
+            "relativeTo": "self",
+            "who": "target"
+          },
+          {
+            "op": "can_swap",
+            "relativeTo": "target",
+            "who": "self"
+          }
+        ]
+      }
+    },
+    {
+      "effect": [
+        {
+          "as": "partner",
+          "effect": [
+            {
+              "dist": 3,
+              "op": "forced_move",
+              "target": "partner",
+              "toward": "target"
+            }
+          ],
+          "in": {
+            "exclude_origin": true,
+            "origin": "target",
+            "select": "character",
+            "shape": "disk",
+            "size": 3
+          },
+          "op": "for_each"
+        }
+      ],
+      "key": "summon",
+      "kind": "invade_option",
+      "label": "Summon"
+    }
+  ],
+  "id": "ms_beckoner"
+}

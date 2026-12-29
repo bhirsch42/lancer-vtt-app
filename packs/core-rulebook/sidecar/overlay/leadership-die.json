@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "delta": -1,
+          "key": "leadership_die",
+          "op": "add_resource",
+          "target": "self"
+        },
+        {
+          "op": "remove_status",
+          "status": "Leadership Die",
+          "target": "self"
+        },
+        {
+          "dice": {
+            "count": 1,
+            "sides": 6
+          },
+          "op": "reduce_pending_damage"
+        }
+      ],
+      "kind": "triggered",
+      "on": "damage",
+      "optional": true
+    }
+  ],
+  "id": "Leadership Die"
+}

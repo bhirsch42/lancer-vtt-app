@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "ap": true,
+          "burstRadius": 1,
+          "damage": 3,
+          "damageType": "energy",
+          "groupId": "thermite_charge",
+          "name": "Thermite Charge",
+          "objectDamage": 10,
+          "op": "deploy_mine",
+          "saveAxis": "engineering",
+          "trigger": "remote"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "pg_thermite_charge"
+}

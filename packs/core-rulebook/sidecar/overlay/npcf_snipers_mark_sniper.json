@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "effect": [
+        {
+          "op": "remove_status_from_source",
+          "status": "Sniper's Mark"
+        },
+        {
+          "op": "add_status",
+          "status": "Sniper's Mark",
+          "target": "target",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_snipers_mark_sniper"
+}

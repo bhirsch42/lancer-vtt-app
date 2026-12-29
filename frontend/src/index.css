@@ -1,0 +1,679 @@
+/*
+ * Baseline reset — a port of Tailwind v4's Preflight. The ENTIRE brutalist stylesheet
+ * is authored on top of this normalization (border-box everywhere, zeroed
+ * margins/padding, `border: 0 solid`, form controls inheriting font/color, buttons
+ * resetting their UA chrome, media elements as block). Drop any of it and every padded
+ * surface silently reflows (content-box overflow) while UA margins/headings come back —
+ * none of which typecheck/build/test would catch, so keep this in sync with the rules
+ * the hand-CSS assumes.
+ *
+ * Wrapped in `@layer base` to reproduce Preflight's cascade behavior: it lived inside
+ * `@layer base`, so ANY unlayered author rule — regardless of specificity or source
+ * order — always won over it (unlayered beats layered, full stop, per the CSS cascade
+ * spec). The straight element/attribute-selector port below
+ * sits at (0,1,0)/(0,2,0) specificity, which TIES or beats single-class author rules
+ * like `.be-btn-primary`/`.gms-login-btn` and wins on source order when unlayered —
+ * silently stripping button borders/fills app-wide. The rest of this stylesheet
+ * (brand theme, component classes) stays unlayered so it keeps winning automatically;
+ * don't move component CSS into this layer.
+ */
+@layer base {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+  html {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+  }
+  body {
+    min-height: 100vh;
+    line-height: inherit;
+  }
+  /* Headings and font-weight inherit from their surroundings (Preflight zeroes UA sizing). */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  /* Lists carry no UA markers/indent — the hand-CSS adds them back where wanted. */
+  ol,
+  ul,
+  menu {
+    list-style: none;
+  }
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  b,
+  strong {
+    font-weight: bolder;
+  }
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 1em;
+  }
+  /* Form controls inherit the surrounding typography instead of the UA defaults. */
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    background: transparent;
+  }
+  button,
+  [type="button"],
+  [type="reset"],
+  [type="submit"] {
+    -webkit-appearance: button;
+    appearance: button;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+  :disabled {
+    cursor: default;
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::placeholder {
+    opacity: 1;
+    color: color-mix(in oklab, currentColor 50%, transparent);
+  }
+  /* Media elements are block and never overflow their container. */
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    display: block;
+    vertical-align: middle;
+  }
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+}
+
+/* Brand theme — the app's dark palette, read live via `var(--color-*)` throughout the
+   brutalist CSS and the shells. */
+:root {
+  --color-bg: #0c0e14;
+  --color-panel: #151926;
+  /* A raised credential surface — the laminate face of the license card and the
+     editor's section cards sit a step above `panel`. */
+  --color-panel-2: #1b2032;
+  --color-line: #242a3d;
+  --color-ink: #e6e9f2;
+  --color-muted: #8b93ab;
+  --color-accent: #ff7a3c;
+  /* The accent dimmed for the credential edge glow / hairline rules — a faint
+     ember the eye reads as "authenticated", not a second loud colour. */
+  --color-accent-dim: #ff7a3c40;
+  --color-ok: #3ad29f;
+  --color-warn: #f0c14b;
+  --color-err: #ff5d5d;
+
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /*
+   * The **editor design language** as CSS custom properties. The kit + the pilot's-license
+   * surface read their accent from `--editor-accent` (and its dim) rather than hardcoding
+   * `--color-accent`. This is the theme-variable seam: a manufacturer re-skin sets
+   * `--editor-accent` on a wrapper and the whole kit recolours WITHOUT forking a component.
+   * The default is the brand ember; a manufacturer overrides it locally.
+   */
+  --editor-accent: var(--color-accent);
+  --editor-accent-dim: var(--color-accent-dim);
+}
+
+/* App-wide background/text/font. */
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+}
+
+/* A Font Awesome icon (`lib/Icon.tsx`): a 1em square in the text colour, sitting on the baseline
+   the way the glyph it replaced did. */
+.icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+/* An icon beside a label's text: before it (`icon-lead`) or after it (`icon-trail`). A margin, not a
+   typed space, so the gap survives a flex parent (which drops whitespace-only text around an icon). */
+.icon-lead {
+  margin-right: 0.45em;
+}
+.icon-trail {
+  margin-left: 0.4em;
+}
+
+/*
+ * The credential laminate texture — a faint diagonal scanline + a corner grid the
+ * license card and the editor shell carry, so the surfaces read as an authenticated
+ * in-universe ID rather than a generic dark card. Applied via `.editor-laminate`.
+ */
+.editor-laminate {
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 7px,
+      color-mix(in srgb, var(--editor-accent) 4%, transparent) 7px 8px
+    );
+}
+
+/* The authentication-stamp ring — the "VERIFIED ⬡ OMNINET" badge edge. */
+.editor-stamp {
+  border-color: var(--editor-accent);
+  color: var(--editor-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--editor-accent) 20%, transparent) inset;
+}
+
+/*
+ * The sweep banner (`lib/SweepBanner.tsx`): combat's side-change banner and the FULL REPAIR FX. A
+ * band of light rather than a slab: its left and right edges fade to transparent (a mask, so the
+ * fade covers the background, the rules and the glow alike), a sheen travels across it, and it
+ * slides in from `--sweep-from`, holds, and fades. The caller positions it (`top`, `position`) and
+ * colours it (`--sweep-bg`). Under reduced motion it only fades.
+ */
+.lvtt-sweep {
+  left: 50%;
+  width: min(1100px, 94%);
+  padding: 14px 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%) no-repeat, var(--sweep-bg, #111);
+  background-size: 40% 100%, 100% 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
+  animation: lvtt-sweep var(--sweep-ms, 1.5s) ease-out both;
+}
+.lvtt-sweep::before,
+.lvtt-sweep::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.lvtt-sweep::before {
+  top: 3px;
+}
+.lvtt-sweep::after {
+  bottom: 3px;
+}
+.lvtt-sweep-text {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: 4px;
+}
+.lvtt-sweep-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  opacity: 0.85;
+}
+@keyframes lvtt-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(-50% + var(--sweep-from, 0px)));
+    background-position: -60% 0, 0 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%);
+    background-position: 160% 0, 0 0;
+  }
+}
+@keyframes lvtt-sweep-fade {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(-50%);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lvtt-sweep {
+    animation-name: lvtt-sweep-fade;
+  }
+}
+/* FULL REPAIR (the `full-repair` FX): bigger, over everything, in the GMS accent. */
+.lvtt-fx-fullrepair {
+  position: fixed;
+  top: 36%;
+  z-index: 60;
+  --sweep-ms: 2.4s;
+  --sweep-from: -120px;
+  --sweep-bg: linear-gradient(90deg, #2a0e04, #b8461a 30%, #ffb27a 50%, #b8461a 70%, #2a0e04);
+  padding: 22px 0 18px;
+}
+.lvtt-fx-fullrepair .lvtt-sweep-text {
+  font-size: 44px;
+  letter-spacing: 10px;
+}
+
+/*
+ * There are no route loading / auth-gate shells here. Every loading / connecting / link-lost
+ * state renders the GMS//OS interstitial — `routes/home/GmsBootScreen.tsx` +
+ * `routes/home/gms-boot.css` — which wears the brutalist window chrome (`.gms-card` +
+ * `.gms-titlebar`) rather than a soft-edged panel. Don't reintroduce a generic loading card
+ * here; add the state to `GmsBootScreen` instead.
+ */
+
+/*
+ * GM directives on a player's screen (`DirectiveOverlay`, useGameEffects.tsx). Prefixed
+ * (`lvtt-fx-*`, `lvtt-directive-*`, `lvtt-banner-*`) so the generic names don't clobber shared chrome.
+ *
+ * CUES are one-shot and fire-and-forget (`game_fx`). Each has two halves: an overlay element
+ * DirectiveOverlay mounts for the cue's lifetime, and a motion on the app root (`#root` wears
+ * `lvtt-fx-screen-<cue>` for the same span), so the whole screen moves under the overlay. Durations
+ * MUST match `FX_MS` in useGameEffects.tsx, which unmounts both: glitch 700ms, impact 500ms,
+ * shake 450ms.
+ *
+ * TRANSMISSIONS are the standing banner, persisted and re-shown on relink, in one of three tones.
+ * None takes a click, so the board under a banner stays playable.
+ */
+.lvtt-directive-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+}
+
+/* GLITCH: the screen jumps in hard steps, three tear bands invert what's under them, a chroma wash
+   rides on top, and a terminal line flickers. */
+@keyframes lvtt-fx-jolt {
+  0% { transform: none; }
+  10% { transform: translate(-14px, 0) skewX(-4deg); }
+  22% { transform: translate(9px, 2px); }
+  30% { transform: none; }
+  44% { transform: translate(-5px, -2px) skewX(3deg); }
+  58% { transform: translate(18px, 0); }
+  66% { transform: none; }
+  80% { transform: translate(-3px, 0); }
+  100% { transform: none; }
+}
+.lvtt-fx-screen-glitch {
+  animation: lvtt-fx-jolt 700ms steps(1) forwards;
+}
+/* A tear inverts what is under it where the compositor honours backdrop-filter; its own tinted
+   slab and chroma edges keep it readable where it doesn't (headless software rendering). */
+.lvtt-fx-tear {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(233, 230, 223, 0.22);
+  border-top: 2px solid rgba(95, 214, 208, 0.75);
+  border-bottom: 2px solid rgba(255, 74, 46, 0.75);
+  backdrop-filter: invert(1) hue-rotate(160deg) contrast(1.4);
+  animation: 700ms steps(1) forwards;
+}
+.lvtt-fx-tear-a {
+  height: 34px;
+  animation-name: lvtt-fx-tear-a;
+}
+.lvtt-fx-tear-b {
+  height: 12px;
+  animation-name: lvtt-fx-tear-b;
+}
+.lvtt-fx-tear-c {
+  height: 70px;
+  animation-name: lvtt-fx-tear-c;
+}
+@keyframes lvtt-fx-tear-a {
+  0% { top: 12%; transform: translateX(0); }
+  20% { top: 41%; transform: translateX(-30px); }
+  45% { top: 8%; transform: translateX(24px); }
+  70% { top: 63%; }
+  100% { top: 63%; opacity: 0; }
+}
+@keyframes lvtt-fx-tear-b {
+  0% { top: 70%; }
+  15% { top: 22%; transform: translateX(40px); }
+  50% { top: 88%; }
+  75% { top: 35%; transform: translateX(-12px); }
+  100% { opacity: 0; }
+}
+@keyframes lvtt-fx-tear-c {
+  0% { top: -20%; }
+  30% { top: 52%; transform: translateX(12px); }
+  55% { top: -20%; }
+  85% { top: 30%; }
+  100% { opacity: 0; }
+}
+.lvtt-fx-chroma {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 74, 46, 0.18) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(0deg, transparent 0 1px, rgba(95, 214, 208, 0.14) 1px 3px);
+  animation: lvtt-fx-chroma 700ms steps(4) forwards;
+}
+@keyframes lvtt-fx-chroma {
+  0% { opacity: 0.9; transform: translateX(4px); }
+  50% { opacity: 0.6; transform: translateX(-6px); }
+  100% { opacity: 0; }
+}
+.lvtt-fx-sig {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 16px;
+  background: var(--brutalist-ink);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  animation: lvtt-fx-sig 700ms steps(1) forwards;
+}
+@keyframes lvtt-fx-sig {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  24% { opacity: 0; }
+  36% { opacity: 1; }
+  72% { opacity: 1; }
+  73% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* IMPACT: a scale punch on the screen plus a hot-white bloom that cools through GMS red. */
+@keyframes lvtt-fx-punch {
+  0% { transform: scale(1); }
+  6% { transform: scale(1.018); }
+  30% { transform: scale(0.996); }
+  100% { transform: scale(1); }
+}
+.lvtt-fx-screen-impact {
+  animation: lvtt-fx-punch 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lvtt-fx-impact {
+  background: radial-gradient(circle at 50% 50%, #fff 0%, #fff6ee 30%, rgba(192, 36, 15, 0.55) 75%, rgba(17, 17, 17, 0.7) 100%);
+  animation: lvtt-fx-bloom 500ms ease-out forwards;
+}
+@keyframes lvtt-fx-bloom {
+  0% { opacity: 0; }
+  5% { opacity: 0.96; }
+  22% { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+
+/* SHAKE: a heavy directional jolt that decays, with a hair of blur at the peak. The overlay element
+   carries nothing visible; the root moves. */
+@keyframes lvtt-fx-shake {
+  0% { transform: translate(0, 0); }
+  8% { transform: translate(-22px, 8px) rotate(-0.6deg); filter: blur(1.2px); }
+  20% { transform: translate(16px, -7px) rotate(0.4deg); filter: blur(0.6px); }
+  34% { transform: translate(-11px, 5px) rotate(-0.25deg); filter: none; }
+  50% { transform: translate(7px, -3px); }
+  68% { transform: translate(-3px, 2px); }
+  84% { transform: translate(1px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+.lvtt-fx-screen-shake {
+  animation: lvtt-fx-shake 450ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* The GM's open page sits above this layer (`shell.css`, `.shell--gm .shell-panel`), so with a narrow
+   or medium page open the line starts past it, over the visible stage (developer ruling,
+   2026-10-05): `--lvtt-gm-cover` is the strip plus the page. Unset, the line keeps its usual place;
+   players never set it, and a wide page leaves no stage to show it over. */
+:root:has(.shell--gm.shell--narrow) {
+  --lvtt-gm-cover: calc(68px + 384px);
+}
+:root:has(.shell--gm.shell--medium) {
+  --lvtt-gm-cover: calc(68px + 864px);
+}
+
+/* The standing banner, all tones: a fixed, click-through layer above the shell. */
+.lvtt-directive-banner {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+}
+.lvtt-directive-banner-text {
+  margin: 0;
+}
+.lvtt-directive-banner-img {
+  flex: none;
+  align-self: center;
+  max-height: 48px;
+  margin: 0 0 0 16px;
+}
+
+/* OMNINET: a message band across the top of the stage that wipes in, the line typing on after it.
+   Inset past the shell's rail (68px) and COMMS column (320px), so the band sits over the board. */
+.lvtt-banner-omni-band {
+  position: absolute;
+  left: calc(var(--lvtt-gm-cover, 68px) + 24px);
+  right: 344px;
+  top: 72px;
+  max-width: 960px;
+  min-height: 64px;
+  display: flex;
+  align-items: stretch;
+  background: var(--brutalist-ink);
+  box-shadow: var(--brutalist-shadow-lg);
+  animation: lvtt-banner-wipe 320ms steps(10) both;
+}
+.lvtt-banner-omni-tag {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 16px;
+  background: var(--brutalist-accent);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+.lvtt-banner-omni-sub {
+  opacity: 0.8;
+}
+.lvtt-banner-omni-text {
+  display: flex;
+  align-items: center;
+  padding: 8px 20px;
+  color: #e9e6df;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.2;
+  animation: lvtt-banner-wipe 900ms steps(32) 260ms both;
+}
+@media (max-width: 900px) {
+  .lvtt-banner-omni-band {
+    left: 16px;
+    right: 16px;
+  }
+}
+@keyframes lvtt-banner-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* ALERT: a hazard-striped red band across the middle that blinks three times, then holds, with the
+   rest of the screen dimmed behind it. */
+.lvtt-banner-alert {
+  display: flex;
+  flex-direction: column;
+  top: 38%;
+  bottom: auto;
+  min-height: 104px;
+  background: var(--brutalist-accent);
+  box-shadow: 0 0 0 9999px rgba(17, 17, 17, 0.35);
+  animation: lvtt-banner-alarm 900ms steps(1) both;
+}
+.lvtt-banner-hazard {
+  flex: none;
+  height: 12px;
+  background: repeating-linear-gradient(135deg, #f2b134 0 12px, var(--brutalist-ink) 12px 24px);
+}
+.lvtt-banner-alert-text {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px 12px calc(var(--lvtt-gm-cover, 0px) + 24px);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+@keyframes lvtt-banner-alarm {
+  0% { opacity: 1; }
+  16% { opacity: 0; }
+  32% { opacity: 1; }
+  48% { opacity: 0; }
+  64% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* NARRATION: letterbox bars close in; the line fades up in the lower bar. */
+.lvtt-banner-lb-top,
+.lvtt-banner-lb-bot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: #000;
+  animation: 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.lvtt-banner-lb-top {
+  top: 0;
+  height: 84px;
+  animation-name: lvtt-banner-lb-top;
+}
+.lvtt-banner-lb-bot {
+  bottom: 0;
+  min-height: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px 16px calc(var(--lvtt-gm-cover, 0px) + 24px);
+  animation-name: lvtt-banner-lb-bot;
+}
+.lvtt-banner-lb-line {
+  max-width: 900px;
+  color: #e9e6df;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.25;
+  text-align: center;
+  animation: lvtt-banner-fadeup 600ms ease-out 380ms both;
+}
+@keyframes lvtt-banner-lb-top {
+  from { transform: translateY(-100%); }
+  to { transform: none; }
+}
+@keyframes lvtt-banner-lb-bot {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes lvtt-banner-fadeup {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Reduced motion: nothing jolts, tears, wipes or blinks. Each cue and banner is a short fade; the
+   glitch keeps only its SIGNAL // RESYNC line so the cue still reads. */
+@keyframes lvtt-fx-fade {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes lvtt-banner-fadein {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lvtt-fx-screen-glitch,
+  .lvtt-fx-screen-impact,
+  .lvtt-fx-screen-shake {
+    animation: none;
+  }
+  .lvtt-fx-tear,
+  .lvtt-fx-chroma {
+    display: none;
+  }
+  .lvtt-fx-sig,
+  .lvtt-fx-impact {
+    animation: lvtt-fx-fade 500ms ease-out forwards;
+  }
+  .lvtt-fx-impact {
+    background: rgba(255, 246, 238, 0.35);
+  }
+  .lvtt-banner-omni-band,
+  .lvtt-banner-alert,
+  .lvtt-banner-lb-top,
+  .lvtt-banner-lb-bot {
+    animation: lvtt-banner-fadein 200ms ease-out both;
+  }
+  .lvtt-banner-omni-text,
+  .lvtt-banner-lb-line {
+    animation: none;
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "width": 40,
+  "height": 26,
+  "seed": "verdigris-canopy",
+
+  "difficult": 0.28,
+  "soft": 0.3,
+  "hard": 0.12,
+  "solid": 0.05,
+  "difficultCost": 2,
+
+  "rockScale": 6,
+  "vegScale": 9,
+  "marshScale": 11,
+  "octaves": 3,
+  "persistence": 0.5,
+
+  "regions": [
+    {
+      "id": "understory-north",
+      "rect": { "x": 7, "y": 0, "w": 21, "h": 9 },
+      "difficult": 0.45,
+      "soft": 0.42,
+      "hard": 0.22,
+      "solid": 0.08
+    },
+    {
+      "id": "understory-south",
+      "rect": { "x": 7, "y": 17, "w": 21, "h": 9 },
+      "difficult": 0.45,
+      "soft": 0.42,
+      "hard": 0.22,
+      "solid": 0.08
+    },
+    {
+      "id": "deep-east",
+      "rect": { "x": 37, "y": 0, "w": 3, "h": 26 },
+      "difficult": 0.45,
+      "soft": 0.4,
+      "hard": 0.25,
+      "solid": 0.1
+    },
+    {
+      "id": "game-trail",
+      "rect": { "x": 7, "y": 9, "w": 21, "h": 8 },
+      "difficult": 0.1,
+      "soft": 0.15,
+      "hard": 0.06,
+      "solid": 0
+    },
+    {
+      "id": "drop-site",
+      "rect": { "x": 1, "y": 9, "w": 6, "h": 8 },
+      "difficult": 0.05,
+      "soft": 0.1,
+      "hard": 0.05,
+      "solid": 0
+    },
+    {
+      "id": "shelf",
+      "rect": { "x": 28, "y": 9, "w": 9, "h": 8 },
+      "difficult": 0.05,
+      "soft": 0.15,
+      "hard": 0.22,
+      "solid": 0
+    }
+  ]
+}

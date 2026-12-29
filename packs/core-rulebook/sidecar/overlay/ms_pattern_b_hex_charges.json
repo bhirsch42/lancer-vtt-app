@@ -1,0 +1,68 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "on_fail": [
+                {
+                  "dice": {
+                    "count": 1,
+                    "sides": 6
+                  },
+                  "dtype": "explosive",
+                  "op": "extra_damage",
+                  "target": "target"
+                }
+              ],
+              "on_pass": [
+                {
+                  "dice": {
+                    "count": 1,
+                    "sides": 6
+                  },
+                  "dtype": "explosive",
+                  "half": true,
+                  "op": "extra_damage",
+                  "target": "target"
+                }
+              ],
+              "op": "force_save",
+              "stat": "agility"
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "select": "character",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "for_each"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "burstRadius": 1,
+          "damage": {
+            "count": 2,
+            "sides": 6
+          },
+          "damageType": "explosive",
+          "groupId": "hex_mine",
+          "name": "Explosive Mine",
+          "op": "deploy_mine",
+          "saveAxis": "agility"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_pattern_b_hex_charges"
+}

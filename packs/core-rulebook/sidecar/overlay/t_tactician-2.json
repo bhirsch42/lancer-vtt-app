@@ -1,0 +1,24 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "id": "higher_elevation",
+        "op": "gm_ruling",
+        "prompt": "Is {self} at a higher elevation than {target}?"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "ranged": true
+      },
+      "mod": {
+        "attackerAccuracy": 1,
+        "consumeResourceOnApply": {
+          "key": "t_tactician:2",
+          "max": 1
+        }
+      }
+    }
+  ],
+  "id": "t_tactician:2"
+}

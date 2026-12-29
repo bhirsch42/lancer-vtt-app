@@ -1,0 +1,92 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "on_turn",
+            "who": "self"
+          },
+          {
+            "op": "hostile_to",
+            "relativeTo": "attacker",
+            "who": "target"
+          },
+          {
+            "max": 3,
+            "op": "range_to",
+            "relativeTo": "self",
+            "who": "target"
+          }
+        ]
+      },
+      "consumeResourceOnApply": {
+        "key": "t_exemplar:1",
+        "max": 1,
+        "per": "own_turn"
+      },
+      "effect": [],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "declared"
+      },
+      "on": "attack"
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "on_turn",
+            "who": "self"
+          },
+          {
+            "op": "hostile_to",
+            "relativeTo": "attacker",
+            "who": "target"
+          },
+          {
+            "max": 3,
+            "op": "range_to",
+            "relativeTo": "self",
+            "who": "target"
+          }
+        ]
+      },
+      "consumeResourceOnApply": {
+        "key": "t_exemplar:1",
+        "max": 1,
+        "per": "own_turn"
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Exemplar's Mark",
+          "target": "target"
+        },
+        {
+          "op": "add_status",
+          "status": "Exemplar's Mark",
+          "target": "target",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "declared"
+      },
+      "name": "exemplar_mark",
+      "on": "attack",
+      "optInDefault": true,
+      "requiresOptIn": true
+    }
+  ],
+  "id": "t_exemplar:1"
+}

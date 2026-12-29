@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "tag": {
+          "name": "ordnance"
+        }
+      }
+    }
+  ],
+  "id": "tg_ordnance"
+}

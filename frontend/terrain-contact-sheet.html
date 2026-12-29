@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Dev-only terrain art contact sheet (projects/terrain-tile-art.md 3.5). Served by `vite` at
+     /terrain-contact-sheet.html; not a build input. Screenshot with frontend/e2e/shootTerrainContactSheet.ts. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Terrain contact sheet</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { background: #15130f; color: #e8e0cc; font: 14px/1.4 ui-monospace, monospace; margin: 24px; }
+      h2 { margin: 32px 0 4px; }
+      h3 { margin: 18px 0 6px; font-size: 14px; font-weight: 600; }
+      p { margin: 0 0 12px; color: #a9a08c; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; }
+      figure { margin: 0; }
+      figcaption { color: #a9a08c; font-size: 12px; }
+      canvas { display: block; }
+      .row canvas { width: 480px; height: 320px; }
+      .swatches figure { width: 208px; }
+      .swatches img { display: inline-block; margin-right: 4px; }
+      #landing-zone-2x canvas { width: 1760px; height: 1040px; }
+      #assets-1x canvas { width: 640px; height: 440px; }
+      #assets-2x canvas { width: 1280px; height: 880px; }
+    </style>
+  </head>
+  <body>
+    <h1>Terrain art contact sheet</h1>
+    <script type="module" src="/src/routes/home/terrainArt/contactSheet.ts"></script>
+  </body>
+</html>

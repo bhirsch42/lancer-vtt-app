@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": 1,
+        "saveScope": {
+          "cause": "prone"
+        }
+      }
+    },
+    {
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": 1,
+        "saveScope": {
+          "cause": "knockback"
+        }
+      }
+    }
+  ],
+  "id": "ms_stable_structure"
+}

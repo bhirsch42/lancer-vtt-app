@@ -1,0 +1,193 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "edef": 10,
+          "evasion": 10,
+          "groupId": "restock_drone",
+          "kind": "drone",
+          "name": "Restock Drone",
+          "op": "deploy_object",
+          "repeatable": true,
+          "sectionCount": 1,
+          "size": 0.5,
+          "statuses": [
+            {
+              "status": "Priming",
+              "until": {
+                "kind": "this_turn"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick",
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "has_status",
+          "status": "Priming",
+          "who": "target"
+        }
+      },
+      "effect": [
+        {
+          "bind": "restock_heat",
+          "count": 1,
+          "on_hit": [
+            {
+              "amount": {
+                "mult": -1,
+                "rolled": "restock_heat"
+              },
+              "op": "add_heat",
+              "target": "self"
+            }
+          ],
+          "op": "roll",
+          "sides": 6,
+          "threshold": 0
+        },
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "op": "remove_status",
+                  "status": "Immobilized",
+                  "target": "self"
+                }
+              ],
+              "id": "Immobilized",
+              "label": "Clear Immobilized",
+              "when": {
+                "op": "has_status",
+                "status": "Immobilized",
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "op": "remove_status",
+                  "status": "Impaired",
+                  "target": "self"
+                }
+              ],
+              "id": "Impaired",
+              "label": "Clear Impaired",
+              "when": {
+                "op": "has_status",
+                "status": "Impaired",
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "op": "remove_status",
+                  "status": "Jammed",
+                  "target": "self"
+                }
+              ],
+              "id": "Jammed",
+              "label": "Clear Jammed",
+              "when": {
+                "op": "has_status",
+                "status": "Jammed",
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "op": "remove_status",
+                  "status": "Lock On",
+                  "target": "self"
+                }
+              ],
+              "id": "Lock On",
+              "label": "Clear Lock On",
+              "when": {
+                "op": "has_status",
+                "status": "Lock On",
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "op": "remove_status",
+                  "status": "Shredded",
+                  "target": "self"
+                }
+              ],
+              "id": "Shredded",
+              "label": "Clear Shredded",
+              "when": {
+                "op": "has_status",
+                "status": "Shredded",
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "op": "remove_status",
+                  "status": "Slowed",
+                  "target": "self"
+                }
+              ],
+              "id": "Slowed",
+              "label": "Clear Slowed",
+              "when": {
+                "op": "has_status",
+                "status": "Slowed",
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "op": "remove_status",
+                  "status": "Stunned",
+                  "target": "self"
+                }
+              ],
+              "id": "Stunned",
+              "label": "Clear Stunned",
+              "when": {
+                "op": "has_status",
+                "status": "Stunned",
+                "who": "self"
+              }
+            }
+          ],
+          "prompt": "ms_restock_drone#condition"
+        },
+        {
+          "op": "reload",
+          "pick": "one",
+          "target": "self"
+        },
+        {
+          "op": "despawn",
+          "target": "target"
+        }
+      ],
+      "kind": "action",
+      "name": "Restock",
+      "usableBy": {
+        "side": "ally",
+        "within": 1
+      }
+    }
+  ],
+  "id": "ms_restock_drone"
+}

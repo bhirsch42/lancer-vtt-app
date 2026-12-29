@@ -1,0 +1,46 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "burstRadius": 1,
+          "groupId": "webjaw_snare",
+          "leaves": {
+            "evasion": 5,
+            "hp": 10,
+            "name": "Webjaw Snare"
+          },
+          "name": "Webjaw Snare",
+          "on_fail": [
+            {
+              "ap": true,
+              "dice": {
+                "count": 1,
+                "sides": 6
+              },
+              "dtype": "kinetic",
+              "op": "extra_damage",
+              "target": "target"
+            },
+            {
+              "op": "add_status",
+              "status": "Immobilized",
+              "target": "target",
+              "until": {
+                "edge": "start",
+                "kind": "turn",
+                "who": "source"
+              }
+            }
+          ],
+          "op": "deploy_mine",
+          "reach": "over",
+          "saveAxis": "hull"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_webjaw_snare"
+}

@@ -1,0 +1,27 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Forge Clamped",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Immobilized",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_forge_clamps"
+}

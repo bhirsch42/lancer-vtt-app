@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "check": "overheating",
+      "instead": {
+        "op": "reroll"
+      },
+      "kind": "replacement",
+      "name": "Reactor Stabilizer",
+      "on": "check"
+    }
+  ],
+  "id": "ms_reactor_stabilizer"
+}

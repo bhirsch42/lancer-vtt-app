@@ -1,0 +1,70 @@
+{
+  "effects": [
+    {
+      "activation": "free",
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "has_status",
+          "status": "Natural Camouflage",
+          "who": "self"
+        }
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Natural Camouflage",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Invisible",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        },
+        {
+          "message": "NATURAL CAMOUFLAGE is now ON (the marker status \"Natural Camouflage\" + INVISIBLE are both on the Monstrosity, until you take them off with the same feature). WHY THIS IS A GM TOGGLE AND NOT AUTOMATIC: RAW gates the Invisibility on \"while adjacent to any terrain or cover\", and NOTHING in the engine can answer that question. Every adjacency query there is measures COMBATANT footprint to COMBATANT footprint (`spatialAnswerer.ts`'s `adjacent` arm and the `adjacent_to` predicate both read `state.combatants[...]`); there is no combatant-to-terrain and no combatant-to-cover adjacency query anywhere, so an authored `{op:\"spatial\", rel:\"adjacent\"}` gate would silently default to FALSE and this trait would never fire at all. So YOU own the gate: turn it ON when the Monstrosity ends its move next to trees/rubble/a wall, and OFF the moment it steps into the open. Nothing will drop it for you (demand terrain_cover_adjacency_query). WHAT IS AUTOMATED once it is on: INVISIBLE is the real seeded status, not a label — every attack against the Monstrosity draws a 50% pre-roll miss coin, and it can Hide without cover. TWO MORE THINGS TO WATCH. (1) If the Monstrosity is already INVISIBLE from another source (a Burrower mutation, a GM stamp), firing this a second time strips THAT Invisible too — this toggle removes the status, it cannot tell whose it was. (2) THE SOFT-COVER HALF IS A SEPARATE, ALWAYS-ON MODIFIER CLAUSE AND IS NOT GATED BY THIS TOGGLE — it runs whether camouflage is on or off. What it does: whenever the engine's own cover fold settles the target's cover at SOFT (-1) on a ranged attack AGAINST the Monstrosity, it adds a further +1 Difficulty, so the attacker faces -2 in total — hard cover's number, exactly (Core p.325: \"and treats soft cover as hard cover\"). HONEST DIVERGENCE, AND THE ONE THING TO REMEMBER AT THE TABLE: this reproduces hard cover's ARITHMETIC, not its IDENTITY. There is no cover-quality facet on ModifierContribution and cover is computed engine-side before any authored modifier runs, so the recorded to_hit step still reports cover \"soft\". Anything that reads the cover DEGREE rather than the number — a future clause gated on cover \"hard\", hard cover's RAW flanking exception, hard cover blocking line of sight — still sees soft, and you adjudicate those by hand (demand cover_quality_upgrade_facet). The clause carries no advisory of its own, deliberately: an advisory rides the ATTACKER side of the fold (modifiers.ts, atkMods.advisories is its one read site), so on the attack this clause actually modifies — the Monstrosity is the TARGET — the text would be dropped unread, and on an attack it does NOT affect — the Monstrosity shooting at something else in soft cover — it would print as a false statement. This is where that disclosure is true, so this is where it lives.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "free",
+      "condition": {
+        "op": "has_status",
+        "status": "Natural Camouflage",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Natural Camouflage",
+          "target": "self"
+        },
+        {
+          "op": "remove_status",
+          "status": "Invisible",
+          "target": "self"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "kind": "modifier",
+      "match": {
+        "cover": "soft",
+        "family": "attack"
+      },
+      "mod": {
+        "targetAccuracy": -1
+      }
+    }
+  ],
+  "id": "npcf_natural_camouflage_monstrosity"
+}

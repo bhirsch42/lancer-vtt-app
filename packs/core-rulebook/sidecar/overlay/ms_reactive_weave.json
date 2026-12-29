@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Invisible",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        },
+        {
+          "dist": {
+            "stat": "speed"
+          },
+          "engagement": "stops",
+          "op": "move_spaces"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "brace",
+        "family": "action"
+      },
+      "on": "action"
+    }
+  ],
+  "id": "ms_reactive_weave"
+}

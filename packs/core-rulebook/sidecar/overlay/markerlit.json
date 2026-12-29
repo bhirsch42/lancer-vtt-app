@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Lock On",
+        "who": "self"
+      },
+      "kind": "modifier",
+      "mod": {
+        "deniesSoftCover": true
+      }
+    }
+  ],
+  "id": "Markerlit"
+}

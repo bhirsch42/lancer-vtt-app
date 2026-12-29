@@ -1,0 +1,40 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Impaired",
+          "target": "self"
+        },
+        {
+          "op": "remove_status",
+          "status": "Covering Fire Mark",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "distance": {
+          ">": 1
+        },
+        "family": "move"
+      },
+      "on": "move"
+    },
+    {
+      "effect": [],
+      "kind": "triggered",
+      "match": {
+        "distance": {
+          ">": 1
+        },
+        "family": "move"
+      },
+      "name": "covering_fire",
+      "on": "move",
+      "optional": true
+    }
+  ],
+  "id": "Covering Fire Mark"
+}

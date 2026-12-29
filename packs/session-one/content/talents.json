@@ -1,0 +1,89 @@
+[
+  {
+    "id": "t_field_analyst",
+    "name": "Field Analyst",
+    "description": "You’ve always been perceptive, able to analyze the flow of battle and come up with strategies on the spot. You’re the mastermind behind the scenes, helping your allies out in battle in various ways. From subtle nudges to your comrades when aiming their weapons to devising advanced firing solutions or tailor-made evasive patterns. With your support, any battle your allies find themselves in is sure to end in success.",
+    "terse": "Support your allies with your keen analysis of the battlefield.",
+    "ranks": [
+      {
+        "name": "Tactical Intelligence",
+        "description": "Whenever an allied character in line of sight misses with an attack, you know by how much it missed. Additionally, you gain the “Superior Intelligence” Reaction.",
+        "actions": [
+          {
+            "name": "Superior Intelligence",
+            "activation": "Reaction",
+            "frequency": "2/round",
+            "trigger": "An allied character in Line of Sight has rolled an Attack Roll.",
+            "detail": "You may add 1 to the attack roll. This may cause an attack to hit or to critically hit. Each attack roll can only be affected this way once."
+          }
+        ]
+      },
+      {
+        "name": "Information Handling",
+        "description": "Gain an Intel Die, a d6 starting at 1. <br>At the end of your turn, if you didn’t take any actions that affected a hostile character during that turn other than Scan, your Intel Die increases by 2 to a maximum of 6. <br>Whenever you use Superior Intelligence, you may increase the attack roll by the value of your Intel Die instead of by 1. Afterward, it is reset to 1. <br> Your Intel Die resets at the end of each scene.",
+        "counters": [
+          {
+            "id": "intel_die",
+            "name": "Intel Die",
+            "default_value": 1,
+            "min": 1,
+            "max": 6
+          }
+        ]
+      },
+      {
+        "name": "Active Interference",
+        "description": "Whenever a hostile character in line of sight hits with an attack, you know what they rolled. <br>You may also use \"Superior Intelligence\" when a hostile character in Line of Sight has rolled an Attack Roll. Instead of adding to the attack roll, you subtract from it in the same manner. Each attack roll can only be affected this way once.",
+        "actions": [
+          {
+            "name": "Active Interference",
+            "activation": "Reaction",
+            "frequency": "2/round",
+            "trigger": "A hostile character in Line of Sight has rolled an Attack Roll.",
+            "detail": "Subtract from the attack roll using your Intel Die value (or 1 without Intel Die). Each attack roll can only be affected this way once."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t_house_guard",
+    "name": "House Guard",
+    "terse": "Improve your ability to defend your allies.",
+    "description": "You fight at the side of your allies, your mech a bulwark that grants them unbreakable resolve and bolsters them up to greater glory.",
+    "ranks": [
+      {
+        "name": "Front Rank",
+        "description": "You count as adjacent when you are within Range 2 for the purposes of your effects on allied characters (from your traits, talents, systems, or weapons) that require adjacency to your mech.",
+        "active_effects": [
+          {
+            "name": "Front Rank",
+            "detail": "You count as adjacent when you are within Range 2 for the purposes of your effects on allied characters (from your traits, talents, systems, or weapons) that require adjacency to your mech."
+          }
+        ]
+      },
+      {
+        "name": "Greater Guardian",
+        "description": "Your mech gains the Guardian trait if it doesn’t already have it (adjacent allies can use your mech as hard cover). Guardian now additionally grants soft cover to all adjacent allies from all directions.",
+        "active_effects": [
+          {
+            "name": "Greater Guardian",
+            "detail": "Your mech gains the Guardian trait if it doesn’t already have it (adjacent allies can use your mech as hard cover). Guardian now additionally grants soft cover to all adjacent allies from all directions."
+          }
+        ]
+      },
+      {
+        "name": "Shield of the Legion",
+        "description": "1/round, when you reduce damage to an allied character, cancel an attack against them, or cause one to miss, you may deal 2 energy damage to the attacker and knock them Prone.",
+        "actions": [
+          {
+            "name": "Shield of the Legion",
+            "activation": "Reaction",
+            "frequency": "1/round",
+            "detail": "When you reduce damage to an allied character, cancel an attack against them, or cause one to miss, you may deal 2 energy damage to the attacker and knock them Prone."
+          }
+        ]
+      }
+    ]
+  }
+]

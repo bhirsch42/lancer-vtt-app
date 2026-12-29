@@ -1,0 +1,194 @@
+{
+ "ground-forest": {
+  "x": 0,
+  "y": 0,
+  "size": 512,
+  "repeat": 220
+ },
+ "ground-forest-alt": {
+  "x": 512,
+  "y": 0,
+  "size": 512,
+  "repeat": 170
+ },
+ "ground-dust": {
+  "x": 1024,
+  "y": 0,
+  "size": 512,
+  "repeat": 200
+ },
+ "ground-dust-alt": {
+  "x": 1536,
+  "y": 0,
+  "size": 512,
+  "repeat": 180
+ },
+ "ground-deck": {
+  "x": 2048,
+  "y": 0,
+  "size": 512,
+  "repeat": 160
+ },
+ "ground-deck-alt": {
+  "x": 2560,
+  "y": 0,
+  "size": 512,
+  "repeat": 200
+ },
+ "scrub": {
+  "x": 0,
+  "y": 512,
+  "size": 512,
+  "repeat": 110
+ },
+ "brush": {
+  "x": 512,
+  "y": 512,
+  "size": 512,
+  "repeat": 120
+ },
+ "bush": {
+  "x": 1024,
+  "y": 512,
+  "size": 512,
+  "repeat": 70
+ },
+ "bush-dark": {
+  "x": 1536,
+  "y": 512,
+  "size": 512,
+  "repeat": 70
+ },
+ "pebble-bed": {
+  "x": 2048,
+  "y": 512,
+  "size": 512,
+  "repeat": 90
+ },
+ "rock-light": {
+  "x": 2560,
+  "y": 512,
+  "size": 512,
+  "repeat": 70
+ },
+ "rock-dark": {
+  "x": 0,
+  "y": 1024,
+  "size": 512,
+  "repeat": 90
+ },
+ "scree": {
+  "x": 512,
+  "y": 1024,
+  "size": 512,
+  "repeat": 90
+ },
+ "mud": {
+  "x": 1024,
+  "y": 1024,
+  "size": 512,
+  "repeat": 140
+ },
+ "cliff": {
+  "x": 1536,
+  "y": 1024,
+  "size": 512,
+  "repeat": 150
+ },
+ "cliff-face": {
+  "x": 2048,
+  "y": 1024,
+  "size": 512,
+  "repeat": 60
+ },
+ "wall-face": {
+  "x": 2560,
+  "y": 1024,
+  "size": 512,
+  "repeat": 50
+ },
+ "metal-dark": {
+  "x": 0,
+  "y": 1536,
+  "size": 512,
+  "repeat": 80
+ },
+ "metal-bulk": {
+  "x": 512,
+  "y": 1536,
+  "size": 512,
+  "repeat": 120
+ },
+ "debris": {
+  "x": 1024,
+  "y": 1536,
+  "size": 512,
+  "repeat": 80
+ },
+ "mine-soil": {
+  "x": 1536,
+  "y": 1536,
+  "size": 512,
+  "repeat": 120
+ },
+ "acid": {
+  "x": 2048,
+  "y": 1536,
+  "size": 512,
+  "repeat": 150
+ },
+ "ledge": {
+  "x": 2560,
+  "y": 1536,
+  "size": 512,
+  "repeat": 140
+ },
+ "litter": {
+  "x": 0,
+  "y": 2048,
+  "size": 512,
+  "repeat": 110
+ },
+ "dry-soil": {
+  "x": 512,
+  "y": 2048,
+  "size": 512,
+  "repeat": 130
+ },
+ "dead-stalk": {
+  "x": 1024,
+  "y": 2048,
+  "size": 512,
+  "repeat": 60
+ },
+ "bark": {
+  "x": 1536,
+  "y": 2048,
+  "size": 512,
+  "repeat": 70
+ },
+ "bark-dark": {
+  "x": 2048,
+  "y": 2048,
+  "size": 512,
+  "repeat": 70
+ },
+ "bark-cap": {
+  "x": 2560,
+  "y": 2048,
+  "size": 512,
+  "repeat": 90
+ },
+ "lava": {
+  "x": 0,
+  "y": 2560,
+  "size": 512,
+  "repeat": 150
+ },
+ "oil": {
+  "x": 512,
+  "y": 2560,
+  "size": 512,
+  "repeat": 150
+ }
+}

@@ -1,0 +1,25 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "condition": {
+        "op": "adjacent_to",
+        "relativeTo": "target",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "partner": "self",
+          "status": "Argonaut Shield",
+          "target": "target",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_argonaut_shield"
+}

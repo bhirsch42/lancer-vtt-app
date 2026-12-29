@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "actor": "target",
+          "on_fail": [
+            {
+              "op": "add_status",
+              "status": "Clamp Bombs Attached",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            },
+            {
+              "message": "Clamp Bombs CLAMPED ON: at the end of the target's next turn they DETONATE for 1d6+3 AP Explosive damage to the target, and every character adjacent to the target takes half. The target can DISARM by voluntarily moving at least 4 spaces before the end of that turn. NOT AUTOMATED — the 'Clamp Bombs Attached' marker expires at that turn-end (the detonation moment); the GM rolls the detonation and rules the disarm (companion status entry not yet authored; demand damage_dice).",
+              "op": "advisory"
+            }
+          ],
+          "op": "force_save",
+          "stat": "engineering"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_clamp_bombs"
+}

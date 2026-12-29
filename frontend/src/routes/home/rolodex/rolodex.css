@@ -1,0 +1,1170 @@
+/* ---- CODEX — the campaign codex's dossier browser ----
+   Union paperwork, not wiki prose: a laminate band, stamped form fields and a numbered
+   RECORD list. The `rlx-` family is this page's alone (the home surfaces share a global stylesheet, so a
+   generic name would clobber shared chrome — see CLAUDE.md's styling convention). */
+
+/* ---- the shell: the index + the reader, side by side ----
+   `.rlx-shell` is ROLODEX.reg's own root, the direct child `.gms-content` mounts (see
+   `codex/CodexApp.tsx`) — "the codex root" Phase 8a's plan.md §6 Phase 8 names. Its real
+   HEIGHT comes as an inline style (`RolodexApp.tsx`'s `hostHeight` prop, measured by
+   `CodexApp.tsx`'s own `ResizeObserver` on `.gms-content`) rather than a plain CSS `height:
+   100%` — see `CodexApp.tsx`'s module doc for why a percentage doesn't resolve against
+   `.gms-content` (which carries only `max-height`, never an explicit `height`), all WITHOUT
+   touching `.gms-content` itself (untouched, shared shell CSS). `position: relative` is what
+   lets the `<860px` fold anchor `.rlx-spine` as an overlay to THIS box, not the viewport.
+   `container: codex / inline-size` is the fold mechanism this file and chart.css both
+   register under — CSS container queries, not viewport media queries, because the window is a
+   floating resizable card, not the viewport (plan.md §6 Phase 8's load-bearing constraint): a
+   docked half-screen window and a dragged-narrow window fold identically because both simply
+   change `.gms-content`'s measured width, which is what the container query reads.
+
+   `.rlx-spine` and `.rlx-main` each get their own `overflow-y: auto; min-height: 0` — Phase
+   8a also closes the "index and reader scroll together" gap earlier phases recorded
+   (Phase 5's handoff): each pane now scrolls independently within the shell's own bounded
+   height, rather than both riding one shared `.gms-content` scrollbar. */
+.rlx-shell {
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+  position: relative;
+  container: codex / inline-size;
+}
+.rlx-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.rlx-registry {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- the band ---- */
+
+.rlx-band {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid var(--gms-ink);
+  background: #f6f4ee;
+  padding: 10px 16px;
+  font-family: "JetBrains Mono", monospace;
+}
+.rlx-band-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--gms-ink);
+}
+.rlx-band-sub {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #8a877f;
+  margin-left: auto;
+}
+.rlx-band-back {
+  border: 2px solid var(--gms-ink);
+  background: #fff;
+  color: var(--gms-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.rlx-band-back:hover {
+  background: var(--gms-ink);
+  color: #fff;
+}
+/* The GM's SET AS BACKDROP on a place's file; pinned, it inverts to the accent. */
+.rlx-band-backdrop {
+  border-color: var(--brutalist-accent);
+  color: var(--brutalist-accent);
+}
+.rlx-band-backdrop:hover,
+.rlx-band-backdrop--on {
+  background: var(--brutalist-accent);
+  color: #fff;
+}
+.rlx-band-backdrop--on:hover {
+  background: var(--gms-ink);
+  border-color: var(--gms-ink);
+}
+/* With a file open beneath it the band reads as that file's registry stamp rather than a
+   list header — a slightly tighter laminate treatment. */
+.rlx-registry--viewing .rlx-band {
+  background: var(--brutalist-paper, #f6f4ee);
+}
+
+/* `.rlx-glyph` sizes `KindGlyph`'s SVG (the spine's row icon, a brief card's glyph) —
+   shared across both, so it stays here even though the file card's own portrait cell (which
+   used to be its third caller) is gone: Phase 5 replaced it with the identity plate below,
+   which is procedural (hex + accent initial), never portrait art. `art` is authored on zero
+   entries in the served seed, so a portrait frame would have rendered an empty rectangle on
+   every file. */
+.rlx-glyph {
+  width: 62%;
+  height: 62%;
+}
+
+/* The affiliation stamp — a boxed mono chip, the closest thing this window has to a
+   rubber stamp. `???` (an entry the table can't place) wears the same box deliberately:
+   it is a filed value, not a missing one. (This is the FILE CARD's chip, one colour-neutral
+   box for every affiliation.) */
+.rlx-chip {
+  border: 2px solid var(--gms-ink);
+  background: #fff;
+  color: var(--gms-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 3px 7px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* ---- the card: `.rlx-doc`, two columns side by side ----
+   Board 2 of the accepted design canvas. `.rlx-card` is now just the outer paper; `.rlx-doc`
+   is the two-column row itself — `.rlx-lcol` (300px, the identity plate) and `.rlx-rcol` (the
+   RECORD column, flexible width) — `align-items: stretch` (the flex default) makes both match
+   whichever is naturally taller, the same convention `.rlx-shell` already uses for the spine
+   beside the reader. */
+
+.rlx-card {
+  font-family: "JetBrains Mono", monospace;
+  background: #fffdf7;
+}
+.rlx-doc {
+  display: flex;
+}
+.rlx-lcol {
+  flex: 0 0 300px;
+  width: 300px;
+  padding: 16px;
+  border-right: 2px solid var(--gms-ink);
+  display: flex;
+  flex-direction: column;
+}
+.rlx-rcol {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 16px 20px;
+}
+
+/* ---- the identity plate ----
+   The shell's own hexagon + accent-initial device (`--brutalist-hex-clip`) at the plate's own
+   150×168 — the same shared clip-path token `.gms-roster-avatar`/the pilot tiles
+   each reuse at their own size elsewhere in this codebase, not a fork of any one of them.
+   `art` is authored on zero entries in the served seed, so this is deliberately procedural
+   (initial + kind), never a portrait frame — see `IdentityPlate` in `RolodexApp.tsx`. */
+.rlx-idwrap {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.rlx-idplate {
+  flex: 0 0 auto;
+  width: 150px;
+  height: 168px;
+  background: var(--gms-ink);
+  clip-path: var(--brutalist-hex-clip);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+/* A lancer's pilot portrait fills the hexagon; the class word sits on a dark band at its foot. */
+.rlx-idplate--art {
+  position: relative;
+  justify-content: flex-end;
+  padding-bottom: 18px;
+}
+.rlx-idplate-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rlx-idplate--art .rlx-idplate-kd {
+  position: relative;
+  padding: 2px 6px;
+  background: var(--gms-ink);
+}
+.rlx-idplate-init {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 46px;
+  letter-spacing: -2px;
+  color: var(--gms-accent);
+  line-height: 1;
+}
+.rlx-idplate-kd {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #c9c4ba;
+}
+.rlx-idmeta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 6px;
+}
+.rlx-serial {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #8a877f;
+  line-height: 1.6;
+}
+
+/* ---- the ledger: each fact a small grey header over its content, no rules (the developer found
+   the bordered label-cell table crowded, 2026-10-05). Every row always renders, even when its
+   content is `—`: {@link standingRow}/{@link aliasesRow}/`locationRow`'s own `"none"` case all
+   give the empty state a defined mark rather than hiding the row. ---- */
+.rlx-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+.rlx-lrow {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rlx-lcell {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #8a877f;
+}
+.rlx-lbody {
+  min-width: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--gms-ink);
+  overflow-wrap: anywhere;
+}
+
+/* ---- ASSOCIATED RECORDS — under a 1px dashed rule, left-column territory ---- */
+.rlx-related {
+  margin-top: 13px;
+  border-top: 1px dashed #ccc7ba;
+  padding-top: 10px;
+}
+.rlx-record-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #8a877f;
+  margin-bottom: 10px;
+}
+.rlx-record-empty {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #8a877f;
+}
+
+/* ---- the RECORD column — Phase 5 of `codex-v1`, plan.md §6 (the RIGHT column, `.rlx-rcol`;
+   the identity plate, ledger and ASSOCIATED RECORDS chips are `.rlx-lcol` above, the LEFT
+   column, both done in the same session).
+   `RECORD` under a 3px ink rule, then the file's records in the file's OWN order — never
+   sorted. Each record is a plain typed document: a 6px accent left spine, an accent mono
+   section stamp (`splitStamp()`, `codexView.ts`) and mono 13/1.55 prose, because that reads as
+   filed paperwork. An `ANNOTATIONS —` fact (`splitAnnotation()`) is the opposite claim — it is
+   SPEECH, not a filed record — so it leaves the numbered list entirely for its own lifted-out
+   block set in Archivo, the only non-mono voice on this pane. That typeface/structure split
+   IS the record/annotation distinction; no colour carries it (`RolodexApp.tsx`'s
+   `classifyFacts`/`ClassifiedFact` do the split, this file only paints the two shapes
+   differently). No animation anywhere in this block: `prefers-reduced-motion` has nothing to
+   disable. ---- */
+
+.rlx-rec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 3px solid var(--gms-ink);
+  padding-bottom: 8px;
+}
+.rlx-rec-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--gms-ink);
+}
+.rlx-rec-order {
+  margin-left: auto;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #8a877f;
+}
+
+.rlx-recs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rlx-rec {
+  display: flex;
+  gap: 14px;
+  margin-top: 15px;
+}
+.rlx-rec-num {
+  flex: 0 0 26px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #6b6860;
+  padding-top: 1px;
+}
+.rlx-rec-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-left: 6px solid var(--gms-accent);
+  padding-left: 14px;
+}
+.rlx-rec-stamp {
+  display: block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--gms-accent);
+  margin-bottom: 6px;
+}
+.rlx-rec-prose {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--gms-ink);
+  overflow-wrap: anywhere;
+}
+
+/* ---- the ANNOTATIONS block — a matching fact leaves the numbered list above and lands here
+   instead. The quote is Archivo, not mono: it is speech, not paperwork. The caption line
+   ("APPENDED OFF-RECORD · NOT COUNTERSIGNED") is fixed print-plate copy, like
+   `REGISTER_CLASSBAR` above — not derived from content. ---- */
+.rlx-annot {
+  border: 2px solid var(--gms-ink);
+  border-left: 6px solid var(--gms-ink);
+  background: #f6f4ee;
+  padding: 13px 16px;
+  margin-top: 20px;
+}
+.rlx-annot-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #6b6860;
+  text-transform: uppercase;
+}
+.rlx-annot-quote {
+  margin-top: 9px;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--gms-ink);
+  overflow-wrap: anywhere;
+}
+.rlx-annot-by {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-top: 11px;
+  gap: 12px;
+}
+.rlx-annot-caption {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #8a877f;
+}
+.rlx-annot-byline {
+  margin-left: auto;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #6b6860;
+  text-transform: uppercase;
+}
+
+/* ---- associated records ---- */
+
+.rlx-related-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rlx-linkchip {
+  border: 2px solid var(--gms-ink);
+  background: #fff;
+  color: var(--gms-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+.rlx-linkchip:hover {
+  background: var(--gms-ink);
+  color: #fff;
+}
+
+/* NAMED IN — the files that cite this one (F5, `decisions/0205`): a dashed paper chip, so it
+   reads as a back-reference beside ASSOCIATED RECORDS' solid ones. */
+.rlx-linkchip--named {
+  border: 1px dashed #6b6860;
+  background: #f6f4ee;
+  font-weight: 400;
+}
+
+/* LAST KNOWN LOCATION opens the place's own file. */
+.rlx-placelink {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--gms-ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  text-align: left;
+}
+.rlx-placelink:hover {
+  color: var(--gms-accent);
+}
+.rlx-placelink:focus-visible,
+.rlx-linkchip:focus-visible {
+  outline: 2px solid var(--gms-accent);
+  outline-offset: 1px;
+}
+
+/* ---- the spine (`.rlx-spine`) — a persistent paper index over the whole file ----
+   Board 1 of the accepted design canvas. Values ported straight from that canvas's own
+   `.spine`/`.sp*` rules — see `RolodexSpine.tsx` for the markup and the keyboard scheme.
+   No animation anywhere in this block: `prefers-reduced-motion` has nothing to disable. */
+
+.rlx-spine {
+  /* Wide enough for a full name like DISPATCH OFFICER MIKO BELTRAN on one line. */
+  flex: 0 0 320px;
+  width: 320px;
+  min-height: 0;
+  background: #f6f4ee;
+  border-right: 2px solid var(--gms-ink);
+  display: flex;
+  flex-direction: column;
+  font-family: "JetBrains Mono", monospace;
+  /* Focusable via `tabIndex={-1}` (`RolodexSpine.tsx`) so `☰ INDEX` can move focus onto it
+     directly — never a visible ring on the panel itself, since the panel isn't a control; the
+     spine's own rows/search/chips still get their own `:focus-visible` rings. */
+  outline: none;
+}
+
+.rlx-sp-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 2px solid var(--gms-ink);
+  background: #fffdf7;
+}
+.rlx-sp-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  color: var(--gms-ink);
+}
+.rlx-sp-count {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #6b6860;
+}
+
+/* ---- search ---- */
+
+/* The index search (`lib/searchField.css`, shared with COMPENDIUM's query). */
+.rlx-sp-search {
+  flex: 0 0 auto;
+  margin: 10px 12px 9px;
+}
+
+/* ---- the five class-filter chips ---- */
+
+.rlx-sp-filters {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 12px 11px;
+}
+.rlx-sp-chip {
+  border: 1.5px solid #6b6860;
+  background: transparent;
+  color: #6b6860;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 2px 5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rlx-sp-chip.on {
+  background: var(--gms-ink);
+  color: #fff;
+  border-color: var(--gms-ink);
+}
+
+/* ---- the grouped rows ---- */
+
+.rlx-sp-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.rlx-sp-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: #6b6860;
+}
+.rlx-sp-group--lancer {
+  color: var(--gms-accent);
+}
+.rlx-sp-group--lancer .rlx-sp-group-rule {
+  background: var(--gms-accent);
+}
+.rlx-sp-group-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: #ccc7ba;
+}
+
+.rlx-sp-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  padding: 5px 12px;
+  cursor: pointer;
+  font-family: "JetBrains Mono", monospace;
+}
+.rlx-sp-row:hover {
+  background: #f2efe4;
+}
+/* Selected — the file currently open in the reader — inverts to ink with an accent left
+   rule. The keyboard cursor (`.kb`, below) is a SEPARATE mark: the two are distinguishable
+   without colour by construction (inversion vs. an inset ring), never by hue alone, and both
+   may apply to the same row at once. */
+.rlx-sp-row.on {
+  background: var(--gms-ink);
+  border-left-color: var(--gms-accent);
+}
+.rlx-sp-row.kb {
+  background: #f2efe4;
+  border-left-color: var(--gms-ink);
+  box-shadow: inset 0 0 0 1px var(--gms-ink);
+}
+.rlx-sp-ico {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #6b6860;
+  background: #fffdf7;
+}
+/* A lancer's portrait in the index: the box is the frame, the picture fills it. */
+.rlx-sp-ico--art,
+.rlx-brief-card-glyph--art {
+  overflow: hidden;
+}
+.rlx-sp-ico--art img,
+.rlx-brief-card-glyph--art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rlx-sp-row.on .rlx-sp-ico {
+  border-color: #fff;
+  background: #fff;
+}
+.rlx-sp-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rlx-sp-name {
+  display: block;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  text-transform: uppercase;
+  color: var(--gms-ink);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rlx-sp-row.on .rlx-sp-name {
+  color: #fff;
+}
+.rlx-sp-sub {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  color: #6b6860;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rlx-sp-row.on .rlx-sp-sub {
+  color: #c9c4ba;
+}
+
+/* A lancer row (`decisions/0205` point 6): the callsign leads, the real name and
+   `PLAYER · MECH` sit under it, and a FILED / NO FILE tag closes the row. The group heading and
+   the glyph wear the accent. */
+.rlx-sp-meta {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.8px;
+  color: #6b6860;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rlx-sp-row.on .rlx-sp-meta {
+  color: #c9c4ba;
+}
+.rlx-sp-tag {
+  flex: 0 0 auto;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 1px 4px;
+  border: 1px solid var(--gms-ink);
+  color: var(--gms-ink);
+}
+.rlx-sp-tag--none {
+  border-style: dashed;
+  border-color: #6b6860;
+  color: #6b6860;
+}
+.rlx-sp-row.on .rlx-sp-tag {
+  border-color: #fff;
+  color: #fff;
+}
+
+/* ---- the footer key map ----
+   `margin-top: auto` pins it to the bottom of the spine COLUMN, which (per `.rlx-shell`'s own
+   comment above) is however tall the reader beside it stretches the row to. */
+.rlx-sp-foot {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding: 8px 12px;
+  border-top: 1px solid #d8d4c8;
+  font-size: 8.5px;
+  letter-spacing: 1.2px;
+  color: #6b6860;
+  line-height: 1.6;
+}
+
+/* Keyboard-visible focus ring for the spine's own interactive elements — accent, never a
+   colour-only cue elsewhere (the outline is a distinct shape from both the `.on`/`.kb` row
+   marks above), so tabbing through the spine stays legible without a mouse. */
+.rlx-sp-chip:focus-visible,
+.rlx-sp-row:focus-visible {
+  outline: 2px solid var(--gms-accent);
+  outline-offset: -2px;
+}
+
+/* ---- responsive fold — Phase 8a, plan.md §6 Phase 8 / board 5 ----
+   `<860px`: the spine leaves the flex flow and becomes an overlay OVER the reader (never
+   beside it — there's no room), opened by `☰ INDEX` in the reader's head (`RolodexApp.tsx`).
+   `.rlx-shell`'s own `position: relative` (above) is what this anchors to, so the overlay
+   covers exactly the codex pane, not the whole desktop. */
+.rlx-fold-toggle {
+  display: none; /* shown only inside the `@container` range below */
+  align-items: center;
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 8px;
+  border: 2px solid var(--gms-ink);
+  background: #fff;
+  color: var(--gms-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  cursor: pointer;
+}
+.rlx-fold-toggle:hover,
+.rlx-fold-toggle[aria-pressed="true"] {
+  background: var(--gms-ink);
+  color: #fff;
+}
+.rlx-fold-toggle:focus-visible {
+  outline: 2px solid var(--gms-accent);
+  outline-offset: -2px;
+}
+@container codex (max-width: 859px) {
+  .rlx-fold-toggle {
+    display: inline-flex;
+  }
+  .rlx-spine {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 5;
+    box-shadow: 4px 0 0 rgba(0, 0, 0, 0.14);
+  }
+  .rlx-spine.rlx-spine--open {
+    display: flex;
+  }
+}
+
+/* ---- the empty state — "NIL RETURN", a designed moment, not a grey paragraph ---- */
+.rlx-empty {
+  margin: 14px 0;
+  border: 2px dashed var(--gms-ink);
+  padding: 14px 12px;
+}
+.rlx-empty-head {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2.4px;
+  color: var(--gms-accent);
+}
+.rlx-empty-rule {
+  height: 1px;
+  background: #d8d4c8;
+  margin: 8px 0;
+}
+.rlx-empty-body {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  line-height: 1.6;
+  color: #6b6860;
+}
+
+/* ---- the brief — the reader with nothing open (F2, `decisions/0205`) ----
+   The most-cited files as cards, then a count by class that filters the index. Canvas A1. */
+.rlx-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 28px 28px;
+}
+.rlx-brief .rlx-empty {
+  margin: 0;
+}
+.rlx-brief-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rlx-brief-title {
+  margin: 0;
+  flex: 1 1 auto;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--gms-ink);
+}
+.rlx-brief-sub {
+  margin-top: -16px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #6b6860;
+}
+.rlx-brief-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rlx-brief-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--gms-ink);
+}
+.rlx-brief-rule {
+  flex: 1 1 auto;
+  height: 2px;
+  background: var(--gms-ink);
+}
+.rlx-brief-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.rlx-brief-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid var(--gms-ink);
+  background: #fff;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+  color: var(--gms-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rlx-brief-card:hover {
+  background: #f6f4ee;
+}
+.rlx-brief-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rlx-brief-card-glyph {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #6b6860;
+  background: #fffdf7;
+}
+.rlx-brief-card-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rlx-brief-card-kind {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--gms-accent);
+}
+.rlx-brief-card-name {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.rlx-brief-card-excerpt {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #333;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rlx-brief-card-foot {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #6b6860;
+}
+.rlx-brief-tallies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+}
+.rlx-brief-tally {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 2px solid var(--gms-ink);
+  background: #fff;
+  color: var(--gms-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rlx-brief-tally:hover {
+  background: #f6f4ee;
+}
+.rlx-brief-tally[aria-pressed="true"] {
+  background: var(--gms-ink);
+  color: #fff;
+}
+.rlx-brief-tally-n {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+}
+.rlx-brief-tally-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.rlx-brief-keys {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #6b6860;
+}
+.rlx-brief-card:focus-visible,
+.rlx-brief-tally:focus-visible {
+  outline: 2px solid var(--gms-accent);
+  outline-offset: 2px;
+}
+
+/* ---- a lancer's file (canvas D1/D2, `decisions/0205` points 6–7) ----
+   The NPC dossier, plus a head naming the player with the red OPEN IN SQUAD button, the
+   pilot's own background as IN THEIR OWN WORDS, and the no-record state. */
+.rlx-lhead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px 0;
+}
+.rlx-lhead-id {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rlx-lhead-name {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gms-ink);
+}
+.rlx-lhead-player {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #6b6860;
+}
+.rlx-squad-open {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 12px;
+  border: 2px solid var(--gms-ink);
+  background: var(--gms-accent);
+  color: #fff;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  font-family: "JetBrains Mono", monospace;
+  text-align: left;
+  cursor: pointer;
+}
+.rlx-squad-open:hover {
+  background: var(--gms-ink);
+}
+.rlx-squad-open:focus-visible {
+  outline: 2px solid var(--gms-ink);
+  outline-offset: 2px;
+}
+.rlx-squad-open-icon {
+  font-size: 20px;
+}
+.rlx-squad-open-text {
+  display: flex;
+  flex-direction: column;
+}
+.rlx-squad-open-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.rlx-squad-open-sub {
+  font-size: 9px;
+  letter-spacing: 0.6px;
+}
+
+.rlx-ownwords {
+  border: 2px solid var(--gms-ink);
+  margin-bottom: 16px;
+}
+.rlx-ownwords-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--gms-ink);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--gms-ink);
+}
+.rlx-ownwords-by {
+  font-weight: 400;
+  color: #6b6860;
+  text-align: right;
+}
+.rlx-ownwords-body {
+  padding: 12px 14px;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--gms-ink);
+  white-space: pre-wrap;
+}
+
+.rlx-norec {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 18px 16px;
+  border: 2px dashed #6b6860;
+  background: #faf9f5;
+}
+.rlx-norec-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.rlx-norec-stamp {
+  border: 3px solid var(--gms-accent);
+  color: var(--gms-accent);
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  transform: rotate(-3deg);
+}
+.rlx-norec-lede,
+.rlx-norec-own,
+.rlx-norec-gm-body {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #333;
+}
+.rlx-norec-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  border-bottom: 1px solid #cfcabd;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+  color: var(--gms-ink);
+}
+.rlx-norec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.rlx-norec-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--gms-ink);
+}
+.rlx-norec-k {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5px;
+  letter-spacing: 1px;
+  color: #6b6860;
+}
+.rlx-norec-gm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 2px solid var(--gms-ink);
+  background: #fff;
+}
+.rlx-norec-gm-head {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--gms-accent);
+}
+.rlx-norec-gm-code {
+  display: block;
+  padding: 8px 10px;
+  background: var(--gms-ink);
+  color: #e9e6df;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.rlx-norec-gm-foot,
+.rlx-norec-note {
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  color: #6b6860;
+}
+.rlx-norec-own {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rlx-norec-edit {
+  flex: 0 0 auto;
+  border: 2px solid var(--gms-ink);
+  background: #fff;
+  color: var(--gms-ink);
+  padding: 4px 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.rlx-norec-edit:hover {
+  background: var(--gms-ink);
+  color: #fff;
+}
+.rlx-norec-edit:focus-visible {
+  outline: 2px solid var(--gms-accent);
+  outline-offset: 2px;
+}

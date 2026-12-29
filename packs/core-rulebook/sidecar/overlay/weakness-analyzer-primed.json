@@ -1,0 +1,49 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Hidden",
+        "who": "attacker"
+      },
+      "kind": "modifier",
+      "mod": {
+        "attackerAccuracy": 1
+      }
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "attacker_is",
+            "who": "self"
+          },
+          {
+            "op": "has_status",
+            "status": "Hidden",
+            "who": "self"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "dice": {
+            "count": 1,
+            "sides": 6
+          },
+          "dtype": "kinetic",
+          "op": "extra_damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "crit": true,
+        "family": "attack"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "Weakness Analyzer Primed"
+}

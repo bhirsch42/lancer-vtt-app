@@ -1,0 +1,44 @@
+{
+  "width": 44,
+  "height": 26,
+  "seed": "kestrel-flats",
+
+  "difficult": 0.22,
+  "soft": 0.16,
+  "hard": 0.07,
+  "solid": 0.02,
+  "difficultCost": 2,
+
+  "rockScale": 9,
+  "vegScale": 12,
+  "marshScale": 14,
+  "octaves": 3,
+  "persistence": 0.5,
+
+  "regions": [
+    {
+      "id": "lz",
+      "rect": { "x": 5, "y": 9, "w": 34, "h": 8 },
+      "soft": 0.85,
+      "hard": 0.35,
+      "solid": 0,
+      "difficult": 0
+    },
+    {
+      "id": "north-approach",
+      "rect": { "x": 5, "y": 4, "w": 34, "h": 5 },
+      "soft": 0.22,
+      "hard": 0.1,
+      "solid": 0.03,
+      "difficult": 0.3
+    },
+    {
+      "id": "south-approach",
+      "rect": { "x": 5, "y": 17, "w": 34, "h": 5 },
+      "soft": 0.22,
+      "hard": 0.1,
+      "solid": 0.03,
+      "difficult": 0.3
+    }
+  ]
+}

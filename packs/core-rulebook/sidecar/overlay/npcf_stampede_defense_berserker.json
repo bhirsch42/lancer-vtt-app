@@ -1,0 +1,49 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "or",
+          "preds": [
+            {
+              "op": "has_status",
+              "status": "Impaired",
+              "who": "self"
+            },
+            {
+              "op": "has_status",
+              "status": "Stunned",
+              "who": "self"
+            },
+            {
+              "op": "has_status",
+              "status": "Immobilized",
+              "who": "self"
+            },
+            {
+              "op": "has_status",
+              "status": "Shredded",
+              "who": "self"
+            },
+            {
+              "op": "has_status",
+              "status": "Slowed",
+              "who": "self"
+            },
+            {
+              "op": "has_status",
+              "status": "Exposed",
+              "who": "self"
+            }
+          ]
+        }
+      },
+      "kind": "modifier",
+      "mod": {
+        "resistance": "all"
+      }
+    }
+  ],
+  "id": "npcf_stampede_defense_berserker"
+}

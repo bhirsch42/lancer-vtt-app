@@ -1,0 +1,237 @@
+/*
+ * unit-intel-card.css — the `uic-` class family: the unit panel's card (`UnitIntelCard.tsx`,
+ * `projects/hover-intel.md` Phase 2, `projects/unit-panel.md` Phase 1). The unit sheet's paper palette, so the sheet's vitals, stat
+ * strip and status chips (`combat-windows.css`, `.combat-app .unit-sheet-*`) render inside it
+ * unchanged; the frame borrows the command menu's 2px rule and hard offset shadow. A side stripe on
+ * the left edge: the ally blue, or the accent red for a hostile.
+ */
+.uic {
+  --cw-ink: var(--brutalist-ink);
+  --cw-accent: var(--brutalist-accent);
+  --cw-muted: #6a675f;
+  --cw-line: #d8d4cc;
+  --unit-sheet-ally: #2f6fd6;
+  --uic-stripe: var(--unit-sheet-ally);
+  position: relative;
+  width: 280px;
+  padding-left: 6px;
+  background: var(--brutalist-paper);
+  border: 2px solid var(--cw-ink);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+  color: var(--cw-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  text-align: left;
+  /* The selection's card takes the pointer, so the pointer over it drops the board's hover and the
+     card stays on the selection. */
+  pointer-events: auto;
+  animation: uic-in 120ms ease-out;
+}
+/* A hovered unit shown in place of the selection: dashed, tagged, and pointer-transparent, so the
+   token beneath it stays hoverable and clickable. */
+.uic.is-preview {
+  border-style: dashed;
+  pointer-events: none;
+}
+.uic.is-hostile {
+  --uic-stripe: var(--cw-accent);
+}
+.uic::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--uic-stripe);
+}
+@keyframes uic-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uic,
+  .uic.is-sheet {
+    animation: none;
+  }
+}
+
+.uic-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px 6px;
+  border-bottom: 2px solid var(--cw-ink);
+}
+.uic-name-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.uic-tag {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border: 1px dashed var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+/* The expand control on the selection's card, and the collapse control on the expanded sheet. */
+.uic-expand {
+  flex-shrink: 0;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin-left: auto;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.uic-expand:hover,
+.uic-expand:focus-visible {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+/* Expanded (Phase 2): the card's frame grown to the full sheet, 440 wide, filling the column's height
+   and scrolling inside itself. */
+.uic.is-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 440px;
+  height: 100%;
+  min-height: 0;
+  animation: uic-grow 220ms ease-out;
+}
+.uic-sheet-collapse {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+}
+.uic-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+@keyframes uic-grow {
+  from {
+    clip-path: inset(calc(100% - 300px) 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.uic-name {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.uic-kind {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+/* Phase 4: the expanded sheet in the card's house style. Its header reads as the card's (the name and
+   kind line in the card's type, the same rule under it, room for the collapse control), so expanding
+   reads as the card growing. Scoped to the panel: EDIT's window still hosts the sheet unstyled. */
+.combat-app .uic.is-sheet .unit-sheet-head {
+  padding: 8px 40px 6px 12px;
+  border-bottom: 2px solid var(--cw-ink);
+}
+.combat-app .uic.is-sheet .unit-sheet-name {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.1;
+}
+.combat-app .uic.is-sheet .unit-sheet-sub {
+  font-size: 9px;
+  font-weight: 700;
+}
+.combat-app .uic.is-sheet .unit-sheet-state {
+  padding: 6px 12px;
+  border-top: 0;
+}
+.combat-app .uic .unit-sheet-vitals {
+  padding: 8px 12px;
+}
+
+.uic-weapons {
+  padding: 6px 12px 4px;
+  border-bottom: 1px solid var(--cw-line);
+}
+.uic-section {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--cw-muted);
+}
+.uic-weapon-list {
+  margin: 3px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.uic-weapon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 3px 0;
+  border-top: 1px solid var(--cw-line);
+  font-size: 11px;
+}
+.uic-weapon:first-child {
+  border-top: 0;
+}
+.uic-weapon-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.uic-weapon-dmg {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: right;
+}
+.uic-weapon-range {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--cw-muted);
+}
+.uic-weapon.is-destroyed .uic-weapon-name {
+  text-decoration: line-through;
+}
+.uic-weapon.is-destroyed .uic-weapon-range {
+  color: var(--cw-accent);
+  font-weight: 700;
+}
+.combat-app .uic .unit-sheet-statuses {
+  padding: 6px 12px;
+}
+
+.uic-hint {
+  padding: 5px 12px;
+  background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--cw-ink) 6%, transparent) 5px 6px);
+  border-top: 1px solid var(--cw-line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}

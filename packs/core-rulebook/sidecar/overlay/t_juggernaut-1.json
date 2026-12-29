@@ -1,0 +1,86 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Juggernaut Charged",
+          "target": "self",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "boost",
+        "family": "action"
+      },
+      "on": "action"
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "has_status",
+            "status": "Juggernaut Charged",
+            "who": "attacker"
+          },
+          {
+            "op": "or",
+            "preds": [
+              {
+                "key": "ram_push",
+                "op": "chose",
+                "value": "push"
+              },
+              {
+                "key": "ram_push",
+                "op": "chose",
+                "value": "no_push"
+              }
+            ]
+          }
+        ]
+      },
+      "effect": [
+        {
+          "away_from": "attacker",
+          "dist": 2,
+          "op": "forced_move",
+          "target": "target"
+        },
+        {
+          "op": "remove_status",
+          "status": "Juggernaut Charged",
+          "target": "attacker"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack",
+      "priority": -1
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Juggernaut Charged",
+        "who": "self"
+      },
+      "kind": "modifier",
+      "mod": {
+        "attackScope": {
+          "verb": "ram"
+        },
+        "attackerAccuracy": 1
+      }
+    }
+  ],
+  "id": "t_juggernaut:1"
+}

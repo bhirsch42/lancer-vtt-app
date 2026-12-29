@@ -1,0 +1,27 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Shredded",
+          "target": "target",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "consumes": "Lock On",
+        "crit": true,
+        "family": "attack",
+        "weaponType": "Nexus"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_centimane:2"
+}

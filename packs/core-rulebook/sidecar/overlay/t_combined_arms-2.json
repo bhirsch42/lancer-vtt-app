@@ -1,0 +1,21 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Engaged",
+        "who": "self"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "ranged": true
+      },
+      "mod": {
+        "advisory": "CQB-Trained: cancels the carrier's own Engaged ranged-Difficulty exactly (Engaged's seed entry contributes -1 attackerAccuracy on the same ranged-attack gate; this +1 nets to 0, never a bonus when not Engaged).",
+        "attackerAccuracy": 1
+      }
+    }
+  ],
+  "id": "t_combined_arms:2"
+}

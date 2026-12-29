@@ -1,0 +1,41 @@
+{
+  "effects": [
+    {
+      "activation": "protocol",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Power Up",
+          "target": "self",
+          "until": {
+            "kind": "scene"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "protocol",
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "has_status",
+          "status": "Power Up",
+          "who": "self"
+        }
+      },
+      "effect": [
+        {
+          "op": "grant_free_action_use",
+          "verb": "boost"
+        },
+        {
+          "actionId": "boost",
+          "op": "grant_action_allowance"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "everest_hyperspec_fuel_injector"
+}

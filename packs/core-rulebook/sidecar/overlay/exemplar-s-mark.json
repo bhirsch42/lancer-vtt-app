@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "effect": [],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": false
+      },
+      "name": "valiant_aid",
+      "on": "attack",
+      "optional": true
+    }
+  ],
+  "id": "Exemplar's Mark"
+}

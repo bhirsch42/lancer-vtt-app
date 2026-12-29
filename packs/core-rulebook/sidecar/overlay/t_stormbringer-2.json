@@ -1,0 +1,88 @@
+{
+  "effects": [
+    {
+      "consumeResourceOnApply": {
+        "key": "t_stormbringer:2",
+        "max": 1
+      },
+      "effect": [
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "actor": "target",
+                  "cause": "knockback",
+                  "on_fail": [
+                    {
+                      "away_from": "attacker",
+                      "dist": 3,
+                      "op": "forced_move",
+                      "target": "target"
+                    }
+                  ],
+                  "op": "force_save",
+                  "stat": "hull"
+                },
+                {
+                  "away_from": "target",
+                  "dist": 3,
+                  "op": "forced_move",
+                  "target": "self"
+                }
+              ],
+              "id": "lightning",
+              "label": "Lightning"
+            },
+            {
+              "effect": [
+                {
+                  "as": "partner",
+                  "effect": [
+                    {
+                      "actor": "partner",
+                      "cause": "knockback",
+                      "on_fail": [
+                        {
+                          "away_from": "target",
+                          "dist": 1,
+                          "op": "forced_move",
+                          "target": "partner"
+                        }
+                      ],
+                      "op": "force_save",
+                      "stat": "agility"
+                    }
+                  ],
+                  "in": {
+                    "exclude_origin": true,
+                    "origin": "target",
+                    "select": "character",
+                    "shape": "disk",
+                    "size": 2
+                  },
+                  "op": "for_each"
+                }
+              ],
+              "id": "thunder",
+              "label": "Thunder"
+            }
+          ],
+          "prompt": "t_stormbringer:2:effect"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "weaponType": "Launcher"
+      },
+      "name": "stormbringer_stormbending",
+      "on": "attack",
+      "optInDefault": false,
+      "requiresOptIn": true
+    }
+  ],
+  "id": "t_stormbringer:2"
+}

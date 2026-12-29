@@ -1,0 +1,54 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Steady Aim",
+        "who": "self"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "weaponType": "Rifle"
+      },
+      "mod": {
+        "attackerAccuracy": -1,
+        "consumeResourceOnApply": {
+          "key": "t_crack_shot:2",
+          "max": 1
+        }
+      }
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Steady Aim",
+        "who": "self"
+      },
+      "consumeResourceOnApply": {
+        "key": "t_crack_shot:2",
+        "max": 1
+      },
+      "effect": [
+        {
+          "bonusDamage": true,
+          "dice": {
+            "count": 1,
+            "sides": 6
+          },
+          "dtype": "kinetic",
+          "op": "extra_damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "crit": true,
+        "family": "attack",
+        "weaponType": "Rifle"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_crack_shot:2"
+}

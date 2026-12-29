@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "effect": [],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack",
+      "optional": true
+    }
+  ],
+  "id": "npcf_hunker_down_assault"
+}

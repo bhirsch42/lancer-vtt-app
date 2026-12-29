@@ -1,0 +1,63 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "effect": [
+        {
+          "grants": "no_reactions",
+          "op": "create_area",
+          "origin": "site",
+          "replace": true,
+          "shape": "disk",
+          "size": 2,
+          "until": {
+            "kind": "scene"
+          }
+        }
+      ],
+      "kind": "action",
+      "reach": "sensors",
+      "tech": true
+    },
+    {
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "target_is",
+          "who": "self"
+        }
+      },
+      "effect": [
+        {
+          "actor": "target",
+          "on_fail": [
+            {
+              "amount": 2,
+              "op": "add_heat",
+              "target": "target"
+            },
+            {
+              "op": "add_status",
+              "status": "Slowed",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ],
+          "op": "force_save",
+          "stat": "systems"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "aura",
+        "moment": "turn_start"
+      },
+      "on": "aura"
+    }
+  ],
+  "id": "ms_tear_firmament"
+}

@@ -1,0 +1,418 @@
+/*
+ * AttackCard — COMMS.app's attack result card in the design's recommended idiom
+ * (`comms-attack-reaction-cards` Phase 3), the sibling of the reaction card (`decision-card.css`):
+ * a dark laminate panel, an Archivo headline row with a filled outcome stamp and one big damage
+ * number, a muted mono second line, chips, and a breakdown grid behind the toggle.
+ *
+ * The palette is the `--ac-*` tokens below, NEVER `--gms-accent` (GMS red inside the desktop
+ * shell, the 2.6:1 contrast failure). Every text/background pair is pinned ≥ 4.5:1, and the three
+ * stamps' lightness pinned apart, by `attackPalette.contrast.test.ts`, which reads these
+ * declarations. `ac-` = this file's class prefix.
+ */
+.ac {
+  --ac-bg: #1b1a16;
+  --ac-ink: #e8e4d8;
+  --ac-soft: #c9c5b9;
+  --ac-muted: #9a978e;
+  --ac-line: #4a463c;
+  --ac-rule: #34312a;
+  --ac-fill-ink: #111111;
+  --ac-crit: #f0c14b;
+  --ac-warn: #f0c14b;
+  --ac-heat: #e0721f;
+
+  border: 1.5px solid var(--ac-rule);
+  background: var(--ac-bg);
+  color: var(--ac-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-style: normal;
+}
+
+/* The whole glance is the expand toggle: a bare, full-width button over block-level spans. */
+.ac-toggle {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 7px 9px 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ac-toggle:focus-visible {
+  outline: 2px solid var(--ac-ink);
+  outline-offset: -2px;
+}
+
+.ac-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.ac-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ac-ink);
+}
+
+.ac-arrow {
+  margin: 0 0.4em;
+  color: var(--ac-muted);
+  font-weight: 400;
+}
+
+.ac-result {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+
+.ac-count {
+  flex: none;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ac-muted);
+}
+
+/* The outcome stamp: HIT filled ink, CRIT filled yellow, MISS outlined muted. */
+.ac-stamp {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1.5px solid;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.ac-stamp-hit {
+  border-color: var(--ac-ink);
+  background: var(--ac-ink);
+  color: var(--ac-fill-ink);
+}
+.ac-stamp-crit {
+  border-color: var(--ac-crit);
+  background: var(--ac-crit);
+  color: var(--ac-fill-ink);
+}
+.ac-stamp-miss {
+  border-color: var(--ac-line);
+  background: transparent;
+  color: var(--ac-muted);
+}
+
+.ac-dmgs {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.ac-dmg {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.ac-dmg-n {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 18px;
+  color: var(--ac-ink);
+}
+.ac-dmg-type {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ac-muted);
+}
+.ac-dmg-none {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 18px;
+  color: var(--ac-muted);
+}
+
+.ac-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--ac-muted);
+  overflow-wrap: anywhere;
+}
+
+.ac-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.ac-chip {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1.5px solid var(--ac-line);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  color: var(--ac-ink);
+}
+.ac-chip-heat {
+  border-color: var(--ac-heat);
+  color: var(--ac-heat);
+}
+.ac-chip-destroyed {
+  border-color: var(--ac-warn);
+  color: var(--ac-warn);
+}
+
+/* Area attack: one grid row per caught target — name, to-hit, stamp, damage. */
+.ac-area {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+}
+.ac-area-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px 44px 44px;
+  align-items: center;
+  gap: 6px;
+}
+.ac-area-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ac-ink);
+}
+.ac-area-hit {
+  font-size: 10px;
+  color: var(--ac-muted);
+}
+.ac-area-dmg {
+  justify-self: end;
+}
+.ac-area .ac-chips {
+  margin-top: 0;
+}
+
+/* A chain link under the primary attack (`decisions/0210`): inset behind a rule, its cause on top. */
+.ac-link {
+  display: block;
+  margin-top: 8px;
+  padding-left: 8px;
+  border-left: 2px solid var(--ac-line);
+}
+.ac-link-cause {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ac-muted);
+}
+.ac-link-title {
+  font-size: 12.5px;
+}
+
+/* A reaction that interrupted the attack (4.3): its cause and reactor on one line, its chips beside. */
+.ac-reaction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ac-reaction-cause {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ac-muted);
+}
+.ac-reaction-actor {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ac-reaction .ac-chips {
+  margin-top: 0;
+}
+
+/* The breakdown behind the toggle: the story line over the receipt grid. */
+.ac-breakdown {
+  margin: 0 9px 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ac-rule);
+}
+.ac-breakdown[hidden] {
+  display: none;
+}
+.ac-story {
+  margin: 0 0 6px;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ac-soft);
+}
+
+.ac-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ac-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 30px;
+  column-gap: 6px;
+  align-items: baseline;
+}
+.ac-cell-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ac-muted);
+  overflow-wrap: anywhere;
+}
+.ac-cell-detail {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--ac-ink);
+  overflow-wrap: anywhere;
+}
+.ac-cell-value {
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ac-ink);
+}
+.ac-row-sub .ac-cell-detail {
+  color: var(--ac-soft);
+}
+/* A RESIST that changed nothing (`1 → 1`) stays on the record but reads muted (settled item 9). */
+.ac-row-noop .ac-cell-label,
+.ac-row-noop .ac-cell-detail,
+.ac-row-noop .ac-cell-value {
+  color: var(--ac-muted);
+  font-weight: 400;
+}
+.ac-row-divider {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--ac-ink);
+}
+.ac-row-divider:first-child {
+  margin-top: 0;
+}
+/* Named accuracy sources: one unbreakable chip each, so `Gunslinger I +1` never splits mid-name. */
+.ac-source {
+  display: inline-block;
+  margin: 0 3px 2px 0;
+  padding: 0 4px;
+  border: 1px solid var(--ac-line);
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--ac-soft);
+}
+
+/* Advisory warnings (`decisions/0113`): their own section, warn yellow on the card, never red. */
+.ac-warnings {
+  list-style: none;
+  margin: 0;
+  padding: 6px 9px 7px;
+  border-top: 1px dashed var(--ac-line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ac-warn);
+  overflow-wrap: anywhere;
+}
+.ac-warning::before {
+  content: "▲ ";
+  font-size: 9px;
+}
+.ac-note {
+  color: var(--ac-muted);
+}
+
+/* A multi-shot group: a title (the action and who took it) over a subtitle (the shot count and each
+   target's summed damage), then numbered shot rows split by a rule. Both lines wrap, never clip. */
+.ac-group-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--ac-rule);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.ac-group-label {
+  color: var(--ac-ink);
+}
+.ac-group-sub {
+  color: var(--ac-muted);
+}
+.ac-group-sum {
+  color: var(--ac-ink);
+}
+.ac-shot {
+  display: flex;
+}
+.ac-shot + .ac-shot {
+  border-top: 1px solid var(--ac-rule);
+}
+.ac-shot-n {
+  flex: none;
+  padding: 10px 0 0 9px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ac-muted);
+}
+.ac-shot-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The event card (`EventCard`): a resolution with no attack roll reads as its story line alone. */
+.ac-event-story {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ac-ink);
+}
+
+/* A GM-forced attack (`decisions/0209`): the table sees the GM ruled it past the rules. */
+.ac-override {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 1px 6px;
+  border: 1.5px solid var(--color-err);
+  background: var(--color-err);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  line-height: 14px;
+  white-space: nowrap;
+}

@@ -1,0 +1,268 @@
+{
+  "effects": [
+    {
+      "consumeResourceOnApply": {
+        "key": "t_duelist:2",
+        "max": 1
+      },
+      "effect": [
+        {
+          "delta": 1,
+          "key": "blademaster_dice",
+          "max": 3,
+          "op": "add_resource"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "mount": "Main",
+        "weaponType": "Melee"
+      },
+      "on": "attack"
+    },
+    {
+      "condition": {
+        "cmp": ">=",
+        "key": "blademaster_dice",
+        "op": "resource",
+        "value": 1,
+        "who": "self"
+      },
+      "effect": [
+        {
+          "delta": -1,
+          "key": "blademaster_dice",
+          "op": "add_resource"
+        },
+        {
+          "op": "resist_pending_damage"
+        }
+      ],
+      "frequency": "unlimited",
+      "kind": "triggered",
+      "match": {
+        "family": "damage",
+        "hit": true,
+        "ranged": false,
+        "tech": false
+      },
+      "name": "Parry",
+      "on": "damage",
+      "optional": true
+    },
+    {
+      "condition": {
+        "cmp": ">=",
+        "key": "blademaster_dice",
+        "op": "resource",
+        "value": 1,
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "delta": -1,
+                  "key": "blademaster_dice",
+                  "op": "add_resource"
+                },
+                {
+                  "count": 1,
+                  "keep": "highest",
+                  "on_hit": [
+                    {
+                      "op": "resist_pending_damage"
+                    }
+                  ],
+                  "op": "roll",
+                  "sides": 6,
+                  "threshold": 5
+                }
+              ],
+              "id": "1",
+              "label": "1 die",
+              "when": {
+                "cmp": ">=",
+                "key": "blademaster_dice",
+                "op": "resource",
+                "value": 1,
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "delta": -2,
+                  "key": "blademaster_dice",
+                  "op": "add_resource"
+                },
+                {
+                  "count": 2,
+                  "keep": "highest",
+                  "on_hit": [
+                    {
+                      "op": "resist_pending_damage"
+                    }
+                  ],
+                  "op": "roll",
+                  "sides": 6,
+                  "threshold": 5
+                }
+              ],
+              "id": "2",
+              "label": "2 dice",
+              "when": {
+                "cmp": ">=",
+                "key": "blademaster_dice",
+                "op": "resource",
+                "value": 2,
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "delta": -3,
+                  "key": "blademaster_dice",
+                  "op": "add_resource"
+                },
+                {
+                  "count": 3,
+                  "keep": "highest",
+                  "on_hit": [
+                    {
+                      "op": "resist_pending_damage"
+                    }
+                  ],
+                  "op": "roll",
+                  "sides": 6,
+                  "threshold": 5
+                }
+              ],
+              "id": "3",
+              "label": "3 dice",
+              "when": {
+                "cmp": ">=",
+                "key": "blademaster_dice",
+                "op": "resource",
+                "value": 3,
+                "who": "self"
+              }
+            }
+          ],
+          "prompt": "deflect_dice"
+        }
+      ],
+      "frequency": "unlimited",
+      "kind": "triggered",
+      "match": {
+        "family": "damage",
+        "hit": true,
+        "ranged": true
+      },
+      "name": "Deflect",
+      "on": "damage",
+      "optional": true
+    },
+    {
+      "activation": "free",
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "cmp": ">=",
+            "key": "blademaster_dice",
+            "op": "resource",
+            "value": 1,
+            "who": "self"
+          },
+          {
+            "op": "adjacent_to",
+            "relativeTo": "self",
+            "who": "target"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "delta": -1,
+          "key": "blademaster_dice",
+          "op": "add_resource"
+        },
+        {
+          "op": "add_status",
+          "partner": "target",
+          "status": "Feinting",
+          "target": "self",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "target"
+          }
+        }
+      ],
+      "kind": "action",
+      "name": "Feint"
+    },
+    {
+      "activation": "quick",
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "cmp": ">=",
+            "key": "blademaster_dice",
+            "op": "resource",
+            "value": 1,
+            "who": "self"
+          },
+          {
+            "op": "adjacent_to",
+            "relativeTo": "self",
+            "who": "target"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "delta": -1,
+          "key": "blademaster_dice",
+          "op": "add_resource"
+        },
+        {
+          "actor": "target",
+          "cause": "prone",
+          "on_fail": [
+            {
+              "op": "add_status",
+              "status": "Prone",
+              "target": "target",
+              "until": {
+                "kind": "until_removed"
+              }
+            }
+          ],
+          "op": "force_save",
+          "stat": "agility"
+        },
+        {
+          "op": "add_status",
+          "partner": "target",
+          "status": "Tripping",
+          "target": "self",
+          "until": {
+            "kind": "this_turn"
+          }
+        }
+      ],
+      "kind": "action",
+      "name": "Trip"
+    }
+  ],
+  "id": "t_duelist:2"
+}

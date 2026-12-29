@@ -1,0 +1,26 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Flying",
+          "target": "self",
+          "until": {
+            "kind": "movement"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "boost",
+        "family": "action"
+      },
+      "name": "rapid_burst_jump_jet_fly",
+      "on": "action",
+      "optInDefault": false,
+      "requiresOptIn": true
+    }
+  ],
+  "id": "ms_rapid_burst_jump_jet_system"
+}

@@ -1,0 +1,12 @@
+{
+  "atomVocabVersion": 1,
+  "dependsOn": [],
+  "enriches": "Session One",
+  "entries": [
+    "npcf_terraforming_treads",
+    "npcf_unarmed_plant"
+  ],
+  "formatVersion": 1,
+  "id": "session-one",
+  "schemaVersion": 1
+}

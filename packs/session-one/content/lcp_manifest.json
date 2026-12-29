@@ -1,0 +1,7 @@
+{
+  "name": "Session One",
+  "author": "lancer-vtt",
+  "version": "0.1.0",
+  "item_prefix": "s1",
+  "description": "Bespoke GM content for this campaign's first session — the terraforming rig that bulldozes the landing zone flat, plus GM-adjudicated talents a player brought from books we don't own (Field Analyst from Dustgrave, House Guard from the KTB field guide; text from the player's COMP/CON export). Our own content, authored in-repo; see decisions/ for why this one is committed when purchased GM packs never are."
+}

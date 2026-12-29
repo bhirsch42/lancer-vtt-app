@@ -1,0 +1,21 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "away_from": "attacker",
+          "dist": 1,
+          "op": "forced_move",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "crit": true,
+        "family": "attack"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_brutal:2"
+}

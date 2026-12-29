@@ -1,0 +1,63 @@
+{
+  "effects": [
+    {
+      "activation": "reaction",
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "appliedBefore": "this_turn",
+            "op": "has_status",
+            "source": {
+              "actor": "self"
+            },
+            "status": "Kraul Impaled",
+            "who": "target"
+          },
+          {
+            "op": "acted_this_turn",
+            "who": "target"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "dist": {
+            "stat": "speed"
+          },
+          "op": "move_self_toward_target",
+          "provokesReactions": true,
+          "toward": "target"
+        },
+        {
+          "actor": "target",
+          "on_fail": [
+            {
+              "op": "add_status",
+              "status": "Prone",
+              "target": "target",
+              "until": {
+                "kind": "until_removed"
+              }
+            }
+          ],
+          "op": "force_save",
+          "stat": "hull"
+        },
+        {
+          "op": "remove_status",
+          "status": "Kraul Impaled",
+          "target": "target"
+        },
+        {
+          "op": "remove_status",
+          "status": "Kraul Line",
+          "target": "self"
+        }
+      ],
+      "kind": "action",
+      "name": "Reel In"
+    }
+  ],
+  "id": "Kraul Line"
+}

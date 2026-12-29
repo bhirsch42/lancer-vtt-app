@@ -1,0 +1,89 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "not",
+            "pred": {
+              "op": "target_is",
+              "who": "self"
+            }
+          },
+          {
+            "op": "not",
+            "pred": {
+              "op": "hostile_to",
+              "relativeTo": "self",
+              "who": "target"
+            }
+          },
+          {
+            "max": "sensors",
+            "op": "range_to",
+            "relativeTo": "self",
+            "who": "target"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "op": "remove_status_from_source",
+          "status": "Mimic Mesh Target"
+        },
+        {
+          "op": "add_status",
+          "status": "Mimic Mesh Target",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "bystander": true,
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "has_status",
+            "source": {
+              "actor": "self"
+            },
+            "status": "Mimic Mesh Target",
+            "who": "target"
+          },
+          {
+            "op": "hostile_to",
+            "relativeTo": "target",
+            "who": "attacker"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "dist": 3,
+          "op": "move_self_toward_target",
+          "toward": "target"
+        }
+      ],
+      "frequency": "unlimited",
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hostileActions": true,
+        "phase": "declared"
+      },
+      "name": "Battlefield Awareness",
+      "on": "attack",
+      "optional": true
+    }
+  ],
+  "id": "ms_mimic_mesh"
+}

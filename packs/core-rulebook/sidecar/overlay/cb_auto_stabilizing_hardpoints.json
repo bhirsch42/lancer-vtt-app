@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "attackerAccuracy": 1
+      }
+    }
+  ],
+  "id": "cb_auto_stabilizing_hardpoints"
+}

@@ -1,0 +1,47 @@
+/*
+ * The app-wide tooltip (`tooltip.ts`): one fixed panel on `document.body`, in the combat terminal
+ * voice (dark panel, red rule, mono). It sits outside every surface's scope, so it names the
+ * palette's literal values where a surface token would not reach it. Position is set inline.
+ */
+.app-tip {
+  position: fixed;
+  z-index: 10000;
+  max-width: min(300px, calc(100vw - 12px));
+  box-sizing: border-box;
+  padding: 6px 9px 7px;
+  background: #111114;
+  color: #e9e6df;
+  border: 1px solid #2a2a30;
+  border-left: 3px solid var(--brutalist-accent, #c0240f);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.app-tip[hidden] {
+  display: none;
+}
+.app-tip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.app-tip-label {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.app-tip-key {
+  flex: none;
+  margin-left: auto;
+  padding: 0 4px;
+  border: 1px solid #56555a;
+  font-family: inherit;
+  font-size: 10px;
+  color: #e9e6df;
+}
+.app-tip-hint {
+  margin-top: 3px;
+  color: #b9b5ad;
+}

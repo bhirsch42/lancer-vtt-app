@@ -1,0 +1,37 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "cmp": ">=",
+          "count": 1,
+          "on_hit": [
+            {
+              "op": "resist_pending_damage"
+            },
+            {
+              "attacker": "attacker",
+              "consume": false,
+              "op": "forced_attack",
+              "reactions": false,
+              "target": "attacker",
+              "weapon": "triggering"
+            }
+          ],
+          "op": "roll",
+          "sides": 6,
+          "threshold": 4
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "damage",
+        "ranged": true
+      },
+      "name": "Rebound",
+      "on": "damage",
+      "optional": true
+    }
+  ],
+  "id": "npcf_rebound_ronin"
+}

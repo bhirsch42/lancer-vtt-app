@@ -1,0 +1,26 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "immunity": [
+          {
+            "kind": "damage"
+          }
+        ]
+      }
+    },
+    {
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Personal Shield",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "on": "damage"
+    }
+  ],
+  "id": "Personal Shield"
+}

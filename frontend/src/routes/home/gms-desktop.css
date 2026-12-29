@@ -1,0 +1,1052 @@
+/*
+ * GMS//OS — the diegetic in-universe operating system running on the Omnihook: the `.gms-os` root
+ * and wallpaper the shell, `/login` and the pilot picker sit on, COMBAT's window frame
+ * (`combatApp/WindowFrame.tsx`) and its dock-zone preview, the VIEW/EDIT tab strip, and the
+ * bodies of the GM's ROSTER, USERS and ENCOUNTERS pages and the player's mech bay and SQUAD page.
+ *
+ * Everything is scoped under `.gms-os` so the look never leaks into the rest of the app.
+ * Fonts (Archivo + JetBrains Mono) are self-hosted app-wide — see `frontend/src/fonts.css`,
+ * imported once from `main.tsx` — so the shell is self-sufficient even if the license/editor
+ * content isn't mounted yet.
+ */
+
+.gms-os {
+  --gms-bg: var(--brutalist-desk);
+  --gms-ink: var(--brutalist-ink);
+  --gms-accent: var(--brutalist-accent);
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  /* `clip`, NOT `hidden` — the workspace must never scroll, and `hidden` only hides the
+     scrollbars. A `hidden` box is still a scroll container, so anything that walks the ancestor
+     chain (`scrollIntoView`, a plain `.focus()`, the browser's own focus reveal) can shift the
+     WHOLE screen, and every COMBAT window's absolute geometry — which `windowGeometry.ts` computes
+     in its workspace's coordinates — silently disagrees with where its card actually renders.
+     `clip` creates no scroll container at all, so that's unreachable rather than merely unlikely.
+     Callers that legitimately scroll a pane still do (their own `overflow-y: auto` hosts are
+     unaffected) — see `CompendiumArchive`'s `scrollRowIntoPane`. */
+  overflow: clip;
+  background: var(--gms-bg);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+/* ---- wallpaper: GMS ascii art + tagline ---- */
+.gms-wallpaper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 30px;
+  line-height: 1.05;
+  color: #2c2a25;
+  letter-spacing: 0;
+  pointer-events: none;
+  user-select: none;
+  text-align: center;
+}
+.gms-tagline {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 120px);
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 6px;
+  color: #34322c;
+  pointer-events: none;
+  user-select: none;
+}
+.gms-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(125% 105% at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.5));
+}
+
+/* ---- window ---- */
+/* The window pads its card to project the dithered "desk mat" glow. That padding is
+   pure decoration, so the container + mat are click-through — only the card itself is
+   interactive, and the board behind the glow stays reachable. */
+.gms-window {
+  position: absolute;
+  z-index: 40;
+  /* The runaway-width guard is on the CARD, not this element. `.gms-window` is the padded
+     outer box — `WindowFrame` sets its inline width to `size.w + 2 * 48px` (border-box, so the
+     48px deskmat pads live INSIDE it), and the geometry model's `size.w` is the card. A bare
+     `calc(100vw - 16px)` therefore clamped the card to `100vw - 112px`: it ate the 96px of pad
+     as well as its own 16px, so a full-screen dock (`zoneGeometry("maximize")`, whose card
+     spans 0…vp.w by construction) rendered with a 112px dead strip down the right of the
+     screen. Add the pad back so the cap means what it reads as: the card may be at most one
+     viewport wide, which is exactly what a maximize asks for. */
+  max-width: calc(100vw + 96px);
+  box-sizing: border-box;
+  padding: 48px 48px 80px;
+  pointer-events: none;
+}
+/* the dotted "desk mat" the window projects onto, faded at the edges */
+.gms-deskmat {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--brutalist-desk-mat);
+  background-size: 5px 5px;
+  background-attachment: fixed;
+  -webkit-mask:
+    linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 80px), transparent),
+    linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  -webkit-mask-composite: source-in;
+  mask:
+    linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 80px), transparent),
+    linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.gms-card {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  border: 2px solid var(--gms-ink);
+  pointer-events: auto;
+}
+
+/* ---- the card's height cap ----
+   The card is the box the geometry model measures: `size.h` (published by `WindowFrame` as
+   `--gms-win-h`) is the CARD's height, and that's what every snap/dock rectangle is computed
+   against — `zoneGeometry` pins a maximized card's top at the top inset and sizes it so its
+   bottom lands exactly on `vp.h`.
+
+   `WindowFrame` deliberately sets no inline height (a window is content-driven: a short body
+   makes a short card), so the cap has to be a `max-height` — and it has to sit on the CARD,
+   not on the content host. Capping `.gms-content` at `size.h` instead silently stacks the card's
+   own chrome on top: a maximized PILOT.app card comes out 32px (title bar) + 36px (tab strip) +
+   4px (borders) = 72px taller than the height the dock zone computed, hanging off the bottom of
+   the screen. Capping the card makes the rendered box agree with the stored geometry for every
+   window, whatever chrome it carries.
+
+   The flex column is what gives the cap somewhere to land: chrome rows hold their natural
+   height and the scrolling content host (`.gms-content`, whose `overflow-y: auto` then
+   engages) absorbs the difference. Owners may still pass an inline `maxHeight`/`height` to
+   their own `.gms-content`; those are non-binding upper bounds under this — the card's cap is
+   stricter and wins.
+
+   **The `:has()` guard is load-bearing, not defensive garnish.** A capped card whose body
+   CAN'T shrink is worse than an uncapped one: the card box contracts while the body keeps its
+   full height, so the body spills past the card's own border AND the absolutely-positioned
+   perimeter resize handles — which are pinned to the card's edges — slide up into the middle
+   of the content. That is not hypothetical: it took out THE ACTION ASKS (`PromptModal`, whose
+   root is `.pm-body`, not a content host), where `.gms-rz-s` landed on top of the Brace button
+   and swallowed the click (`brace-reaction.e2e.ts`). So a card opts into the cap by having a
+   direct `.gms-content` child to give back the space; a body without one keeps the old
+   content-driven behaviour rather than breaking. Adding the class to a new window body is how
+   you opt it in. */
+.gms-card:has(> .gms-content) {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--gms-win-h);
+}
+/* Card chrome (title bar, tab strip, an owner's toolbar row) keeps its natural height… */
+.gms-card > * {
+  flex: 0 0 auto;
+}
+/* …and the content host absorbs the difference. `min-height: 0` is load-bearing: without it a
+   flex item refuses to shrink below its content, and the cap does nothing at all. */
+.gms-card > .gms-content {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* title bar (drag handle) */
+.gms-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  background: var(--gms-ink);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: move;
+  user-select: none;
+}
+.gms-titlebar-name {
+  white-space: nowrap;
+}
+.gms-titlebar-fill {
+  flex: 1;
+  height: 11px;
+  min-width: 24px;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.22) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+.gms-close {
+  width: 20px;
+  height: 20px;
+  border: 1px solid #fff;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gms-close:hover {
+  background: var(--gms-accent);
+  border-color: var(--gms-accent);
+}
+
+/* VIEW / EDIT tab strip. The tabset is flush against the card's left
+   border (no leading padding), so the first tab anchors to the window edge; each tab
+   carries a 2px ink separator on the right. */
+.gms-tabs {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--gms-ink);
+  background: #f6f4ee;
+  height: 36px;
+}
+.gms-tabset {
+  display: flex;
+}
+.gms-tab {
+  border: none;
+  border-right: 2px solid var(--gms-ink);
+  background: #f6f4ee;
+  color: var(--gms-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 0 18px;
+  height: 100%;
+  cursor: pointer;
+}
+.gms-tab:hover:not(.active) {
+  background: #ece9e1;
+}
+.gms-tab.active {
+  background: var(--gms-ink);
+  color: #fff;
+}
+.gms-modehint {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #999;
+}
+
+/* the scrolling content host (license or editor) — max-height is set inline (resizable) */
+.gms-content {
+  overflow-y: auto;
+}
+
+/* full-perimeter resize handles — eight invisible grab targets straddling the card border
+   (N/S/E/W edges + 4 corners). They sit above an in-window sticky footer (z 6, like the SE
+   grip) so the grips stay grabbable, and the corners overlap the edge ends with insets so a
+   corner always wins its corner. Only the SE corner is *drawn* (the etched grip, `.gms-resize`
+   below); the rest are transparent. */
+.gms-rz {
+  position: absolute;
+  z-index: 6;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.gms-rz-n {
+  top: -3px;
+  left: 12px;
+  right: 12px;
+  height: 7px;
+  cursor: ns-resize;
+}
+.gms-rz-s {
+  bottom: -3px;
+  left: 12px;
+  right: 12px;
+  height: 7px;
+  cursor: ns-resize;
+}
+.gms-rz-e {
+  top: 12px;
+  bottom: 12px;
+  right: -3px;
+  width: 7px;
+  cursor: ew-resize;
+}
+.gms-rz-w {
+  top: 12px;
+  bottom: 12px;
+  left: -3px;
+  width: 7px;
+  cursor: ew-resize;
+}
+.gms-rz-ne {
+  top: -3px;
+  right: -3px;
+  width: 15px;
+  height: 15px;
+  cursor: nesw-resize;
+}
+.gms-rz-nw {
+  top: -3px;
+  left: -3px;
+  width: 15px;
+  height: 15px;
+  cursor: nwse-resize;
+}
+.gms-rz-sw {
+  bottom: -3px;
+  left: -3px;
+  width: 15px;
+  height: 15px;
+  cursor: nesw-resize;
+}
+
+/* bottom-right resize grip — a few short ink diagonals etched into the corner of the
+   laminate (masked to the corner triangle), not a filled block. Hover tints it accent.
+   Also one of the eight handles (`.gms-rz`), so it carries the SE-corner grab + cursor. */
+.gms-resize {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--gms-ink);
+  cursor: nwse-resize;
+  /* Above an in-window sticky footer (e.g. MECH.app's `.be-footer-sticky`, z 5) so the
+     corner grip stays grabbable instead of being painted under — and unclickable below —
+     the footer. The footer reserves right padding so its buttons clear this corner column. */
+  z-index: 6;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    currentColor 0,
+    currentColor 1.5px,
+    transparent 1.5px,
+    transparent 4px
+  );
+  -webkit-mask: linear-gradient(to bottom right, transparent 0 52%, #000 52%);
+  mask: linear-gradient(to bottom right, transparent 0 52%, #000 52%);
+}
+.gms-resize:hover {
+  color: var(--gms-accent);
+}
+.gms-content-message {
+  padding: 28px 24px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #777;
+}
+
+/* dock-zone preview — the translucent ghost COMBAT paints while a window is dragged to a
+   workspace edge (left half / right half / maximize), showing where a release will land. Sits
+   above the windows (z 40–60), and is click-through so it never eats the
+   drag. A dashed accent outline + faint accent wash reads as a target, not a real window. */
+.gms-dockzone {
+  position: absolute; /* in COMBAT's own box: window geometry is in its coordinates */
+  z-index: 58;
+  box-sizing: border-box;
+  border: 2px dashed var(--gms-accent);
+  background: color-mix(in srgb, var(--gms-accent) 12%, transparent);
+  pointer-events: none;
+}
+
+/* ---- mech tiles: the art chips GmRoster lists a pilot's mechs with ---- */
+.gms-mechtile {
+  flex: none;
+  /* size to the widest line (usually the frame // manufacturer sub), within a band — a
+     long chassis line caps and ellipsises rather than blowing the dock out. */
+  width: max-content;
+  min-width: 184px;
+  max-width: 300px;
+  text-align: left;
+  border: 2px solid #2c2a25;
+  background: #131210;
+  color: #e7e5df;
+  padding: 10px 13px;
+  cursor: pointer;
+  font: inherit;
+}
+.gms-mechtile:hover {
+  border-color: var(--gms-accent);
+  background: #1a1815;
+}
+/* the mech currently OPEN in MECH.app — a subtle lighter border */
+.gms-mechtile.open {
+  border-color: #6f6c64;
+}
+/* the pilot's ACTIVE mech — a prominent accent frame (wins over .open) */
+.gms-mechtile.is-active {
+  border-color: var(--gms-accent);
+  box-shadow: inset 0 0 0 1px var(--gms-accent);
+}
+/* Chassis art strip — bleeds to the tile's edges (negative margin against the tile's own
+   padding), shared by both the player MECH BAY dock tile and the GM ROSTER mech chip
+   (both use `.gms-mechtile`). Present only when a frame's picked (`resolveMechArtUrl`); on a
+   missing/failed image, `AvatarImage` swaps in `.gms-mechtile-art-empty` rather than a
+   broken-image icon — the box itself stays so the tile doesn't jump size on failure. */
+.gms-mechtile-art {
+  margin: -10px -13px 8px;
+  height: 96px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(45deg, #1c1a16, #1c1a16 8px, #201e19 8px, #201e19 16px);
+  border-bottom: 1px solid #2c2a25;
+}
+.gms-mechtile-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gms-mechtile-art-empty {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #6f6c64;
+}
+.gms-mechtile-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the .mech file extension on a mech tile's name */
+.gms-mechtile-ext {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--gms-accent);
+}
+.gms-mechtile-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #9a978f;
+  margin-top: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gms-mechtile-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.gms-mechtile-hp {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #c9c4b8;
+  border: 1px solid #2c2a25;
+  padding: 2px 7px;
+}
+.gms-mechtile-badge {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  background: var(--gms-accent);
+  padding: 2px 7px;
+}
+.gms-mechtile-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  border-style: dashed;
+  color: #8a877f;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.gms-mechtile-new:hover {
+  color: #e7e5df;
+}
+
+/* ---- ROSTER (GM rail page) — all pilots, mechs nested ---- */
+.gms-roster {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 16px;
+}
+.gms-roster-pilot {
+  padding: 14px 18px;
+  border-bottom: 1px solid #e7e3d9;
+}
+.gms-roster-pilot:last-child {
+  border-bottom: none;
+}
+/* FULL REPAIR SQUAD (`SquadRepairBar.tsx`): the page's head, its confirm listing each lancer */
+.gms-squad-repair {
+  padding: 4px 18px 14px;
+  border-bottom: 2px solid var(--gms-ink);
+}
+.gms-squad-repair-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gms-squad-repair-btn {
+  flex: none;
+  border: 2px solid var(--gms-ink);
+  background: var(--gms-ink);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.gms-squad-repair-btn.is-quiet {
+  background: transparent;
+  color: var(--gms-ink);
+}
+.gms-squad-repair-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.gms-squad-repair-hint {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #6a675f;
+}
+.gms-squad-repair > .gms-squad-repair-row .is-quiet {
+  margin-left: auto;
+}
+.gms-squad-repair-confirm {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--gms-ink);
+  background: #f6f4ee;
+}
+.gms-squad-repair-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+.gms-squad-repair-confirm ul {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.gms-squad-repair-warn {
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--color-warn);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* the clickable pilot head — avatar + callsign + owner line */
+.gms-roster-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border: 2px solid transparent;
+  background: none;
+  padding: 6px 8px;
+  margin: -6px -8px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.gms-roster-head:hover {
+  background: #f6f4ee;
+  border-color: var(--gms-accent);
+}
+/* the pilot currently OPEN in PILOT.app */
+.gms-roster-head.open {
+  border-color: #6f6c64;
+}
+.gms-roster-avatar {
+  flex: none;
+  width: 40px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gms-ink);
+  clip-path: var(--brutalist-hex-clip);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gms-accent);
+  line-height: 1;
+}
+/* The pilot's token art (`RosterAvatar`), filling the hex the clip-path above cuts. */
+.gms-roster-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.gms-roster-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.gms-roster-callsign {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  color: var(--gms-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gms-roster-owner {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #8a877f;
+}
+.gms-roster-mechs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---- USERS (GM rail page, `GmSlots`) — the seats at the table, one row per slot ---- */
+.gms-users {
+  padding-bottom: 28px;
+}
+.gms-users-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--brutalist-desk);
+  color: #e9e6df;
+}
+.gms-users-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  min-width: 0;
+}
+.gms-users-stat + .gms-users-stat {
+  border-left: 1px solid #2f2d29;
+}
+.gms-users-stat-num {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 22px;
+}
+.gms-users-stat-num.linked {
+  color: var(--color-ok);
+}
+.gms-users-stat-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #8d8a83;
+  white-space: nowrap;
+}
+.gms-users-section {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+}
+.gms-users-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 22px 0 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+.gms-users-idx {
+  font-size: 12px;
+  color: var(--brutalist-accent);
+}
+.gms-users-hint {
+  margin-left: auto;
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--brutalist-mute);
+}
+/* the viewer's own GM seat */
+.gms-users-you {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  border: 2px solid var(--brutalist-ink);
+  padding: 12px 14px;
+}
+.gms-users-you + .gms-seat-list {
+  margin-top: 10px;
+}
+.gms-users-you-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--brutalist-paper);
+  background: var(--brutalist-ink);
+  padding: 2px 6px;
+  vertical-align: 3px;
+}
+.gms-users-you-note {
+  font-size: 12px;
+  color: var(--brutalist-mute);
+}
+/* seat rows */
+.gms-seat-list {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--brutalist-ink);
+}
+.gms-seat + .gms-seat {
+  border-top: 1px solid #d8d5ce;
+}
+.gms-seat-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--brutalist-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.gms-seat-toggle:hover {
+  background: #f6f4ef;
+}
+.gms-seat-toggle:focus-visible {
+  outline: 3px solid var(--brutalist-accent);
+  outline-offset: -3px;
+}
+.gms-seat-who {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.gms-seat-name {
+  font-weight: 800;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.gms-seat-flies {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--brutalist-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gms-seat-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--brutalist-mute);
+}
+.gms-seat-status-mark {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--brutalist-faint);
+}
+.gms-seat-status.linked {
+  color: var(--brutalist-ok);
+}
+.gms-seat-status.linked .gms-seat-status-mark {
+  border-color: var(--brutalist-ok);
+  background: var(--brutalist-ok);
+}
+/* a chevron: down when collapsed, up when the row's controls are open */
+.gms-seat-chevron {
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-right: 2.5px solid var(--brutalist-ink);
+  border-bottom: 2.5px solid var(--brutalist-ink);
+  transform: rotate(45deg);
+}
+.gms-seat.expanded .gms-seat-chevron {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+.gms-seat-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  background: #f3f1ec;
+  border-top: 1px solid #d8d5ce;
+}
+.gms-seat-actions {
+  display: flex;
+  gap: 10px;
+}
+.gms-seat-actions > .be-btn {
+  flex: 1;
+  min-height: 44px;
+}
+.gms-seat-remove.be-btn-primary {
+  background: var(--brutalist-accent);
+}
+/* the page's destructive controls in GMS red, the paper sheet's own accent, not the app-wide err pink */
+.gms-users .be-btn-danger {
+  border-color: var(--brutalist-accent);
+  color: var(--brutalist-accent);
+}
+.gms-users .be-btn-danger:hover:enabled {
+  background: var(--brutalist-accent);
+  color: #fff;
+}
+.gms-seat-confirm {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.gms-seat-note {
+  font-size: 13px;
+  color: var(--brutalist-mute);
+}
+.gms-seat-id {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--brutalist-mute);
+  overflow-wrap: anywhere;
+}
+.gms-seat-empty {
+  padding: 14px;
+  font-size: 13px;
+  color: var(--brutalist-mute);
+}
+/* ADD A SEAT and the room lock's password field */
+.gms-users-label {
+  margin: 14px 0 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--brutalist-mute);
+}
+.gms-users-field {
+  display: flex;
+  gap: 10px;
+}
+.gms-users-field > .be-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 15px;
+}
+.gms-users-field > .be-btn {
+  min-height: 44px;
+}
+.gms-users-lock {
+  margin: 26px 16px 0;
+  padding: 0;
+  border-top: 2px solid var(--brutalist-ink);
+}
+.gms-users-lockline {
+  margin: 0;
+  font-size: 13px;
+  color: #3d3d3d;
+}
+.gms-users-unlock {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 12px;
+}
+.gms-users .lvtt-link-note {
+  padding: 12px 16px 0;
+}
+
+/* ---- ENCOUNTERS page — the table's scenes (`GmEncounters`, `decisions/0203` point 7) ---- */
+.gms-scenes {
+  padding: 14px 16px 16px;
+}
+.gms-scenes-err {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--gms-accent);
+  margin-bottom: 10px;
+}
+.gms-scenes-label,
+.gms-scenes-note {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a877f;
+}
+.gms-scenes-label {
+  padding-bottom: 6px;
+}
+.gms-scenes-note {
+  line-height: 1.6;
+  padding-top: 12px;
+  text-transform: none;
+}
+.gms-scenes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gms-scene {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--brutalist-faint);
+}
+.gms-scene-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.gms-scene-name {
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gms-scene-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #8a877f;
+}
+.gms-scene-tag {
+  flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  background: var(--gms-accent);
+  color: #fff;
+}
+.gms-scene-tag--view {
+  background: #f2b134;
+  color: #111;
+}
+/* An ended fight whose wear is not on the roster yet: commit it from the Director's SCENE. */
+.gms-scene-owed {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--gms-accent);
+  text-transform: uppercase;
+}
+.gms-scene-btn {
+  flex: none;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 2px solid var(--gms-ink);
+  background: transparent;
+  color: var(--gms-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gms-scene-btn:hover,
+.gms-scene-btn:focus-visible {
+  background: var(--gms-ink);
+  color: #fff;
+}
+.gms-scene-del {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: #8a877f;
+  cursor: pointer;
+  padding: 0;
+}
+.gms-scene-del:hover:not(:disabled) {
+  color: var(--gms-accent);
+}
+.gms-scene-del:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.gms-scenes-new {
+  margin-top: 14px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 2px dashed var(--gms-ink);
+  background: transparent;
+  color: var(--gms-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.gms-scenes-new:hover:not(:disabled) {
+  border-style: solid;
+}
+.gms-scenes-new:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* The window title bar's icon (`WindowFrame`'s `glyph`, a Font Awesome icon), a touch larger than the title text. */
+.gms-titlebar-icon {
+  flex: none;
+  font-size: 12px;
+}

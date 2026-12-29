@@ -1,0 +1,35 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "immunity": [
+          {
+            "kind": "forced_move"
+          },
+          {
+            "kind": "status",
+            "name": "Prone"
+          }
+        ]
+      }
+    },
+    {
+      "activation": "protocol",
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Forge Clamped",
+          "target": "self"
+        },
+        {
+          "op": "remove_status_from_source",
+          "status": "Immobilized"
+        }
+      ],
+      "kind": "action",
+      "name": "Release clamp"
+    }
+  ],
+  "id": "Forge Clamped"
+}

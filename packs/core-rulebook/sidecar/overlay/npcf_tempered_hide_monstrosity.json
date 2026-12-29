@@ -1,0 +1,220 @@
+{
+  "effects": [
+    {
+      "activation": "free",
+      "effect": [
+        {
+          "message": "TEMPERED HIDE is GM-DRIVEN in two places, and both are engine gaps rather than authoring choices. (1) \"RESISTANCE to ANY TWO of kinetic, energy, explosive\" is a per-creature BUILD choice, and no overlay vocabulary binds a choice at spawn — so pick one of the three pair options here and the two markers it plants are exactly what the Resistance clauses read; the third type is never resisted. (2) \"If it is reduced to half of its total HP or less, it loses this RESISTANCE\" is NOT automated. A `stat` predicate compares a stat to a LITERAL number only — never to maxHp — and has no tier-scaled form, so the threshold (7 of 14 at tier 1, 8 of 16 at tier 2, 9 of 18 at tier 3, and higher again if a template or an HP bonus moves maxHp) cannot be written down once. YOU must stamp \"Hide Breached\" the moment the Monstrosity drops to half HP or below, and clear it when its HP returns to FULL while it still has STRUCTURE. Until \"Hide Breached\" is on it the Resistance keeps applying — nothing will drop it for you. Re-fire this action and pick \"Hide breached\"/\"Hide re-tempered\", or — when the breaching hit lands on someone else's turn, which this turn-gated activation cannot answer — use `lvtt encounter status add|remove --combatant <ref> --status \"Hide Breached\"`, which the action economy does not gate. This activation itself is bookkeeping, not a printed action: RAW grants the Monstrosity no action for Tempered Hide, so it is authored FREE (0 action points) purely to put the markers one click away.",
+          "op": "advisory"
+        },
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "op": "add_status",
+                  "status": "Tempered Hide: Kinetic",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "status": "Tempered Hide: Energy",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "remove_status",
+                  "status": "Tempered Hide: Explosive",
+                  "target": "self"
+                },
+                {
+                  "op": "remove_status",
+                  "status": "Hide Breached",
+                  "target": "self"
+                }
+              ],
+              "id": "kinetic_energy",
+              "label": "Tempered against KINETIC + ENERGY (RAW: pick any two) — explosive is not resisted"
+            },
+            {
+              "effect": [
+                {
+                  "op": "add_status",
+                  "status": "Tempered Hide: Kinetic",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "status": "Tempered Hide: Explosive",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "remove_status",
+                  "status": "Tempered Hide: Energy",
+                  "target": "self"
+                },
+                {
+                  "op": "remove_status",
+                  "status": "Hide Breached",
+                  "target": "self"
+                }
+              ],
+              "id": "kinetic_explosive",
+              "label": "Tempered against KINETIC + EXPLOSIVE (RAW: pick any two) — energy is not resisted"
+            },
+            {
+              "effect": [
+                {
+                  "op": "add_status",
+                  "status": "Tempered Hide: Energy",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "status": "Tempered Hide: Explosive",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "remove_status",
+                  "status": "Tempered Hide: Kinetic",
+                  "target": "self"
+                },
+                {
+                  "op": "remove_status",
+                  "status": "Hide Breached",
+                  "target": "self"
+                }
+              ],
+              "id": "energy_explosive",
+              "label": "Tempered against ENERGY + EXPLOSIVE (RAW: pick any two) — kinetic is not resisted"
+            },
+            {
+              "effect": [
+                {
+                  "op": "add_status",
+                  "status": "Hide Breached",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                }
+              ],
+              "id": "breach",
+              "label": "Hide breached — the Monstrosity is at half its total HP or less; drop the Resistance (GM call: 7/8/9 HP by tier)"
+            },
+            {
+              "effect": [
+                {
+                  "op": "remove_status",
+                  "status": "Hide Breached",
+                  "target": "self"
+                }
+              ],
+              "id": "restore",
+              "label": "Hide re-tempered — HP is back to FULL and the Monstrosity still has STRUCTURE; restore the Resistance"
+            }
+          ],
+          "prompt": "npcf_tempered_hide_monstrosity"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "has_status",
+            "status": "Tempered Hide: Kinetic",
+            "who": "self"
+          },
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Hide Breached",
+              "who": "self"
+            }
+          }
+        ]
+      },
+      "kind": "modifier",
+      "mod": {
+        "resistance": [
+          "kinetic"
+        ]
+      }
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "has_status",
+            "status": "Tempered Hide: Energy",
+            "who": "self"
+          },
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Hide Breached",
+              "who": "self"
+            }
+          }
+        ]
+      },
+      "kind": "modifier",
+      "mod": {
+        "resistance": [
+          "energy"
+        ]
+      }
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "has_status",
+            "status": "Tempered Hide: Explosive",
+            "who": "self"
+          },
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Hide Breached",
+              "who": "self"
+            }
+          }
+        ]
+      },
+      "kind": "modifier",
+      "mod": {
+        "resistance": [
+          "explosive"
+        ]
+      }
+    }
+  ],
+  "id": "npcf_tempered_hide_monstrosity"
+}

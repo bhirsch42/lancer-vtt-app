@@ -1,0 +1,33 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "immunity": [
+          {
+            "kind": "forced_move"
+          }
+        ]
+      }
+    },
+    {
+      "effect": [
+        {
+          "lockout": {
+            "status": "Rodeo Lockout",
+            "until": {
+              "edge": "end",
+              "kind": "turn",
+              "who": "target"
+            }
+          },
+          "op": "end_rodeo"
+        }
+      ],
+      "kind": "triggered",
+      "on": "damage",
+      "priority": -1
+    }
+  ],
+  "id": "Rodeo Rider"
+}

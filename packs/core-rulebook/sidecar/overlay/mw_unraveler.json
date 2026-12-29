@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "reliableUnlessStructure": true
+      }
+    }
+  ],
+  "id": "mw_unraveler"
+}

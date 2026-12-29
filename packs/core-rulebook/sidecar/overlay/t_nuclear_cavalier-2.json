@@ -1,0 +1,139 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "on_turn",
+            "who": "self"
+          },
+          {
+            "op": "danger_zone",
+            "who": "self"
+          }
+        ]
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "ranged": true
+      },
+      "mod": {
+        "consumeResourceOnApply": {
+          "key": "t_nuclear_cavalier:2",
+          "max": 1,
+          "per": "own_turn"
+        },
+        "overrideDamageType": "energy"
+      }
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "on_turn",
+            "who": "self"
+          },
+          {
+            "op": "danger_zone",
+            "who": "self"
+          }
+        ]
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "weaponType": "Melee"
+      },
+      "mod": {
+        "consumeResourceOnApply": {
+          "key": "t_nuclear_cavalier:2",
+          "max": 1,
+          "per": "own_turn"
+        },
+        "overrideDamageType": "energy"
+      }
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "on_turn",
+            "who": "self"
+          },
+          {
+            "op": "danger_zone",
+            "who": "self"
+          }
+        ]
+      },
+      "consumeResourceOnApply": {
+        "key": "t_nuclear_cavalier:2",
+        "max": 1,
+        "per": "own_turn"
+      },
+      "effect": [
+        {
+          "bonusDamage": true,
+          "dice": {
+            "count": 1,
+            "sides": 6
+          },
+          "dtype": "energy",
+          "op": "extra_damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "ranged": true
+      },
+      "on": "attack"
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "on_turn",
+            "who": "self"
+          },
+          {
+            "op": "danger_zone",
+            "who": "self"
+          }
+        ]
+      },
+      "consumeResourceOnApply": {
+        "key": "t_nuclear_cavalier:2",
+        "max": 1,
+        "per": "own_turn"
+      },
+      "effect": [
+        {
+          "bonusDamage": true,
+          "dice": {
+            "count": 1,
+            "sides": 6
+          },
+          "dtype": "energy",
+          "op": "extra_damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "weaponType": "Melee"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_nuclear_cavalier:2"
+}

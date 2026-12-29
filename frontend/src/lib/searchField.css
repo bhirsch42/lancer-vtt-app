@@ -1,0 +1,60 @@
+/*
+ * The search field shared by COMPENDIUM's archive query and CODEX's index search: a 2px ink box
+ * on white, a grey magnifier, 11px mono sentence-case text, and a `/` key chip (or the clear
+ * button while a query is typed). Focus rings the whole box, not the bare input inside it.
+ */
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 4px 0 9px;
+  border: 2px solid #111;
+  background: #fff;
+}
+.search-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #111;
+  outline: none;
+}
+.search-field input::placeholder {
+  color: #8a877f;
+}
+.search-field:focus-within {
+  outline: 2px solid #c0240f;
+  outline-offset: 1px;
+}
+.search-field-icon {
+  flex: none;
+  font-size: 10px;
+  color: #999;
+}
+.search-field-key,
+.search-field-clear {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: #999;
+}
+.search-field-key {
+  border: 1px solid #ccc;
+}
+.search-field-clear {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.search-field-clear:hover {
+  color: #111;
+}

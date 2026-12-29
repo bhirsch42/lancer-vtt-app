@@ -1,0 +1,28 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Chained",
+          "target": "target",
+          "until": {
+            "kind": "scene"
+          }
+        },
+        {
+          "message": "CHAIN: pick the chain point (a space within 3 of the target) by hand. If the target ends up more than 3 spaces from it, it takes 2/3/4 Heat (the Witch's tier) and is Jammed until the end of its next turn, and the chain ends; remove CHAINED then, or when the Witch is destroyed or Stunned (demand: anchored_leash_break).",
+          "op": "advisory"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "npcf_chain_witch:0",
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_chain_witch"
+}

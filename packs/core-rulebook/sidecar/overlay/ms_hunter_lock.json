@@ -1,0 +1,90 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "has_status",
+          "scope": "any_live",
+          "source": {
+            "actor": "self"
+          },
+          "status": "Hunter Lock Mark",
+          "who": "self"
+        }
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Hunter Lock Mark",
+          "target": "target",
+          "until": {
+            "kind": "scene"
+          }
+        }
+      ],
+      "kind": "action",
+      "reach": "sensors"
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "source": {
+          "actor": "self"
+        },
+        "status": "Hunter Lock Mark",
+        "who": "target"
+      },
+      "consumeResourceOnApply": {
+        "key": "ms_hunter_lock",
+        "max": 1
+      },
+      "effect": [
+        {
+          "amount": 3,
+          "bonusDamage": true,
+          "op": "extra_damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "ranged": true
+      },
+      "on": "attack"
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "source": {
+          "actor": "self"
+        },
+        "status": "Hunter Lock Mark",
+        "who": "target"
+      },
+      "consumeResourceOnApply": {
+        "key": "ms_hunter_lock",
+        "max": 1
+      },
+      "effect": [
+        {
+          "amount": 3,
+          "bonusDamage": true,
+          "op": "extra_damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "weaponType": "Melee"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "ms_hunter_lock"
+}

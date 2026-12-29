@@ -1,0 +1,34 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "level": "full",
+          "op": "reveal",
+          "target": "target"
+        },
+        {
+          "op": "add_status",
+          "status": "Tracking Bug",
+          "target": "target",
+          "until": {
+            "kind": "scene"
+          }
+        },
+        {
+          "op": "remove_status",
+          "status": "Hidden",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "ms_tracking_bug:0",
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "ms_tracking_bug"
+}

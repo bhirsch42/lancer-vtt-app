@@ -1,0 +1,31 @@
+{
+  "effects": [
+    {
+      "confer": "adjacent_allies_only",
+      "kind": "modifier",
+      "match": {
+        "cover": "none",
+        "family": "attack",
+        "ranged": true
+      },
+      "mod": {
+        "spatialRiderDeferred": "Guardian (Aegis, Core p.287) — the adjacent ally is being treated as having HARD cover from the Aegis (-2). DEFERRED SPATIAL HALF, GM please check THREE things, and waive this modifier by hand whenever any of them does not hold: (1) the engine does NOT verify the Aegis actually stands between the shooter and the ally (any footprint-adjacent same-side ally gets this, from every direction); (2) it does NOT apply RAW's same-SIZE-or-smaller hard-cover limit (Core p.66) — the Aegis is SIZE 1, so a larger ally should not benefit; (3) OVER-INCLUSIVE AGAINST SEEKING — a SEEKING weapon ignores cover entirely (Core p.65: \"Powerful SEEKING weapons completely ignore cover and line of sight\"; tag text Core p.105), and the engine's own cover fold DOES exempt Seeking, but this conferred -2 is not gated on the firing weapon's tags and still lands. A SEEKING attack into the Aegis's huddle should get NOTHING from Guardian; today it eats -2, in open ground and behind terrain cover alike.",
+        "targetAccuracy": -2
+      }
+    },
+    {
+      "confer": "adjacent_allies_only",
+      "kind": "modifier",
+      "match": {
+        "cover": "soft",
+        "family": "attack",
+        "ranged": true
+      },
+      "mod": {
+        "spatialRiderDeferred": "Guardian (Aegis, Core p.287) — the adjacent ally already stands in SOFT cover (-1), so Guardian UPGRADES that to hard (-2 total) instead of stacking on top of it, per RAW Core p.66: \"Characters can only benefit from one type of cover at a time – their benefits don't stack.\" Same deferred spatial half as the no-cover clause: no line-of-fire check against the Aegis, no same-SIZE-or-smaller limit. A SEEKING attacker never reaches THIS clause — the cover fold exempts Seeking, so the attack's settled cover degree reads \"none\" and the -2 clause fires instead; see that clause's rider for the SEEKING over-inclusion, which is where it is disclosed.",
+        "targetAccuracy": -1
+      }
+    }
+  ],
+  "id": "npcf_guardian_aegis"
+}

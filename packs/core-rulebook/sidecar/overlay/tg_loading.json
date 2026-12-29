@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "tag": {
+          "name": "loading"
+        }
+      }
+    }
+  ],
+  "id": "tg_loading"
+}

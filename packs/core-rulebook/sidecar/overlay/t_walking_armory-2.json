@@ -1,0 +1,74 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "key": "walking_armory:ammo",
+        "op": "chose",
+        "value": "hellfire"
+      },
+      "kind": "modifier",
+      "mod": {
+        "bonusDamageType": "burn",
+        "overrideDamageType": "energy"
+      }
+    },
+    {
+      "condition": {
+        "key": "walking_armory:ammo",
+        "op": "chose",
+        "value": "jager"
+      },
+      "kind": "modifier",
+      "mod": {
+        "overrideDamageType": "explosive"
+      }
+    },
+    {
+      "condition": {
+        "key": "walking_armory:ammo",
+        "op": "chose",
+        "value": "sabot"
+      },
+      "kind": "modifier",
+      "mod": {
+        "armorPiercing": true,
+        "overrideDamageType": "kinetic"
+      }
+    },
+    {
+      "condition": {
+        "key": "walking_armory:ammo",
+        "op": "chose",
+        "value": "jager"
+      },
+      "effect": [
+        {
+          "away_from": "attacker",
+          "dist": 2,
+          "op": "forced_move",
+          "target": "target"
+        },
+        {
+          "actor": "target",
+          "cause": "prone",
+          "on_fail": [
+            {
+              "op": "add_status",
+              "status": "Prone",
+              "target": "target"
+            }
+          ],
+          "op": "force_save",
+          "stat": "hull"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_walking_armory:2"
+}

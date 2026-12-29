@@ -1,0 +1,48 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "cond": {
+            "op": "has_status",
+            "status": "Siege Stabilizers",
+            "who": "self"
+          },
+          "else": [
+            {
+              "op": "add_status",
+              "status": "Siege Stabilizers",
+              "target": "self",
+              "until": {
+                "kind": "until_removed"
+              }
+            },
+            {
+              "op": "add_status",
+              "status": "Immobilized",
+              "target": "self",
+              "until": {
+                "kind": "until_removed"
+              }
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "op": "remove_status",
+              "status": "Siege Stabilizers",
+              "target": "self"
+            },
+            {
+              "op": "remove_status_from_source",
+              "status": "Immobilized"
+            }
+          ]
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_siege_stabilizers"
+}

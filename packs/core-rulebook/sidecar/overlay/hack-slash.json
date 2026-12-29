@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "on_pass": [
+            {
+              "op": "remove_status",
+              "status": "Hack/Slash",
+              "target": "self"
+            }
+          ],
+          "op": "skill_check",
+          "skill": "systems"
+        }
+      ],
+      "kind": "action",
+      "name": "Reboot core computer"
+    }
+  ],
+  "id": "Hack/Slash"
+}

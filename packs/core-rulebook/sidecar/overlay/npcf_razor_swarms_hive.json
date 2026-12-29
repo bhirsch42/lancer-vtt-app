@@ -1,0 +1,60 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "aura": {
+            "facets": [
+              "ally_soft_cover"
+            ],
+            "radius": 1
+          },
+          "groupId": "razor_swarm",
+          "kind": "drone",
+          "name": "Razor Swarm",
+          "op": "deploy_object",
+          "placement": "sensors",
+          "repeatable": true,
+          "sectionCount": 1
+        },
+        {
+          "message": "RAZOR SWARMS: a swarm lasts the scene; when the Hive is destroyed, remove its swarms by hand.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "condition": {
+        "op": "hostile_to",
+        "relativeTo": "self",
+        "who": "target"
+      },
+      "effect": [
+        {
+          "amount": {
+            "tier": [
+              2,
+              4,
+              6
+            ]
+          },
+          "dtype": "burn",
+          "op": "damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "aura",
+        "moment": [
+          "turn_start",
+          "enter"
+        ]
+      },
+      "on": "aura"
+    }
+  ],
+  "id": "npcf_razor_swarms_hive"
+}

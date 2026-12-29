@@ -1,0 +1,36 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Kraul Impaled",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        },
+        {
+          "op": "add_status",
+          "partner": "target",
+          "status": "Kraul Line",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "partner"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "mw_kraul_rifle"
+}

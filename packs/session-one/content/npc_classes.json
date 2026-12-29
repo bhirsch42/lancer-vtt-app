@@ -1,0 +1,36 @@
+[
+  {
+    "id": "npcc_terraforming_rig",
+    "name": "Terraforming Rig",
+    "role": "defender",
+    "info": {
+      "flavor": "A Harrison Armory GRADER-pattern terraforming rig: forty tons of ablative plate wrapped around a fusion plant and a blade wide enough to swallow a Size 2 chassis. It was built to flatten a landing site in an afternoon, and it does not especially care what is standing on the site when it starts.",
+      "terse": "A Size 4 terraforming rig. Everything it drives over gets smoothed; anything standing there gets run over.",
+      "tactics": "The rig is the clock, not the threat. Drive it in a straight line through the densest terrain in the zone and let the sweep do the work — it clears cell terrain and edge walls under its whole Size 4 footprint, and anything spawned in that path takes 2d6 kinetic and gets knocked back 2. It has no weapons at all: if it is trading shots, it is losing. Its destruction is a loss condition, so screen it. Tier 1 is a rig the party can afford to leave alone for a round; Tier 3 is one they can ignore for most of the fight."
+    },
+    "prohibitTemplates": ["npct_grunt", "npct_veteran", "npct_ultra"],
+    "stats": {
+      "hp": [40, 55, 70],
+      "armor": [1, 2, 3],
+      "evasion": 5,
+      "edef": 8,
+      "heatcap": 0,
+      "speed": 5,
+      "size": 4,
+      "save": [11, 13, 15],
+      "structure": 2,
+      "stress": 1,
+      "sensor": 5,
+      "hull": [4, 5, 6],
+      "agility": 0,
+      "systems": [1, 2, 3],
+      "engineering": [3, 4, 5],
+      "activations": 1
+    },
+    "base_features": [
+      "npcf_terraforming_treads",
+      "npcf_reinforced_chassis",
+      "npcf_unarmed_plant"
+    ]
+  }
+]

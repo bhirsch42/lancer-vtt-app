@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "amount": 2,
+          "op": "add_heat",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "declared"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "Shrike Code"
+}

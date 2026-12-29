@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "ignoreDifficulty": true
+      }
+    }
+  ],
+  "id": "mw_shatterhead_colony_missiles"
+}

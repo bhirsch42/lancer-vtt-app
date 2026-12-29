@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "dist": {
+            "stat": "speed"
+          },
+          "op": "move_self_toward_target",
+          "toward": "chosen",
+          "upTo": true
+        },
+        {
+          "op": "grant_free_action_use",
+          "verb": "skirmish"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_charge_cataphract"
+}

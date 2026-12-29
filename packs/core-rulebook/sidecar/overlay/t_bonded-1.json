@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "adjacent_to",
+        "relativeTo": "partner",
+        "who": "self"
+      },
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": 1
+      }
+    },
+    {
+      "confer": "bound_partner",
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": 1
+      }
+    }
+  ],
+  "id": "t_bonded:1"
+}

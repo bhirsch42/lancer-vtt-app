@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "target_is",
+        "who": "partner"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "weaponType": "Melee"
+      },
+      "mod": {
+        "attackerAccuracy": 1
+      }
+    }
+  ],
+  "id": "t_brawler:1"
+}

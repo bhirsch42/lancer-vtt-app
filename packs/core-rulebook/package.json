@@ -1,0 +1,18 @@
+{
+  "name": "@lancer-vtt/pack-core-rulebook",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@lancer-vtt/cli": "workspace:*",
+    "@lancer-vtt/compendium": "workspace:*",
+    "@lancer-vtt/domain": "workspace:*",
+    "@lancer-vtt/rules": "workspace:*",
+    "@lancer-vtt/shared": "workspace:*",
+    "@lancer-vtt/space": "workspace:*"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "attacksTargets": 2,
+        "usableWhileJammed": true
+      }
+    }
+  ],
+  "id": "mw_xiaoli_combat_sheathe"
+}

@@ -1,0 +1,29 @@
+{
+  "effects": [
+    {
+      "activation": "free",
+      "effect": [
+        {
+          "delta": 1,
+          "key": "leadership_die",
+          "op": "add_resource",
+          "target": "target"
+        },
+        {
+          "op": "add_status",
+          "status": "Leadership Die",
+          "target": "target",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "action",
+      "limitedUses": {
+        "max": 3,
+        "pool": "t_leader"
+      }
+    }
+  ],
+  "id": "t_leader:1"
+}

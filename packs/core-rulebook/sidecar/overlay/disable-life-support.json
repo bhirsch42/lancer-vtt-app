@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": -1,
+        "saveScope": {
+          "roll": "save"
+        }
+      }
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "on_pass": [
+            {
+              "op": "remove_status",
+              "status": "Disable Life Support",
+              "target": "self"
+            }
+          ],
+          "op": "skill_check",
+          "skill": "systems"
+        }
+      ],
+      "kind": "action",
+      "name": "Reboot life support"
+    }
+  ],
+  "id": "Disable Life Support"
+}

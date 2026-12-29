@@ -1,0 +1,24 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "dice": {
+            "count": 1,
+            "sides": 6
+          },
+          "dtype": "kinetic",
+          "op": "extra_damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "crit": true,
+        "family": "attack"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_carbon_fiber_sword_ronin"
+}

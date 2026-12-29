@@ -1,0 +1,83 @@
+{
+  "effects": [
+    {
+      "activation": "protocol",
+      "effect": [
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "op": "add_status",
+                  "sourceOverride": "ms_expanded_compartment",
+                  "status": "Impaired",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "sourceOverride": "ms_expanded_compartment",
+                  "status": "Slowed",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                }
+              ],
+              "id": "hand_over",
+              "label": "Hand over control to the passenger — the mech becomes Impaired and Slowed"
+            },
+            {
+              "effect": [
+                {
+                  "cond": {
+                    "op": "has_status",
+                    "source": {
+                      "id": "ms_expanded_compartment"
+                    },
+                    "status": "Impaired",
+                    "who": "self"
+                  },
+                  "op": "if",
+                  "then": [
+                    {
+                      "op": "remove_status",
+                      "status": "Impaired",
+                      "target": "self"
+                    }
+                  ]
+                },
+                {
+                  "cond": {
+                    "op": "has_status",
+                    "source": {
+                      "id": "ms_expanded_compartment"
+                    },
+                    "status": "Slowed",
+                    "who": "self"
+                  },
+                  "op": "if",
+                  "then": [
+                    {
+                      "op": "remove_status",
+                      "status": "Slowed",
+                      "target": "self"
+                    }
+                  ]
+                }
+              ],
+              "id": "take_back",
+              "label": "Take back control from the passenger — the lack-of-licensure penalty lifts"
+            }
+          ],
+          "prompt": "ms_expanded_compartment"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_expanded_compartment"
+}

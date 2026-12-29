@@ -1,0 +1,35 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "dist": {
+            "stat": "speed"
+          },
+          "op": "move_self_toward_target",
+          "toward": "chosen",
+          "upTo": true
+        },
+        {
+          "as": "target",
+          "effect": [
+            {
+              "op": "forced_attack",
+              "weapon": "npcf_chain_axe_berserker"
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "select": "character",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "choose_random"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_avalanche_charge_berserker"
+}

@@ -1,0 +1,36 @@
+# Workspace coordination layer — symlinked in from the lancer-vtt workspace,
+# not part of the code repo.
+/projects
+/roadmap
+/mailbox
+
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+
+# Vite / build
+frontend/dist/
+.vite/
+
+# Deploy artifacts (scripts/deploy.sh) — the bundled backend, rebuilt every deploy.
+/build/
+
+# Deploy target config (scripts/deploy.sh) — names a specific server, per-checkout.
+/.deploy.env
+
+# Local GM world folder (LVTT_WORLD=world) — durable game state + GM packs.
+# Hand-editable, machine-local; never committed (see also the *.lcp rule below).
+# `/world/` is the root default; `backend/world/` is the dev-server's working world.
+/world/
+backend/world/
+
+# TanStack Router generated route tree (regenerated on build) — kept out for now
+# (we use code-based routing; uncomment if switching to file-based)
+# frontend/src/routeTree.gen.ts
+
+# Content packs are other people's paid work: never commit one. The tests that need the Massif NPC
+# pack look for your own copy under packages/compendium/test/fixtures/ (see the README there).
+*.lcp

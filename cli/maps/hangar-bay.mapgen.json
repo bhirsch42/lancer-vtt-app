@@ -1,0 +1,78 @@
+{
+  "width": 28,
+  "height": 20,
+  "seed": "kestrel-hangar",
+
+  "difficult": 0.06,
+  "soft": 0.05,
+  "hard": 0.05,
+  "solid": 0.02,
+  "difficultCost": 2,
+
+  "rockScale": 5,
+  "vegScale": 7,
+  "marshScale": 9,
+  "octaves": 3,
+  "persistence": 0.5,
+
+  "ground": "deck",
+  "tiles": {
+    "solid": "bulkhead",
+    "hard": "cargo-stacks",
+    "hard-difficult": "wreckage",
+    "soft": "crates",
+    "soft-difficult": "cable-snarl",
+    "difficult": "loose-debris"
+  },
+
+  "regions": [
+    {
+      "id": "port-racking",
+      "rect": { "x": 3, "y": 0, "w": 22, "h": 5 },
+      "difficult": 0.4,
+      "soft": 0.25,
+      "hard": 0.38,
+      "solid": 0.12
+    },
+    {
+      "id": "starboard-racking",
+      "rect": { "x": 3, "y": 15, "w": 22, "h": 5 },
+      "difficult": 0.4,
+      "soft": 0.25,
+      "hard": 0.38,
+      "solid": 0.12
+    },
+    {
+      "id": "bay-door-debris",
+      "rect": { "x": 21, "y": 5, "w": 7, "h": 10 },
+      "difficult": 0.35,
+      "soft": 0.22,
+      "hard": 0.16,
+      "solid": 0.05
+    },
+    {
+      "id": "main-lane",
+      "rect": { "x": 6, "y": 5, "w": 3, "h": 10 },
+      "difficult": 0.1,
+      "soft": 0.1,
+      "hard": 0.12,
+      "solid": 0.03
+    },
+    {
+      "id": "cradle",
+      "rect": { "x": 9, "y": 6, "w": 12, "h": 8 },
+      "difficult": 0,
+      "soft": 0.12,
+      "hard": 0.2,
+      "solid": 0
+    },
+    {
+      "id": "spine-lock",
+      "rect": { "x": 1, "y": 6, "w": 5, "h": 8 },
+      "difficult": 0,
+      "soft": 0.05,
+      "hard": 0.1,
+      "solid": 0
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "condition": {
+        "op": "has_status",
+        "status": "Down and Out",
+        "who": "target"
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Down and Out",
+          "target": "target"
+        },
+        {
+          "op": "set_hp",
+          "target": "target",
+          "val": 1
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "pg_corrective"
+}

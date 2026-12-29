@@ -1,0 +1,95 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "or",
+        "preds": [
+          {
+            "op": "collided",
+            "who": "target",
+            "with": "character"
+          },
+          {
+            "op": "collided",
+            "who": "target",
+            "with": "obstruction"
+          }
+        ]
+      },
+      "consumeResourceOnApply": {
+        "key": "t_juggernaut:2",
+        "max": 1
+      },
+      "effect": [
+        {
+          "cond": {
+            "op": "collided",
+            "who": "target",
+            "with": "obstruction"
+          },
+          "op": "if",
+          "then": [
+            {
+              "bind": "kinetic_mass",
+              "count": 1,
+              "on_hit": [
+                {
+                  "amount": {
+                    "rolled": "kinetic_mass"
+                  },
+                  "dtype": "kinetic",
+                  "op": "damage",
+                  "target": "target"
+                }
+              ],
+              "op": "roll",
+              "sides": 6,
+              "threshold": 1
+            }
+          ]
+        },
+        {
+          "as": "target",
+          "effect": [
+            {
+              "actor": "target",
+              "cause": "prone",
+              "on_fail": [
+                {
+                  "op": "add_status",
+                  "status": "Prone",
+                  "target": "target",
+                  "until": {
+                    "edge": "end",
+                    "kind": "turn",
+                    "who": "target"
+                  }
+                }
+              ],
+              "op": "force_save",
+              "stat": "hull"
+            }
+          ],
+          "in": {
+            "collided": true,
+            "exclude_origin": true,
+            "origin": "target",
+            "select": "character",
+            "shape": "disk",
+            "size": 0
+          },
+          "op": "for_each"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "verb": "ram"
+      },
+      "on": "attack",
+      "priority": -2
+    }
+  ],
+  "id": "t_juggernaut:2"
+}

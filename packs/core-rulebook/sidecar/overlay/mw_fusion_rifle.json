@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "damageEqualsDistance": {
+          "max": 6
+        }
+      }
+    }
+  ],
+  "id": "mw_fusion_rifle"
+}

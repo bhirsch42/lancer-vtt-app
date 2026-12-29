@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "instead": {
+        "op": "maximize"
+      },
+      "kind": "replacement",
+      "match": {
+        "crit": true,
+        "family": "attack",
+        "natural20": true
+      },
+      "name": "Predator",
+      "on": "roll",
+      "roll": "damage"
+    }
+  ],
+  "id": "t_brutal:1"
+}

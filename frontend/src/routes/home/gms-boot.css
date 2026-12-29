@@ -1,0 +1,169 @@
+/*
+ * GMS//OS link interstitial — the ONE surface every loading / connecting / link-lost state
+ * in the app wears ({@link GmsBootScreen}). It deliberately mirrors the `/login` terminal's
+ * geometry and chrome (`gms-login.css`): the same centred window over the desk mat, the same
+ * `.gms-card` paper + ink border, the same `.gms-titlebar`. A visitor waiting on a link and a
+ * visitor signing in are looking at the *same booting Omnihook*.
+ *
+ * Hard edges, no `border-radius`, no soft shadows: the brutalist vocabulary has no rounded corners.
+ *
+ * Palette comes from `brutalist-tokens.css` (`--brutalist-*`), never a literal.
+ */
+
+/* the stage: centred over the GMS//OS desk, above the wallpaper */
+.gms-boot-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* the window: a padded shell projecting the dithered "desk mat" glow, symmetric because the
+   interstitial floats centred rather than docked (same treatment as the login window). */
+.gms-boot-window {
+  position: relative;
+  width: 100%;
+  max-width: 408px;
+  box-sizing: border-box;
+  padding: 44px;
+}
+.gms-boot-mat {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--brutalist-desk-mat);
+  background-size: 5px 5px;
+  background-attachment: fixed;
+  -webkit-mask: radial-gradient(115% 115% at 50% 50%, #000 40%, transparent 72%);
+  mask: radial-gradient(115% 115% at 50% 50%, #000 40%, transparent 72%);
+}
+.gms-boot-window .gms-card {
+  position: relative;
+  z-index: 1;
+}
+
+/* titlebar: the leading glyph (no tracking — it's a mark, not lettering) + the link chip */
+.gms-boot-diamond {
+  letter-spacing: 0;
+}
+.gms-boot-status {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--brutalist-accent);
+}
+
+/* the body: a hard accent block beside the two caption lines */
+.gms-boot-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px 24px;
+}
+.gms-boot-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  background: var(--brutalist-accent);
+}
+.gms-boot-dot--pulse {
+  animation: gms-boot-pulse 1.2s ease-in-out infinite;
+}
+/* The trough is 0.55, not a quarter: at 10px on white paper, GMS red faded that far reads as pale
+   pink rather than as a dimmed indicator, so for half of every cycle the *waiting* states looked
+   fainter and less certain than the TERMINAL state (which holds steady at full strength) —
+   backwards. 0.55 keeps the breath visible while the block stays unmistakably red. */
+@keyframes gms-boot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gms-boot-dot--pulse {
+    animation: none;
+  }
+}
+.gms-boot-lines {
+  min-width: 0;
+}
+.gms-boot-title {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 1px;
+  color: var(--brutalist-ink);
+}
+.gms-boot-detail {
+  margin: 7px 0 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  color: var(--brutalist-mute);
+}
+
+/* optional action row — the stand-down note's manual "return to desktop" affordance */
+.gms-boot-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 24px 22px;
+}
+.gms-boot-btn {
+  border: 2px solid var(--brutalist-ink);
+  background: var(--brutalist-paper);
+  padding: 8px 16px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--brutalist-ink);
+  cursor: pointer;
+}
+.gms-boot-btn:hover {
+  background: var(--brutalist-ink);
+  color: var(--brutalist-paper);
+}
+
+/*
+ * Narrow viewports — a measured overflow defect, not a precaution.
+ *
+ * `.gms-titlebar-name` is `white-space: nowrap` (shared window chrome, not ours to change) and sits
+ * beside the status chip, so the bar has a hard minimum width. Below roughly 430px that minimum
+ * exceeds the card, and the titlebar's content bleeds past the ink border — **measured at 6px of
+ * overflow at 390×700**, which a hard 2px border shows plainly where a soft edge would hide it.
+ *
+ * Both reliefs give up DECORATION rather than content, and both are scoped to the boot window so
+ * the desktop's and login's own chrome are untouched: the mat padding (pure ornament) shrinks, and
+ * the hatch fill (also pure ornament) is allowed to collapse to nothing. No character of text is
+ * dropped or truncated. Holds down to ~320px, below which nothing in this app is usable anyway.
+ */
+.gms-boot-window .gms-titlebar-fill {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .gms-boot-window {
+    padding: 16px;
+  }
+}
+
+/*
+ * The anti-flash hold: what a loading state renders BEFORE `useDelayedFlag` trips (~300ms), so a
+ * warm reconnect never flashes a card. It has to be the GMS desk colour, not the app-wide
+ * `--color-bg` blue-black — otherwise the hold→card transition also flips the page colour, which
+ * reads as two separate screens rather than one machine thinking.
+ */
+.gms-boot-hold {
+  min-height: 100vh;
+  background: var(--brutalist-desk);
+}

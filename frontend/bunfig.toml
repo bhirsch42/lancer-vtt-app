@@ -1,0 +1,5 @@
+[test]
+# bun reads bunfig from the cwd only, so `bun test` run from frontend/ never loads the root one.
+# This queues a hand-run browser flow (`bun test ./e2e/x.e2e.ts`) for an e2e slot; see that file.
+# It deliberately does not pull in the root preload's URL sentinels.
+preload = ["../scripts/test-queue-preload.ts"]

@@ -1,0 +1,169 @@
+/*
+ * WEAR & REPAIRS (`MechWearBlock.tsx`): the owner's and the GM's printed-mech wear and the Rest
+ * controls, under the MECH page's card. Self-contained (it used to borrow the retired license
+ * sheet's `.bl-*` rows).
+ */
+.mwb {
+  padding: 12px 14px;
+  border-top: 1px solid #d8d4cc;
+  color: var(--brutalist-ink);
+}
+.mwb-head,
+.mwb-label,
+.mwb-items,
+.mwb-note {
+  font-family: "JetBrains Mono", monospace;
+}
+.mwb-tracks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 2px solid var(--brutalist-ink);
+  border-bottom: 2px solid var(--brutalist-ink);
+}
+.mwb-track {
+  padding: 8px 4px;
+  text-align: center;
+  border-right: 1px solid #d8d4cc;
+}
+.mwb-track:last-child {
+  border-right: none;
+}
+
+.mwb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #777;
+  margin-bottom: 11px;
+}
+.mwb-tracks {
+  margin-bottom: 10px;
+}
+.mwb-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1;
+}
+.mwb-label {
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  color: #777;
+  margin-top: 4px;
+}
+.mwb-destroyed {
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  border: 2px solid var(--brutalist-ink);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.mwb-items {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: 10px;
+  color: #555;
+}
+.mwb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mwb-btn {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--brutalist-ink);
+  border: 1px solid var(--brutalist-ink);
+  background: transparent;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.mwb-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.mwb-hint {
+  margin: 0 0 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #555;
+}
+
+/* REST and FULL REPAIR, RAW's two recoveries, each its own ink-ruled section. */
+.mwb-section {
+  margin-top: 14px;
+}
+.mwb-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+  border-bottom: 2px solid var(--brutalist-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.mwb-section-time {
+  font-weight: 400;
+  color: #777;
+}
+.mwb-tier {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mwb-tier-cost {
+  padding-top: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #777;
+}
+
+/* The one big FULL REPAIR button: the dramatic one. */
+.mwb-bigbtn {
+  display: block;
+  width: 100%;
+  margin: 4px 0 8px;
+  padding: 14px 12px;
+  border: 2px solid var(--brutalist-ink);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 8px, transparent 8px 16px),
+    var(--brutalist-ink);
+  color: #fff;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.mwb-bigbtn:hover:not(:disabled) {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0 8px, transparent 8px 16px),
+    var(--brutalist-accent);
+  border-color: var(--brutalist-accent);
+}
+.mwb-bigbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.mwb-note {
+  margin-top: 8px;
+  font-size: 10px;
+  color: #777;
+}
+.mwb-error {
+  margin-top: 8px;
+  color: var(--color-err);
+  font-size: 11px;
+}

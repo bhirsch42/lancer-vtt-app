@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "effect": [
+        {
+          "message": "HA BLACKWALL SYSTEM — the wall is NOT placed by the engine; put it on the map by hand. RAW (Core p.287): a pitch-black wall of blinkspace 5 spaces high covering a Line 10 area starting within Range 5, all spaces free; it blocks line of sight, effects and attacks, and provides hard cover. No `deploy_object` clause is authored because one could NEVER fire: `deploy_object`'s placement wall (`legalDirectedDeployCells`/`checkDirectedDeployPlacement`) requires EVERY section to be adjacent to the deployer AND to the previous section, which caps a Size-1 deployer at its 8-cell neighbour ring and forbids any section out at Range 5 — measured: a 10-section deploy has ZERO legal first picks. Place 10 chain-adjacent Size-1 hard-cover, sight-blocking sections with the terrain-objects tool instead (demand line_deploy_at_range).",
+          "op": "advisory"
+        },
+        {
+          "message": "BLACKWALL / BLINKSPACE — adjudicate by hand: every character that starts its turn in the wall, or enters it on its turn, rolls 1d6; on a 4+ it is removed from play until the end of its next turn, when it reappears in a free space of its choice within Range 10 of the wall (if no space is free, it returns when one becomes free). Neither half is engine-modelled — nothing fires when a character starts its turn in, or enters, a deployed object group's footprint, and no atom removes a combatant from play and restores it later (demands deployed_group_transit_trigger, remove_from_play_until).",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action",
+      "limitedUses": {
+        "max": 1
+      }
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "message": "BLACKWALL ENDED — by hand: remove the wall's terrain sections from the map, and every character still in blinkspace reappears NOW (RAW p.287: \"When it ends, characters remaining in blinkspace reappear\"). The wall also ends when the Aegis is destroyed, which nothing watches for either — see the Generate Blackwall advisories for the two demands behind this.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_ha_blackwall_system_aegis"
+}

@@ -1,0 +1,33 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "actor": "target",
+          "cause": "prone",
+          "on_fail": [
+            {
+              "op": "add_status",
+              "status": "Prone",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ],
+          "op": "force_save",
+          "stat": "hull"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "crit": true,
+        "family": "attack"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "mw_power_knuckles"
+}

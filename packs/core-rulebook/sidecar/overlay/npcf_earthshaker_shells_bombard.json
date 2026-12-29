@@ -1,0 +1,88 @@
+{
+  "effects": [
+    {
+      "activation": "free",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Earthshaker Loaded",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Earthshaker Loaded",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "actor": "target",
+              "cause": "prone",
+              "on_fail": [
+                {
+                  "op": "add_status",
+                  "status": "Prone",
+                  "target": "target",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                }
+              ],
+              "op": "force_save",
+              "stat": "hull"
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "select": "character",
+            "shape": "disk",
+            "size": 3
+          },
+          "op": "for_each"
+        },
+        {
+          "armor": 0,
+          "groupId": "earthshaker_debris",
+          "kind": "object",
+          "name": "Debris",
+          "objectProfile": {
+            "blocksMovement": true,
+            "cover": "hard"
+          },
+          "op": "deploy_object",
+          "repeatable": true,
+          "sectionCount": 2,
+          "within": {
+            "origin": "site",
+            "shape": "disk",
+            "size": 3
+          }
+        },
+        {
+          "op": "remove_status",
+          "status": "Earthshaker Loaded",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "npcf_bombard_cannon_bombard",
+        "family": "attack",
+        "phase": "declared"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_earthshaker_shells_bombard"
+}

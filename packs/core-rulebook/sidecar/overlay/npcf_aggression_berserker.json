@@ -1,0 +1,35 @@
+{
+  "effects": [
+    {
+      "consumeResourceOnApply": {
+        "key": "aggression",
+        "max": 1
+      },
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "op": "forced_attack",
+              "weapon": "npcf_chain_axe_berserker"
+            }
+          ],
+          "in": {
+            "origin": "self",
+            "select": "character",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "choose_random"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "dealt": true,
+        "family": "damage"
+      },
+      "on": "damage"
+    }
+  ],
+  "id": "npcf_aggression_berserker"
+}

@@ -1,0 +1,64 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "effect": [
+        {
+          "dist": 8,
+          "op": "move_self_toward_target",
+          "provokesReactions": true,
+          "toward": "chosen",
+          "upTo": true
+        },
+        {
+          "as": "target",
+          "effect": [
+            {
+              "accuracy": -1,
+              "actor": "target",
+              "cause": "impale",
+              "on_fail": [
+                {
+                  "op": "add_status",
+                  "partner": "self",
+                  "status": "Grappled",
+                  "target": "target",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "partner": "target",
+                  "status": "Grappled",
+                  "target": "self",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "place_adjacent",
+                  "target": "target",
+                  "to": "self"
+                }
+              ],
+              "op": "force_save",
+              "stat": "hull"
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "passed_through": true,
+            "select": "character",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "choose_from_area",
+          "prompt": "impale_target"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_impale_cataphract"
+}

@@ -1,0 +1,48 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "actor": "target",
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "amount": 2,
+                  "op": "add_heat",
+                  "target": "target"
+                }
+              ],
+              "id": "heat",
+              "label": "Take 2 Heat"
+            },
+            {
+              "effect": [
+                {
+                  "chooser": "attacker",
+                  "dist": 3,
+                  "op": "forced_move",
+                  "target": "target",
+                  "toward": "chosen"
+                }
+              ],
+              "id": "push",
+              "label": "Be pushed 3 spaces"
+            }
+          ],
+          "prompt": "t_hacker:1:heat_or_push"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "consumes": "Lock On",
+        "family": "attack",
+        "hit": true,
+        "tech": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_hacker:1"
+}

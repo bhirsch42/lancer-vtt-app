@@ -1,0 +1,90 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "condition": {
+        "cap": {
+          "key": "stasis_generator",
+          "max": 1,
+          "per": "scene"
+        },
+        "on": "target",
+        "op": "cap_open",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "cap": {
+            "key": "stasis_generator",
+            "max": 1,
+            "per": "scene"
+          },
+          "on": "target",
+          "op": "use_cap"
+        },
+        {
+          "cond": {
+            "op": "hostile_to",
+            "relativeTo": "self",
+            "who": "target"
+          },
+          "else": [
+            {
+              "op": "add_status",
+              "status": "Stunned",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            },
+            {
+              "op": "add_status",
+              "status": "Stasis",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "actor": "target",
+              "on_fail": [
+                {
+                  "op": "add_status",
+                  "status": "Stunned",
+                  "target": "target",
+                  "until": {
+                    "edge": "end",
+                    "kind": "turn",
+                    "who": "target"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "status": "Stasis",
+                  "target": "target",
+                  "until": {
+                    "edge": "end",
+                    "kind": "turn",
+                    "who": "target"
+                  }
+                }
+              ],
+              "op": "force_save",
+              "stat": "engineering"
+            }
+          ]
+        }
+      ],
+      "kind": "action",
+      "reach": 5
+    }
+  ],
+  "id": "ms_stasis_generator"
+}

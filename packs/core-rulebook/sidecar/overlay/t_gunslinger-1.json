@@ -1,0 +1,25 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "on_turn",
+        "who": "self"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "mount": "Auxiliary",
+        "ranged": true
+      },
+      "mod": {
+        "attackerAccuracy": 1,
+        "consumeResourceOnApply": {
+          "key": "t_gunslinger:1",
+          "max": 1,
+          "per": "own_turn"
+        }
+      }
+    }
+  ],
+  "id": "t_gunslinger:1"
+}

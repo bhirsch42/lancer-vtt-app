@@ -1,0 +1,170 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "cmp": "<=",
+        "key": "black_ice_definitions",
+        "op": "resource",
+        "value": 1,
+        "who": "target"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "targetAccuracy": -1
+      }
+    },
+    {
+      "condition": {
+        "cmp": "==",
+        "key": "black_ice_definitions",
+        "op": "resource",
+        "value": 2,
+        "who": "target"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "targetAccuracy": -2
+      }
+    },
+    {
+      "condition": {
+        "cmp": ">=",
+        "key": "black_ice_definitions",
+        "op": "resource",
+        "value": 3,
+        "who": "target"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "targetAccuracy": -3
+      }
+    },
+    {
+      "condition": {
+        "cmp": "<=",
+        "key": "black_ice_definitions",
+        "op": "resource",
+        "value": 1,
+        "who": "partner"
+      },
+      "confer": "adjacent_allies_only",
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "targetAccuracy": -1
+      }
+    },
+    {
+      "condition": {
+        "cmp": "==",
+        "key": "black_ice_definitions",
+        "op": "resource",
+        "value": 2,
+        "who": "partner"
+      },
+      "confer": "adjacent_allies_only",
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "targetAccuracy": -2
+      }
+    },
+    {
+      "condition": {
+        "cmp": ">=",
+        "key": "black_ice_definitions",
+        "op": "resource",
+        "value": 3,
+        "who": "partner"
+      },
+      "confer": "adjacent_allies_only",
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "targetAccuracy": -3
+      }
+    },
+    {
+      "condition": {
+        "op": "target_is",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "cond": {
+            "cmp": ">=",
+            "key": "black_ice_definitions",
+            "op": "resource",
+            "value": 3,
+            "who": "self"
+          },
+          "else": [
+            {
+              "cond": {
+                "cmp": "==",
+                "key": "black_ice_definitions",
+                "op": "resource",
+                "value": 2,
+                "who": "self"
+              },
+              "else": [
+                {
+                  "key": "black_ice_definitions",
+                  "op": "set_resource",
+                  "target": "self",
+                  "val": 2
+                }
+              ],
+              "op": "if",
+              "then": [
+                {
+                  "key": "black_ice_definitions",
+                  "op": "set_resource",
+                  "target": "self",
+                  "val": 3
+                }
+              ]
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "key": "black_ice_definitions",
+              "op": "set_resource",
+              "target": "self",
+              "val": 1
+            }
+          ]
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "ms_black_ice_module"
+}

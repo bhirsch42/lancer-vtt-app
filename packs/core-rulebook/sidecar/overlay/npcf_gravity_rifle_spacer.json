@@ -1,0 +1,46 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "actor": "target",
+          "on_fail": [
+            {
+              "dist": 10,
+              "op": "forced_move",
+              "target": "target",
+              "toward": "attacker"
+            },
+            {
+              "cond": {
+                "op": "collided",
+                "who": "target",
+                "with": "obstruction"
+              },
+              "op": "if",
+              "then": [
+                {
+                  "op": "add_status",
+                  "status": "Prone",
+                  "target": "target",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                }
+              ]
+            }
+          ],
+          "op": "force_save",
+          "stat": "hull"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_gravity_rifle_spacer"
+}

@@ -1,0 +1,28 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Engaged",
+        "who": "target"
+      },
+      "kind": "modifier",
+      "mod": {
+        "softCover": true
+      }
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Engaged",
+        "who": "partner"
+      },
+      "confer": "adjacent_allies",
+      "kind": "modifier",
+      "mod": {
+        "softCover": true
+      }
+    }
+  ],
+  "id": "t_combined_arms:1"
+}

@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "effect": [
+        {
+          "on_pass": [
+            {
+              "op": "remove_status",
+              "status": "Jam Cockpit",
+              "target": "self"
+            }
+          ],
+          "op": "skill_check",
+          "skill": "engineering"
+        }
+      ],
+      "kind": "action",
+      "name": "Fix cockpit"
+    }
+  ],
+  "id": "Jam Cockpit"
+}

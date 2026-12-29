@@ -1,0 +1,161 @@
+/*
+ * target-forecast-panel.css — the `tfp-` class family: targeting mode's hover forecast card
+ * (`TargetForecastPanel.tsx`, `projects/target-hover-forecast.md` 3.2). It borrows the targeting
+ * banner's language (`token-command-menu.css`'s `.tcm-tgt-*`): a near-black card, a light 2px rule,
+ * a hard offset shadow, a stripe in the action's `TARGETING_RGB`, uppercase JetBrains Mono.
+ * `--tfp-rgb` is that colour as "r, g, b".
+ */
+.tfp {
+  --tfp-ink: #e9e6df;
+  --tfp-mute: #8a877f;
+  --tfp-acc: #7fd8a0;
+  --tfp-diff: #ff7a6b;
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 22;
+  width: max-content;
+  min-width: 220px;
+  max-width: 320px;
+  padding: 10px 12px 10px 18px;
+  background: #111;
+  border: 2px solid var(--tfp-ink);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+  color: var(--tfp-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: left;
+  /* The card never takes the pointer: a click on the token beneath it still fires. */
+  pointer-events: none;
+  animation: tfp-in 120ms ease-out;
+}
+.tfp::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: rgb(var(--tfp-rgb));
+}
+@keyframes tfp-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tfp-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+/* The headline: the hit chance, or the net when the viewer's mask hides the hit chance. */
+.tfp-headline {
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: 1px;
+}
+.tfp-net {
+  font-size: 11px;
+  letter-spacing: 1.6px;
+}
+.tfp-net.tfp-headline {
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+.tfp-net[data-sign="flat"]:not(.tfp-headline) {
+  color: var(--tfp-mute);
+}
+[data-sign="acc"] > .tfp-contrib-val,
+.tfp-net[data-sign="acc"] {
+  color: var(--tfp-acc);
+}
+[data-sign="diff"] > .tfp-contrib-val,
+.tfp-net[data-sign="diff"] {
+  color: var(--tfp-diff);
+}
+
+.tfp-contribs,
+.tfp-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tfp-contribs {
+  padding: 4px 0;
+  border-top: 1px solid #333;
+  border-bottom: 1px solid #333;
+}
+.tfp-contrib {
+  display: flex;
+  text-transform: uppercase;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tfp-contrib-val {
+  font-weight: 700;
+}
+.tfp-via {
+  color: var(--tfp-mute);
+}
+
+.tfp-roll {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+  margin-top: 6px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.tfp-odds {
+  white-space: nowrap;
+}
+.tfp-vs[data-unknown],
+.tfp-odds[data-unknown] {
+  color: var(--tfp-mute);
+}
+.tfp-note {
+  color: var(--tfp-mute);
+  font-size: 10px;
+}
+
+.tfp-dmg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.tfp-chip {
+  padding: 1px 5px;
+  border: 1px solid #444;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+.tfp-notes {
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--tfp-mute);
+}
+.tfp-depends,
+.tfp-warning {
+  color: #f0c14b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tfp {
+    animation: none;
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "ramsLarger": true
+      }
+    },
+    {
+      "effect": [
+        {
+          "cond": {
+            "cmp": ">",
+            "op": "size_vs",
+            "relativeTo": "self",
+            "who": "target"
+          },
+          "else": [
+            {
+              "op": "add_status",
+              "partner": "target",
+              "status": "Grapple Size Edge",
+              "target": "self",
+              "until": {
+                "kind": "until_removed"
+              }
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "op": "add_status",
+              "partner": "target",
+              "status": "Grapple Size Parity",
+              "target": "self",
+              "until": {
+                "kind": "until_removed"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "verb": "grapple"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "ms_synthetic_muscle_netting"
+}

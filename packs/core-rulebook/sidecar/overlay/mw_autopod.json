@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "bystander": true,
+      "condition": {
+        "max": 15,
+        "op": "range_to",
+        "relativeTo": "self",
+        "who": "target"
+      },
+      "effect": [
+        {
+          "autoHit": true,
+          "op": "forced_attack",
+          "target": "target",
+          "weapon": "mw_autopod"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "consumes": "Lock On",
+        "family": "attack"
+      },
+      "name": "Autonomous Assault",
+      "on": "attack",
+      "optional": true
+    }
+  ],
+  "id": "mw_autopod"
+}

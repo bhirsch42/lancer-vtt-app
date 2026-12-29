@@ -1,0 +1,53 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Gravity Grenade Still",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "on": "start_turn"
+    },
+    {
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Gravity Grenade Still",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "on": "move"
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Gravity Grenade Still",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Slowed",
+          "target": "self"
+        },
+        {
+          "op": "remove_status",
+          "status": "Gravity Grenade Still",
+          "target": "self"
+        },
+        {
+          "op": "remove_status",
+          "status": "Gravity Grenade",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "on": "end_turn"
+    }
+  ],
+  "id": "Gravity Grenade"
+}

@@ -1,0 +1,1570 @@
+{
+"_source": "Derived from the workspace's projects/terrain-tile-types/landing-zone-tiles.json (prod landing-zone, 521 cells, hand-converted to catalogue tiles). Dev fixture for the terrain contact sheet only.",
+"width": 44,
+"height": 26,
+"terrain": {
+"20,0": {
+"tile": "scrub"
+},
+"23,0": {
+"tile": "mud"
+},
+"24,0": {
+"tile": "mud"
+},
+"31,0": {
+"tile": "scrub"
+},
+"20,1": {
+"tile": "scrub"
+},
+"23,1": {
+"tile": "mud"
+},
+"24,1": {
+"tile": "mud"
+},
+"25,1": {
+"tile": "mud"
+},
+"31,1": {
+"tile": "scrub"
+},
+"32,1": {
+"tile": "scrub"
+},
+"33,1": {
+"tile": "thick-brush"
+},
+"34,1": {
+"tile": "scrub"
+},
+"13,2": {
+"tile": "scrub"
+},
+"14,2": {
+"tile": "scrub"
+},
+"20,2": {
+"tile": "scrub"
+},
+"25,2": {
+"tile": "mud"
+},
+"26,2": {
+"tile": "mud"
+},
+"31,2": {
+"tile": "scrub"
+},
+"32,2": {
+"tile": "thick-brush"
+},
+"33,2": {
+"tile": "thick-brush"
+},
+"34,2": {
+"tile": "thick-brush"
+},
+"35,2": {
+"tile": "scrub"
+},
+"12,3": {
+"tile": "scrub"
+},
+"13,3": {
+"tile": "thick-brush"
+},
+"14,3": {
+"tile": "thick-brush"
+},
+"15,3": {
+"tile": "thick-brush"
+},
+"16,3": {
+"tile": "scrub"
+},
+"17,3": {
+"tile": "scrub"
+},
+"26,3": {
+"tile": "mud"
+},
+"30,3": {
+"tile": "scrub"
+},
+"31,3": {
+"tile": "thick-brush"
+},
+"32,3": {
+"tile": "thick-brush"
+},
+"33,3": {
+"tile": "thick-brush"
+},
+"34,3": {
+"tile": "thick-brush"
+},
+"35,3": {
+"tile": "scrub"
+},
+"43,3": {
+"tile": "scrub"
+},
+"12,4": {
+"tile": "thick-brush"
+},
+"13,4": {
+"tile": "thick-brush"
+},
+"14,4": {
+"tile": "thick-brush"
+},
+"15,4": {
+"tile": "thick-brush"
+},
+"16,4": {
+"tile": "thick-brush"
+},
+"17,4": {
+"tile": "thick-brush"
+},
+"18,4": {
+"tile": "thick-brush"
+},
+"31,4": {
+"tile": "thick-brush"
+},
+"32,4": {
+"tile": "thick-brush"
+},
+"33,4": {
+"tile": "thick-brush"
+},
+"34,4": {
+"tile": "thick-brush"
+},
+"7,5": {
+"tile": "trees"
+},
+"8,5": {
+"tile": "trees"
+},
+"10,5": {
+"tile": "tangled-roots"
+},
+"11,5": {
+"tile": "tangled-roots"
+},
+"12,5": {
+"tile": "thick-brush"
+},
+"13,5": {
+"tile": "thick-brush"
+},
+"14,5": {
+"tile": "thick-brush"
+},
+"15,5": {
+"tile": "thick-brush"
+},
+"16,5": {
+"tile": "scrub"
+},
+"31,5": {
+"tile": "thick-brush"
+},
+"32,5": {
+"tile": "thick-brush"
+},
+"33,5": {
+"tile": "thick-brush"
+},
+"34,5": {
+"tile": "thick-brush"
+},
+"6,6": {
+"tile": "giant-trunk"
+},
+"7,6": {
+"tile": "giant-trunk"
+},
+"8,6": {
+"tile": "giant-trunk"
+},
+"9,6": {
+"tile": "deadfall"
+},
+"10,6": {
+"tile": "deadfall"
+},
+"11,6": {
+"tile": "deadfall"
+},
+"12,6": {
+"tile": "thick-brush"
+},
+"13,6": {
+"tile": "thick-brush"
+},
+"14,6": {
+"tile": "thick-brush"
+},
+"15,6": {
+"tile": "thick-brush"
+},
+"33,6": {
+"tile": "thick-brush"
+},
+"6,7": {
+"tile": "trees"
+},
+"7,7": {
+"tile": "deadfall"
+},
+"8,7": {
+"tile": "giant-trunk"
+},
+"9,7": {
+"tile": "giant-trunk"
+},
+"10,7": {
+"tile": "giant-trunk"
+},
+"11,7": {
+"tile": "deadfall"
+},
+"12,7": {
+"tile": "deadfall"
+},
+"13,7": {
+"tile": "deadfall"
+},
+"14,7": {
+"tile": "scrub"
+},
+"6,8": {
+"tile": "scrub"
+},
+"7,8": {
+"tile": "thick-brush"
+},
+"8,8": {
+"tile": "thick-brush"
+},
+"9,8": {
+"tile": "thick-brush"
+},
+"10,8": {
+"tile": "tangled-roots"
+},
+"11,8": {
+"tile": "deadfall"
+},
+"12,8": {
+"tile": "deadfall"
+},
+"13,8": {
+"tile": "tangled-roots"
+},
+"14,8": {
+"tile": "tangled-roots"
+},
+"28,8": {
+"tile": "mud"
+},
+"29,8": {
+"tile": "mud"
+},
+"30,8": {
+"tile": "mud"
+},
+"31,8": {
+"tile": "mud"
+},
+"32,8": {
+"tile": "mud"
+},
+"43,8": {
+"tile": "deadfall"
+},
+"0,9": {
+"tile": "trees"
+},
+"5,9": {
+"tile": "trees"
+},
+"6,9": {
+"tile": "trees"
+},
+"7,9": {
+"tile": "dead-growth"
+},
+"8,9": {
+"tile": "dead-growth"
+},
+"9,9": {
+"tile": "dead-growth"
+},
+"10,9": {
+"tile": "trees"
+},
+"11,9": {
+"tile": "trees"
+},
+"12,9": {
+"tile": "trees"
+},
+"13,9": {
+"tile": "trees"
+},
+"14,9": {
+"tile": "trees"
+},
+"15,9": {
+"tile": "dead-growth"
+},
+"16,9": {
+"tile": "dead-growth"
+},
+"17,9": {
+"tile": "trees"
+},
+"18,9": {
+"tile": "trees"
+},
+"19,9": {
+"tile": "trees"
+},
+"20,9": {
+"tile": "trees"
+},
+"21,9": {
+"tile": "trees"
+},
+"22,9": {
+"tile": "dead-growth"
+},
+"23,9": {
+"tile": "dead-growth"
+},
+"24,9": {
+"tile": "dead-growth"
+},
+"25,9": {
+"tile": "dead-growth"
+},
+"26,9": {
+"tile": "dead-growth"
+},
+"29,9": {
+"tile": "dead-growth"
+},
+"30,9": {
+"tile": "dead-growth"
+},
+"31,9": {
+"tile": "trees"
+},
+"32,9": {
+"tile": "dead-growth"
+},
+"33,9": {
+"tile": "dead-growth"
+},
+"34,9": {
+"tile": "dead-growth"
+},
+"35,9": {
+"tile": "dead-growth"
+},
+"36,9": {
+"tile": "trees"
+},
+"37,9": {
+"tile": "trees"
+},
+"38,9": {
+"tile": "trees"
+},
+"42,9": {
+"tile": "trees"
+},
+"43,9": {
+"tile": "giant-trunk"
+},
+"0,10": {
+"tile": "giant-trunk"
+},
+"1,10": {
+"tile": "deadfall"
+},
+"5,10": {
+"tile": "trees"
+},
+"6,10": {
+"tile": "dead-growth"
+},
+"7,10": {
+"tile": "dead-growth"
+},
+"8,10": {
+"tile": "dead-growth"
+},
+"9,10": {
+"tile": "dead-growth"
+},
+"10,10": {
+"tile": "dead-growth"
+},
+"11,10": {
+"tile": "dead-growth"
+},
+"12,10": {
+"tile": "dead-growth"
+},
+"13,10": {
+"tile": "trees"
+},
+"14,10": {
+"tile": "dead-growth"
+},
+"15,10": {
+"tile": "dead-growth"
+},
+"17,10": {
+"tile": "trees"
+},
+"18,10": {
+"tile": "trees"
+},
+"19,10": {
+"tile": "trees"
+},
+"20,10": {
+"tile": "trees"
+},
+"21,10": {
+"tile": "dead-growth"
+},
+"22,10": {
+"tile": "dead-growth"
+},
+"23,10": {
+"tile": "dead-growth"
+},
+"24,10": {
+"tile": "dead-growth"
+},
+"25,10": {
+"tile": "dead-growth"
+},
+"29,10": {
+"tile": "dead-growth"
+},
+"30,10": {
+"tile": "dead-growth"
+},
+"31,10": {
+"tile": "dead-growth"
+},
+"32,10": {
+"tile": "dead-growth"
+},
+"33,10": {
+"tile": "dead-growth"
+},
+"34,10": {
+"tile": "dead-growth"
+},
+"35,10": {
+"tile": "dead-growth"
+},
+"36,10": {
+"tile": "trees"
+},
+"37,10": {
+"tile": "trees"
+},
+"38,10": {
+"tile": "trees"
+},
+"42,10": {
+"tile": "deadfall"
+},
+"43,10": {
+"tile": "giant-trunk"
+},
+"0,11": {
+"tile": "giant-trunk"
+},
+"1,11": {
+"tile": "deadfall"
+},
+"2,11": {
+"tile": "trees"
+},
+"3,11": {
+"tile": "trees"
+},
+"5,11": {
+"tile": "dead-growth"
+},
+"6,11": {
+"tile": "dead-growth"
+},
+"7,11": {
+"tile": "dead-growth"
+},
+"8,11": {
+"tile": "dead-growth"
+},
+"9,11": {
+"tile": "dead-growth"
+},
+"10,11": {
+"tile": "dead-growth"
+},
+"11,11": {
+"tile": "dead-growth"
+},
+"12,11": {
+"tile": "dead-growth"
+},
+"13,11": {
+"tile": "dead-growth"
+},
+"14,11": {
+"tile": "dead-growth"
+},
+"17,11": {
+"tile": "trees"
+},
+"18,11": {
+"tile": "trees"
+},
+"19,11": {
+"tile": "trees"
+},
+"20,11": {
+"tile": "trees"
+},
+"21,11": {
+"tile": "dead-growth"
+},
+"22,11": {
+"tile": "dead-growth"
+},
+"24,11": {
+"tile": "dead-growth"
+},
+"25,11": {
+"tile": "dead-growth"
+},
+"29,11": {
+"tile": "dead-growth"
+},
+"30,11": {
+"tile": "dead-growth"
+},
+"31,11": {
+"tile": "dead-growth"
+},
+"32,11": {
+"tile": "dead-growth"
+},
+"33,11": {
+"tile": "trees"
+},
+"34,11": {
+"tile": "trees"
+},
+"35,11": {
+"tile": "trees"
+},
+"36,11": {
+"tile": "trees"
+},
+"37,11": {
+"tile": "trees"
+},
+"38,11": {
+"tile": "trees"
+},
+"42,11": {
+"tile": "trees"
+},
+"43,11": {
+"tile": "giant-trunk"
+},
+"0,12": {
+"tile": "deadfall"
+},
+"1,12": {
+"tile": "deadfall"
+},
+"2,12": {
+"tile": "deadfall"
+},
+"3,12": {
+"tile": "trees"
+},
+"5,12": {
+"tile": "dead-growth"
+},
+"6,12": {
+"tile": "dead-growth"
+},
+"7,12": {
+"tile": "dead-growth"
+},
+"8,12": {
+"tile": "dead-growth"
+},
+"9,12": {
+"tile": "dead-growth"
+},
+"10,12": {
+"tile": "dead-growth"
+},
+"11,12": {
+"tile": "dead-growth"
+},
+"12,12": {
+"tile": "dead-growth"
+},
+"13,12": {
+"tile": "dead-growth"
+},
+"14,12": {
+"tile": "dead-growth"
+},
+"17,12": {
+"tile": "trees"
+},
+"18,12": {
+"tile": "trees"
+},
+"19,12": {
+"tile": "trees"
+},
+"20,12": {
+"tile": "trees"
+},
+"21,12": {
+"tile": "trees"
+},
+"22,12": {
+"tile": "dead-growth"
+},
+"25,12": {
+"tile": "dead-growth"
+},
+"28,12": {
+"tile": "dead-growth"
+},
+"29,12": {
+"tile": "dead-growth"
+},
+"30,12": {
+"tile": "dead-growth"
+},
+"31,12": {
+"tile": "dead-growth"
+},
+"32,12": {
+"tile": "dead-growth"
+},
+"33,12": {
+"tile": "trees"
+},
+"34,12": {
+"tile": "trees"
+},
+"35,12": {
+"tile": "trees"
+},
+"36,12": {
+"tile": "trees"
+},
+"37,12": {
+"tile": "trees"
+},
+"38,12": {
+"tile": "trees"
+},
+"39,12": {
+"tile": "scrub"
+},
+"40,12": {
+"tile": "scrub"
+},
+"41,12": {
+"tile": "scrub"
+},
+"42,12": {
+"tile": "scrub"
+},
+"43,12": {
+"tile": "deadfall"
+},
+"0,13": {
+"tile": "deadfall"
+},
+"1,13": {
+"tile": "trees"
+},
+"2,13": {
+"tile": "deadfall"
+},
+"5,13": {
+"tile": "dead-growth"
+},
+"6,13": {
+"tile": "dead-growth"
+},
+"7,13": {
+"tile": "dead-growth"
+},
+"8,13": {
+"tile": "dead-growth"
+},
+"9,13": {
+"tile": "dead-growth"
+},
+"10,13": {
+"tile": "dead-growth"
+},
+"11,13": {
+"tile": "dead-growth"
+},
+"12,13": {
+"tile": "dead-growth"
+},
+"13,13": {
+"tile": "dead-growth"
+},
+"14,13": {
+"tile": "dead-growth"
+},
+"15,13": {
+"tile": "dead-growth"
+},
+"16,13": {
+"tile": "trees"
+},
+"17,13": {
+"tile": "trees"
+},
+"18,13": {
+"tile": "trees"
+},
+"19,13": {
+"tile": "trees"
+},
+"20,13": {
+"tile": "trees"
+},
+"21,13": {
+"tile": "trees"
+},
+"22,13": {
+"tile": "dead-growth"
+},
+"23,13": {
+"tile": "dead-growth"
+},
+"24,13": {
+"tile": "dead-growth"
+},
+"25,13": {
+"tile": "dead-growth"
+},
+"28,13": {
+"tile": "dead-growth"
+},
+"29,13": {
+"tile": "dead-growth"
+},
+"30,13": {
+"tile": "dead-growth"
+},
+"31,13": {
+"tile": "dead-growth"
+},
+"32,13": {
+"tile": "dead-growth"
+},
+"33,13": {
+"tile": "trees"
+},
+"34,13": {
+"tile": "trees"
+},
+"35,13": {
+"tile": "trees"
+},
+"36,13": {
+"tile": "trees"
+},
+"37,13": {
+"tile": "trees"
+},
+"38,13": {
+"tile": "dead-growth"
+},
+"39,13": {
+"tile": "thick-brush"
+},
+"40,13": {
+"tile": "thick-brush"
+},
+"41,13": {
+"tile": "thick-brush"
+},
+"42,13": {
+"tile": "thick-brush"
+},
+"43,13": {
+"tile": "scrub"
+},
+"5,14": {
+"tile": "dead-growth"
+},
+"6,14": {
+"tile": "dead-growth"
+},
+"7,14": {
+"tile": "dead-growth"
+},
+"8,14": {
+"tile": "dead-growth"
+},
+"9,14": {
+"tile": "dead-growth"
+},
+"10,14": {
+"tile": "dead-growth"
+},
+"11,14": {
+"tile": "dead-growth"
+},
+"12,14": {
+"tile": "dead-growth"
+},
+"13,14": {
+"tile": "dead-growth"
+},
+"14,14": {
+"tile": "dead-growth"
+},
+"16,14": {
+"tile": "trees"
+},
+"17,14": {
+"tile": "trees"
+},
+"18,14": {
+"tile": "trees"
+},
+"19,14": {
+"tile": "trees"
+},
+"20,14": {
+"tile": "trees"
+},
+"21,14": {
+"tile": "trees"
+},
+"22,14": {
+"tile": "trees"
+},
+"23,14": {
+"tile": "dead-growth"
+},
+"24,14": {
+"tile": "dead-growth"
+},
+"27,14": {
+"tile": "dead-growth"
+},
+"28,14": {
+"tile": "dead-growth"
+},
+"29,14": {
+"tile": "dead-growth"
+},
+"30,14": {
+"tile": "dead-growth"
+},
+"31,14": {
+"tile": "dead-growth"
+},
+"32,14": {
+"tile": "dead-growth"
+},
+"33,14": {
+"tile": "trees"
+},
+"34,14": {
+"tile": "trees"
+},
+"35,14": {
+"tile": "dead-growth"
+},
+"36,14": {
+"tile": "dead-growth"
+},
+"37,14": {
+"tile": "dead-growth"
+},
+"38,14": {
+"tile": "dead-growth"
+},
+"39,14": {
+"tile": "thick-brush"
+},
+"40,14": {
+"tile": "thick-brush"
+},
+"41,14": {
+"tile": "thick-brush"
+},
+"42,14": {
+"tile": "thick-brush"
+},
+"43,14": {
+"tile": "thick-brush"
+},
+"5,15": {
+"tile": "dead-growth"
+},
+"6,15": {
+"tile": "dead-growth"
+},
+"7,15": {
+"tile": "dead-growth"
+},
+"8,15": {
+"tile": "dead-growth"
+},
+"9,15": {
+"tile": "dead-growth"
+},
+"10,15": {
+"tile": "dead-growth"
+},
+"11,15": {
+"tile": "dead-growth"
+},
+"12,15": {
+"tile": "dead-growth"
+},
+"13,15": {
+"tile": "dead-growth"
+},
+"14,15": {
+"tile": "dead-growth"
+},
+"15,15": {
+"tile": "trees"
+},
+"16,15": {
+"tile": "trees"
+},
+"17,15": {
+"tile": "trees"
+},
+"18,15": {
+"tile": "trees"
+},
+"19,15": {
+"tile": "trees"
+},
+"20,15": {
+"tile": "trees"
+},
+"21,15": {
+"tile": "trees"
+},
+"22,15": {
+"tile": "trees"
+},
+"23,15": {
+"tile": "trees"
+},
+"24,15": {
+"tile": "dead-growth"
+},
+"25,15": {
+"tile": "dead-growth"
+},
+"27,15": {
+"tile": "dead-growth"
+},
+"28,15": {
+"tile": "dead-growth"
+},
+"29,15": {
+"tile": "dead-growth"
+},
+"30,15": {
+"tile": "dead-growth"
+},
+"31,15": {
+"tile": "dead-growth"
+},
+"32,15": {
+"tile": "trees"
+},
+"33,15": {
+"tile": "trees"
+},
+"34,15": {
+"tile": "trees"
+},
+"35,15": {
+"tile": "dead-growth"
+},
+"36,15": {
+"tile": "dead-growth"
+},
+"37,15": {
+"tile": "dead-growth"
+},
+"38,15": {
+"tile": "dead-growth"
+},
+"39,15": {
+"tile": "scrub"
+},
+"40,15": {
+"tile": "scrub"
+},
+"41,15": {
+"tile": "thick-brush"
+},
+"42,15": {
+"tile": "thick-brush"
+},
+"43,15": {
+"tile": "thick-brush"
+},
+"5,16": {
+"tile": "dead-growth"
+},
+"6,16": {
+"tile": "dead-growth"
+},
+"7,16": {
+"tile": "dead-growth"
+},
+"8,16": {
+"tile": "dead-growth"
+},
+"9,16": {
+"tile": "dead-growth"
+},
+"10,16": {
+"tile": "dead-growth"
+},
+"11,16": {
+"tile": "dead-growth"
+},
+"12,16": {
+"tile": "dead-growth"
+},
+"13,16": {
+"tile": "trees"
+},
+"14,16": {
+"tile": "trees"
+},
+"15,16": {
+"tile": "trees"
+},
+"16,16": {
+"tile": "trees"
+},
+"17,16": {
+"tile": "trees"
+},
+"18,16": {
+"tile": "trees"
+},
+"19,16": {
+"tile": "trees"
+},
+"20,16": {
+"tile": "trees"
+},
+"21,16": {
+"tile": "trees"
+},
+"22,16": {
+"tile": "trees"
+},
+"23,16": {
+"tile": "trees"
+},
+"24,16": {
+"tile": "dead-growth"
+},
+"25,16": {
+"tile": "dead-growth"
+},
+"26,16": {
+"tile": "dead-growth"
+},
+"27,16": {
+"tile": "dead-growth"
+},
+"28,16": {
+"tile": "trees"
+},
+"29,16": {
+"tile": "trees"
+},
+"30,16": {
+"tile": "trees"
+},
+"31,16": {
+"tile": "trees"
+},
+"32,16": {
+"tile": "trees"
+},
+"33,16": {
+"tile": "trees"
+},
+"34,16": {
+"tile": "trees"
+},
+"35,16": {
+"tile": "dead-growth"
+},
+"36,16": {
+"tile": "dead-growth"
+},
+"37,16": {
+"tile": "dead-growth"
+},
+"38,16": {
+"tile": "dead-growth"
+},
+"0,17": {
+"tile": "deadfall"
+},
+"1,17": {
+"tile": "deadfall"
+},
+"7,17": {
+"tile": "scrub"
+},
+"8,17": {
+"tile": "thick-brush"
+},
+"9,17": {
+"tile": "thick-brush"
+},
+"10,17": {
+"tile": "scrub"
+},
+"16,17": {
+"tile": "trees"
+},
+"17,17": {
+"tile": "giant-trunk"
+},
+"18,17": {
+"tile": "giant-trunk"
+},
+"19,17": {
+"tile": "giant-trunk"
+},
+"20,17": {
+"tile": "giant-trunk"
+},
+"21,17": {
+"tile": "deadfall"
+},
+"22,17": {
+"tile": "scrub"
+},
+"27,17": {
+"tile": "mud"
+},
+"28,17": {
+"tile": "mud"
+},
+"29,17": {
+"tile": "mud"
+},
+"31,17": {
+"tile": "deadfall"
+},
+"38,17": {
+"tile": "scrub"
+},
+"0,18": {
+"tile": "trees"
+},
+"1,18": {
+"tile": "deadfall"
+},
+"8,18": {
+"tile": "thick-brush"
+},
+"9,18": {
+"tile": "thick-brush"
+},
+"10,18": {
+"tile": "scrub"
+},
+"18,18": {
+"tile": "deadfall"
+},
+"19,18": {
+"tile": "giant-trunk"
+},
+"20,18": {
+"tile": "giant-trunk"
+},
+"21,18": {
+"tile": "deadfall"
+},
+"22,18": {
+"tile": "trees"
+},
+"23,18": {
+"tile": "deadfall"
+},
+"27,18": {
+"tile": "mud"
+},
+"28,18": {
+"tile": "mud"
+},
+"29,18": {
+"tile": "mud"
+},
+"30,18": {
+"tile": "deadfall"
+},
+"31,18": {
+"tile": "deadfall"
+},
+"37,18": {
+"tile": "scrub"
+},
+"0,19": {
+"tile": "tangled-roots"
+},
+"1,19": {
+"tile": "trees"
+},
+"8,19": {
+"tile": "thick-brush"
+},
+"9,19": {
+"tile": "thick-brush"
+},
+"10,19": {
+"tile": "scrub"
+},
+"19,19": {
+"tile": "thick-brush"
+},
+"20,19": {
+"tile": "deadfall"
+},
+"21,19": {
+"tile": "deadfall"
+},
+"22,19": {
+"tile": "deadfall"
+},
+"28,19": {
+"tile": "mud"
+},
+"29,19": {
+"tile": "mud"
+},
+"30,19": {
+"tile": "mud"
+},
+"36,19": {
+"tile": "scrub"
+},
+"37,19": {
+"tile": "scrub"
+},
+"0,20": {
+"tile": "deadfall"
+},
+"1,20": {
+"tile": "trees"
+},
+"9,20": {
+"tile": "scrub"
+},
+"18,20": {
+"tile": "thick-brush"
+},
+"19,20": {
+"tile": "thick-brush"
+},
+"20,20": {
+"tile": "thick-brush"
+},
+"21,20": {
+"tile": "thick-brush"
+},
+"22,20": {
+"tile": "thick-brush"
+},
+"23,20": {
+"tile": "scrub"
+},
+"28,20": {
+"tile": "mud"
+},
+"29,20": {
+"tile": "mud"
+},
+"30,20": {
+"tile": "mud"
+},
+"31,20": {
+"tile": "mud"
+},
+"0,21": {
+"tile": "deadfall"
+},
+"1,21": {
+"tile": "deadfall"
+},
+"17,21": {
+"tile": "scrub"
+},
+"18,21": {
+"tile": "thick-brush"
+},
+"19,21": {
+"tile": "thick-brush"
+},
+"20,21": {
+"tile": "thick-brush"
+},
+"21,21": {
+"tile": "thick-brush"
+},
+"22,21": {
+"tile": "thick-brush"
+},
+"23,21": {
+"tile": "thick-brush"
+},
+"27,21": {
+"tile": "mud"
+},
+"28,21": {
+"tile": "mud"
+},
+"29,21": {
+"tile": "mud"
+},
+"30,21": {
+"tile": "mud"
+},
+"31,21": {
+"tile": "mud"
+},
+"0,22": {
+"tile": "deadfall"
+},
+"1,22": {
+"tile": "deadfall"
+},
+"18,22": {
+"tile": "scrub"
+},
+"19,22": {
+"tile": "thick-brush"
+},
+"20,22": {
+"tile": "thick-brush"
+},
+"21,22": {
+"tile": "thick-brush"
+},
+"22,22": {
+"tile": "thick-brush"
+},
+"23,22": {
+"tile": "scrub"
+},
+"27,22": {
+"tile": "mud"
+},
+"28,22": {
+"tile": "mud"
+},
+"29,22": {
+"tile": "mud"
+},
+"30,22": {
+"tile": "mud"
+},
+"0,23": {
+"tile": "tangled-roots"
+},
+"1,23": {
+"tile": "trees"
+},
+"19,23": {
+"tile": "thick-brush"
+},
+"20,23": {
+"tile": "thick-brush"
+},
+"21,23": {
+"tile": "thick-brush"
+},
+"22,23": {
+"tile": "thick-brush"
+},
+"27,23": {
+"tile": "mud"
+},
+"28,23": {
+"tile": "mud"
+},
+"29,23": {
+"tile": "mud"
+},
+"30,23": {
+"tile": "mud"
+},
+"0,24": {
+"tile": "trees"
+},
+"1,24": {
+"tile": "giant-trunk"
+},
+"2,24": {
+"tile": "deadfall"
+},
+"19,24": {
+"tile": "thick-brush"
+},
+"20,24": {
+"tile": "thick-brush"
+},
+"21,24": {
+"tile": "thick-brush"
+},
+"22,24": {
+"tile": "thick-brush"
+},
+"23,24": {
+"tile": "mud"
+},
+"24,24": {
+"tile": "mud"
+},
+"25,24": {
+"tile": "mud"
+},
+"26,24": {
+"tile": "mud"
+},
+"27,24": {
+"tile": "mud"
+},
+"28,24": {
+"tile": "mud"
+},
+"29,24": {
+"tile": "mud"
+},
+"30,24": {
+"tile": "mud"
+},
+"31,24": {
+"tile": "mud"
+},
+"32,24": {
+"tile": "mud"
+},
+"0,25": {
+"tile": "deadfall"
+},
+"1,25": {
+"tile": "giant-trunk"
+},
+"2,25": {
+"tile": "giant-trunk"
+},
+"3,25": {
+"tile": "deadfall"
+},
+"4,25": {
+"tile": "deadfall"
+},
+"5,25": {
+"tile": "deadfall"
+},
+"19,25": {
+"tile": "scrub"
+},
+"20,25": {
+"tile": "thick-brush"
+},
+"21,25": {
+"tile": "thick-brush"
+},
+"22,25": {
+"tile": "thick-brush"
+},
+"23,25": {
+"tile": "mud"
+},
+"24,25": {
+"tile": "mud"
+},
+"25,25": {
+"tile": "mud"
+},
+"26,25": {
+"tile": "mud"
+},
+"27,25": {
+"tile": "mud"
+},
+"28,25": {
+"tile": "mud"
+},
+"29,25": {
+"tile": "mud"
+},
+"30,25": {
+"tile": "mud"
+},
+"31,25": {
+"tile": "mud"
+},
+"32,25": {
+"tile": "mud"
+},
+"33,25": {
+"tile": "mud"
+},
+"35,25": {
+"tile": "mud"
+},
+"36,25": {
+"tile": "mud"
+}
+}
+}

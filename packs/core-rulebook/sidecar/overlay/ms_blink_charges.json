@@ -1,0 +1,104 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "cond": {
+                "op": "hostile_to",
+                "relativeTo": "self",
+                "who": "target"
+              },
+              "else": [
+                {
+                  "chooser": "self",
+                  "dist": 3,
+                  "from": "site",
+                  "involuntary": true,
+                  "op": "teleport",
+                  "who": "target"
+                }
+              ],
+              "op": "if",
+              "then": [
+                {
+                  "actor": "target",
+                  "on_fail": [
+                    {
+                      "chooser": "self",
+                      "dist": 3,
+                      "from": "site",
+                      "involuntary": true,
+                      "op": "teleport",
+                      "who": "target"
+                    }
+                  ],
+                  "op": "force_save",
+                  "stat": "engineering"
+                }
+              ]
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "select": "character",
+            "shape": "disk",
+            "size": 3
+          },
+          "include_self": true,
+          "op": "choose_from_area",
+          "prompt": "warp_grenade"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "burstRadius": 1,
+          "catches": "detonator",
+          "groupId": "blink_mine",
+          "name": "Blink Mine",
+          "on_fail": [
+            {
+              "chooser": "self",
+              "dist": 5,
+              "from": "site",
+              "involuntary": true,
+              "op": "teleport",
+              "who": "target"
+            },
+            {
+              "op": "add_status",
+              "status": "Jammed",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ],
+          "on_pass": [
+            {
+              "chooser": "self",
+              "dist": 5,
+              "from": "site",
+              "involuntary": true,
+              "op": "teleport",
+              "who": "target"
+            }
+          ],
+          "op": "deploy_mine",
+          "saveAxis": "engineering"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_blink_charges"
+}

@@ -1,0 +1,27 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "groupId": "hardlight_wall",
+          "kind": "deployable",
+          "name": "Hardlight Wall",
+          "objectProfile": {
+            "blocksMovement": true,
+            "blocksSight": true,
+            "cover": "hard"
+          },
+          "op": "deploy_object",
+          "sectionCount": 3
+        },
+        {
+          "message": "HARDLIGHT COVER SYSTEM: the wall is modelled ONLY as 3 chain-adjacent Size-1 hard-cover sections (10 HP / 5 Evasion each), and once deployed it STAYS deployed — RAW gives this wall no pick-up and no recall (contrast HA Blackwall two entries below it, which \"lasts until the Aegis ends it as a quick action\", and the Jericho cover, whose print says sections \"can be picked up again as a full action\"), so re-activating this system deploys nothing and a GM who wants the wall gone removes the sections by hand. Two printed halves are NOT automated — (1) \"the wall is immune to damage and effects\": deploy_object has no immunity field, so these sections can be shot, Impaired, and destroyed like any object — rule them immune by hand (demand deployed_object_immunity); (2) \"characters that receive this cover gain RESISTANCE to damage from Line, Blast, Burst, and Cone attacks\": no cover-conditioned AoE-Resistance mechanism exists — halve that damage by hand (demand cover_conditioned_aoe_resistance).",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_hardlight_cover_system_aegis"
+}

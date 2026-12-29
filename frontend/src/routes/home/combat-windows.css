@@ -1,0 +1,3388 @@
+/*
+ * COMBAT.app tool-window bodies: the content inside the GMS//OS
+ * windows the EDIT/PLAY desktops open — UNITS, the DEPLOY picker, TERRAIN, and LOG. Unlike the dark
+ * `combat-app.css` chrome, these render inside the **white GMS card**, so they wear the brutalist
+ * paper palette (near-black ink, GMS-red accent on white) to read as the same windows the pilot/mech
+ * editors do. Scoped under `.cw-host` (carried by `.combat-app`) so nothing leaks; `cw-` prefix =
+ * combat-window content.
+ */
+.cw-host .cw-units,
+.cw-host .cw-picker,
+.cw-host .cw-terrain,
+.cw-host .cw-legend,
+.cw-host .cw-tile,
+.cw-host .npc-ctl {
+  --cw-ink: var(--brutalist-ink);
+  --cw-accent: var(--brutalist-accent);
+  --cw-muted: #6a675f;
+  --cw-line: #d8d4cc;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  color: var(--cw-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+/* **No per-body height cap belongs here.** `.gms-card` carries `max-height: var(--gms-win-h)`
+   itself (gms-desktop.css): the cap is on the CARD, so it bounds the chrome too rather than
+   stacking on top of it, and it reads the window's own live geometry rather than a literal that
+   has to be kept in step with `combatInspector.ts` by hand. Every combat body root already
+   carries `.gms-content` as a direct child of the card (`<div className="gms-content cw-units">`,
+   `… cw-terrain`, `… npc-ctl`, `… cw-insp`), so it's the flex item that shrinks and scrolls.
+
+   Without that constraint a card grows to fit whatever its body renders, and the two failures
+   that produces are worth knowing: an unbounded mech sheet (959px → 1303px with the ADVISOR
+   section open) is taller than the desktop, so clicking a control below the fold scrolls
+   `.gms-os` and drags the whole surface — menubar, round header, CANVAS BOARD — up under the GM's
+   cursor mid-action; an unbounded TERRAIN card creeps down over the canvas's EDIT-mode paint
+   region. */
+
+.cw-host .cw-hint {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--cw-muted);
+}
+/* The DEPLOY picker's mech-deploy HOLD banner — deliberately louder than a plain `.cw-hint`,
+   because unlike every other flag on that picker this one is a real block: the rows under it are
+   disabled until the action overlay settles, and a mech deployed before then would carry no
+   limited-use charges for the rest of the fight. See `deploy.ts`'s `mechDeployHoldReason`. */
+.cw-host .cw-deploy-hold {
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border: 1px dashed var(--cw-accent);
+  color: var(--cw-accent);
+  line-height: 1.5;
+}
+.cw-host .cw-error {
+  padding: 7px 9px;
+  border: 2px solid var(--cw-accent);
+  background: rgba(192, 36, 15, 0.08);
+  color: var(--cw-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* ---- a section (UNITS' Players/Enemies, TERRAIN's Board/Tiles/Walls) ---- */
+.cw-host .cw-unit-section,
+.cw-host .cw-tool-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cw-host .cw-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cw-host .cw-section-name {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cw-ink);
+}
+
+/* the "＋ add" control — a dashed brutalist select (the lighter picker weight) */
+.cw-host .cw-add {
+  border: 2px dashed var(--cw-ink);
+  background: #fff;
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.cw-host .cw-add:hover:enabled {
+  background: var(--cw-ink);
+  color: #fff;
+  border-style: solid;
+}
+.cw-host .cw-add:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---- unit rows (UNITS) ---- */
+.cw-host .cw-unit-list,
+.cw-host .cw-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-host .cw-unit-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.cw-host .cw-unit,
+.cw-host .cw-pick {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--cw-line);
+  background: #fff;
+  color: var(--cw-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.cw-host .cw-unit:hover:not(:disabled),
+.cw-host .cw-pick:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+}
+.cw-host .cw-unit-selected,
+.cw-host .cw-unit-selected:hover {
+  border-color: var(--cw-accent);
+  background: rgba(192, 36, 15, 0.08);
+}
+.cw-host .cw-unit:disabled,
+.cw-host .cw-pick:disabled {
+  color: var(--cw-muted);
+  cursor: not-allowed;
+}
+.cw-host .cw-unit-glyph,
+.cw-host .cw-pick-glyph {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--cw-line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* mech-portrait 2.5: the chassis-art thumbnail filling the mech picker's glyph slot, in place of
+   the nameGlyph text glyph — the same box, an image instead of a character. */
+.cw-host .cw-pick-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cw-host .cw-unit-name,
+.cw-host .cw-pick-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cw-host .cw-pick-sub {
+  display: block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  color: var(--cw-muted);
+}
+/* Advisory-only recolor within `.cw-pick-sub`
+   (mirrors `.cw-opt-budget-warn`'s "still just a chip/tag, never a blocking gate" idiom):
+   the row stays fully clickable, this only changes the sub-tag's color/weight so the
+   hazard reads at a glance. Full reason lives in the button's `title`. */
+.cw-host .cw-pick-invalid {
+  color: var(--cw-accent);
+  font-weight: 700;
+}
+.cw-host .cw-unit-tag {
+  flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--cw-accent);
+}
+.cw-host .cw-unit-remove {
+  flex: none;
+  width: 30px;
+  border: 1px solid var(--cw-line);
+  background: #fff;
+  color: var(--cw-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cw-host .cw-unit-remove:hover {
+  border-color: var(--cw-accent);
+  color: #fff;
+  background: var(--cw-accent);
+}
+
+/* ---- DEPLOY picker tier selector ---- */
+.cw-host .cw-tierbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cw-host .cw-tierbar-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+.cw-host .cw-tier {
+  width: 30px;
+  padding: 5px 0;
+  border: 1px solid var(--cw-line);
+  background: #fff;
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cw-host .cw-tier:hover {
+  border-color: var(--cw-accent);
+}
+.cw-host .cw-tier-on,
+.cw-host .cw-tier-on:hover {
+  border-color: var(--cw-accent);
+  background: var(--cw-accent);
+  color: #fff;
+}
+/* The picker's staged-selection state — a class click no longer
+   deploys instantly, it stages the row (highlighted, mirrors .cw-unit-selected) and expands its
+   config panel just below (`.cw-npc-config`). */
+.cw-host .cw-pick-on,
+.cw-host .cw-pick-on:hover {
+  border-color: var(--cw-accent);
+  background: rgba(192, 36, 15, 0.08);
+}
+
+/* ---- DEPLOY picker: per-class template + optional-feature config panel ---- */
+.cw-host .cw-npc-config {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 8px;
+  padding: 10px;
+  border: 1px dashed var(--cw-line);
+  background: rgba(0, 0, 0, 0.02);
+}
+.cw-host .cw-tmpl-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cw-host .cw-tmpl-label,
+.cw-host .cw-opt-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+.cw-host .cw-tmpl-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-host .cw-tmpl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--cw-line);
+  background: #fff;
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  cursor: pointer;
+}
+.cw-host .cw-tmpl:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+}
+.cw-host .cw-tmpl-on {
+  border-color: var(--cw-accent);
+  background: var(--cw-accent);
+  color: #fff;
+}
+/* Advisory-only — greyed + dashed + struck-through, NEVER `disabled`: a
+   prohibited combo still deploys on purpose, exactly like the CLI warns-and-deploys-anyway. The state is
+   deliberately DIMENSION-STABLE — opacity / border-style / text-decoration never change the chip's
+   box, so entering the warn state cannot reflow the chip row (an inserted ⚠ glyph would). The reason lives in the chip's `title` tooltip. */
+.cw-host .cw-tmpl-warn {
+  opacity: 0.55;
+  border-style: dashed;
+  text-decoration: line-through;
+  text-decoration-color: var(--color-err);
+}
+.cw-host .cw-tmpl-on.cw-tmpl-warn {
+  opacity: 0.8;
+}
+.cw-host .cw-opt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.cw-host .cw-opt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* "Persistent as" (a keyed allied NPC's ledger key, decisions/0196). */
+.cw-host .cw-persistent-input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--cw-line);
+  background: #fff;
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+}
+.cw-host .cw-opt-budget {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--cw-line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--cw-muted);
+}
+/* Advisory over/under-budget recolor — still just a chip, never a blocking gate. */
+.cw-host .cw-opt-budget-warn {
+  border-color: var(--cw-accent);
+  color: var(--cw-accent);
+}
+.cw-host .cw-opt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-host .cw-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cw-host .cw-deploy-confirm {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border: 2px solid var(--cw-accent);
+  background: var(--cw-accent);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .cw-deploy-confirm:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.cw-host .cw-deploy-confirm:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---- TERRAIN: board dimensions + brushes ---- */
+.cw-host .cw-dims {
+  display: flex;
+  gap: 8px;
+}
+.cw-host .cw-dim {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--cw-line);
+}
+.cw-host .cw-dim-label {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--cw-muted);
+  background: #f1ede4;
+  border-right: 1px solid var(--cw-line);
+}
+.cw-host .cw-dim-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  text-align: center;
+  padding: 6px 2px;
+  -moz-appearance: textfield;
+}
+.cw-host .cw-dim-input::-webkit-outer-spin-button,
+.cw-host .cw-dim-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.cw-host .cw-dim-input:focus {
+  outline: none;
+  background: rgba(192, 36, 15, 0.07);
+}
+.cw-host .cw-step {
+  width: 30px;
+  border: none;
+  border-left: 1px solid var(--cw-line);
+  background: #f1ede4;
+  color: var(--cw-ink);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cw-host .cw-dim .cw-step:first-of-type {
+  border-left: none;
+  border-right: 1px solid var(--cw-line);
+}
+.cw-host .cw-step:hover:not(:disabled) {
+  background: var(--cw-accent);
+  color: #fff;
+}
+.cw-host .cw-step:disabled {
+  color: #b8b3a8;
+  cursor: not-allowed;
+}
+.cw-host .cw-brushes {
+  display: flex;
+  gap: 4px;
+}
+.cw-host .cw-brush {
+  flex: 1;
+  padding: 7px 4px;
+  border: 1px solid var(--cw-line);
+  background: #fff;
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .cw-brush:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+}
+.cw-host .cw-brush-active {
+  border-color: var(--cw-accent);
+  background: rgba(192, 36, 15, 0.1);
+  color: var(--cw-accent);
+}
+.cw-host .cw-brush:disabled {
+  color: #b8b3a8;
+  cursor: not-allowed;
+}
+
+/* ---- the unified TERRAIN tool rail ---- */
+/* Six mutually-exclusive tools in a 3×2 grid, each a `cw-brush` carrying its 1–6 key badge. */
+.cw-host .cw-rail {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.cw-host .cw-rail-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.cw-host .cw-rail-key {
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.6;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 0 3px;
+  line-height: 1.3;
+}
+.cw-host .cw-rail-label {
+  font-weight: 700;
+}
+
+/* ---- the TERRAIN tile palette (terrain-tile-types Phase 4) ---- */
+/* Each catalogue tile is a button: its painted swatch (terrain-tile-art 5.4) beside its name over its
+   property chips. Grouped by what the tile does, two columns so the 20 tiles scan as four short lists
+   in the 380px window. */
+.cw-host .cw-palette-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cw-host .cw-palette-group-name {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+.cw-host .cw-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.cw-host .cw-palette-tile {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  column-gap: 6px;
+  row-gap: 3px;
+  padding: 5px 6px;
+  border: 1px solid var(--cw-line);
+  background: #fff;
+  color: var(--cw-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.cw-host .cw-palette-tile:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+}
+.cw-host .cw-palette-tile-on {
+  border-color: var(--cw-accent);
+  background: rgba(192, 36, 15, 0.1);
+  color: var(--cw-accent);
+}
+.cw-host .cw-palette-tile:disabled {
+  color: #b8b3a8;
+  cursor: not-allowed;
+}
+.cw-host .cw-palette-swatch {
+  grid-row: 1 / 3;
+  width: 30px;
+  height: 30px;
+  background: #3d4a2c;
+  border: 1px solid var(--cw-line);
+}
+.cw-host .cw-palette-swatch img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cw-host .cw-palette-tile:disabled .cw-palette-swatch {
+  opacity: 0.45;
+}
+.cw-host .cw-palette-name {
+  font-size: 11px;
+  font-weight: 700;
+}
+.cw-host .cw-palette-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.cw-host .cw-palette-chip {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.3px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* The Advanced disclosure: the mechanic brushes, collapsed by default. */
+.cw-host .cw-advanced-toggle {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+  cursor: pointer;
+}
+.cw-host .cw-advanced-toggle:hover {
+  color: var(--cw-accent);
+}
+.cw-host .cw-advanced-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A sub-toggle row (cover soft/hard, add/erase direction) — a label + small chip buttons. */
+.cw-host .cw-subtoggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* The Objects panel's map-asset row: the catalogue outgrows one line, so it wraps. */
+.cw-host .cw-subtoggle-wrap {
+  flex-wrap: wrap;
+}
+.cw-host .cw-subtoggle-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+.cw-host .cw-chip {
+  border: 1px solid var(--cw-line);
+  background: #fff;
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.cw-host .cw-chip:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+}
+.cw-host .cw-chip-on {
+  border-color: var(--cw-accent);
+  background: rgba(192, 36, 15, 0.1);
+  color: var(--cw-accent);
+}
+.cw-host .cw-chip:disabled {
+  color: #b8b3a8;
+  cursor: not-allowed;
+}
+
+/* ---- The EDIT and room inspectors' `.npc-ctl-*` sections ----
+ * The EDIT inspector, the room inspector and the EDIT saved-ruling library keep the historical
+ * `.npc-ctl-*` prefix; the PLAY unit sheets are `.unit-sheet-*` (below). Same white GMS card and
+ * `--cw-*` paper palette as the other combat windows, with edge-to-edge sections butted against 2px
+ * ink dividers and JetBrains-Mono micro-labels. */
+
+/* Edge-to-edge sections: override the shared `.cw-*`/`.npc-ctl` padding+gap (later rule wins) so each
+   block butts against a 2px ink divider, matching the prototype's stacked-section look. */
+.cw-host .npc-ctl {
+  padding: 0;
+  gap: 0;
+}
+
+/* The unit sheet's read parts live in `combatWindows/unit-sheet.css`. */
+
+/* The GM strip (`GmStrip.tsx`, 6.1): one dark row at the sheet's foot, the open tray under it.
+   Sticky, so the strip stays in reach under a long loadout and a preset keeps its two clicks; the
+   tray scrolls inside its own cap rather than covering the sheet. */
+.cw-host .unit-sheet-gm {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: auto;
+  border-top: 3px solid var(--cw-ink);
+  background: color-mix(in srgb, var(--cw-accent) 4%, var(--brutalist-paper));
+}
+.cw-host .unit-sheet-gmbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+.cw-host .unit-sheet-gm-label {
+  padding: 6px 10px;
+  background: var(--cw-accent);
+}
+.cw-host .unit-sheet-gm-btn {
+  padding: 6px 10px;
+  border: none;
+  border-left: 1px solid color-mix(in srgb, var(--brutalist-paper) 20%, var(--cw-ink));
+  background: transparent;
+  color: color-mix(in srgb, var(--brutalist-paper) 78%, var(--cw-ink));
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.cw-host .unit-sheet-gm-btn:hover,
+.cw-host .unit-sheet-gm-btn:focus-visible {
+  color: var(--brutalist-paper);
+}
+.cw-host .unit-sheet-gm-btn.is-on {
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+}
+.cw-host .unit-sheet-gm-sum {
+  margin-left: auto;
+  padding: 6px 10px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--brutalist-paper) 70%, var(--cw-ink));
+}
+.cw-host .unit-sheet-tray {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 10px 14px 12px;
+}
+.cw-host .unit-sheet-reveal-tray,
+.cw-host .unit-sheet-more-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.cw-host .unit-sheet-more-tray {
+  flex-direction: column;
+  align-items: stretch;
+}
+.cw-host .unit-sheet-preview-btn {
+  padding: 3px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.cw-host .unit-sheet-preview-btn.is-on {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+/* AS PLAYERS SEE IT: the band over the masked card says whose view this is. */
+.cw-host .unit-sheet-preview-band {
+  padding: 5px 14px;
+  background: repeating-linear-gradient(135deg, var(--cw-ink) 0 6px, color-mix(in srgb, var(--cw-ink) 85%, var(--brutalist-paper)) 6px 12px);
+  color: var(--brutalist-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+/* The object sheet (`ObjectInspectorBody.tsx`): an object, deployable or drone on the unit sheet's
+   look. Scenery wears a neutral outlined tag where a character's sheet says ALLY or HOSTILE. */
+.cw-host .unit-sheet-side.is-neutral {
+  border: 1.5px solid var(--cw-ink);
+  background: transparent;
+  color: var(--cw-ink);
+}
+.cw-host .unit-sheet-object-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+.cw-host .unit-sheet-object-masked {
+  margin: 10px 14px 14px;
+  padding: 8px 10px;
+  border: 2px dashed var(--cw-ink);
+  color: var(--cw-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+/* The statuses row sits inside its section's padding. Its add form lays out as a wrapping grid of
+   fields, so no select ever runs past the window edge. */
+.cw-host .unit-sheet-object-section .unit-sheet-statuses {
+  padding: 0;
+}
+.cw-host .unit-sheet-object .cw-status-form {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 6px;
+  min-width: 0;
+}
+.cw-host .unit-sheet-object .cw-status-form .cw-field {
+  flex: 1 1 130px;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  border-color: var(--cw-ink);
+  font-size: 11px;
+}
+/* The name field and its + share the first row; the optional picks wrap under them. */
+.cw-host .unit-sheet-object .cw-status-form > * {
+  order: 2;
+}
+.cw-host .unit-sheet-object .cw-status-form .cw-field.is-status {
+  order: 0;
+  flex: 1 1 calc(100% - 60px);
+}
+.cw-host .unit-sheet-object .cw-status-form > button[type="submit"] {
+  order: 1;
+  flex: none;
+}
+/* An object carries three or four stats: one row across, whatever the sheet's width. */
+.cw-host .unit-sheet-object .unit-sheet-stats {
+  grid-template-columns: repeat(var(--unit-sheet-stat-cols, 4), minmax(0, 1fr));
+}
+/* One button style across the sheet's actions and trays: the state line's outlined mono button. */
+.cw-host .unit-sheet-object-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cw-host .unit-sheet-object-actions > * {
+  margin: 0;
+}
+.cw-host .unit-sheet-object .cw-status-form .cw-btn,
+.cw-host .unit-sheet-object .cw-actionbar .cw-cta,
+.cw-host .unit-sheet-object .cw-actionbar .cw-btn,
+.cw-host .unit-sheet-object .cw-door-toggle,
+.cw-host .unit-sheet-object .cw-mine-detonate-btn,
+.cw-host .unit-sheet-object .cw-baseedit-toggle {
+  padding: 4px 10px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cw-host .unit-sheet-object .cw-status-form .cw-btn:hover:not(:disabled),
+.cw-host .unit-sheet-object .cw-actionbar .cw-cta:hover:not(:disabled),
+.cw-host .unit-sheet-object .cw-actionbar .cw-btn:hover:not(:disabled),
+.cw-host .unit-sheet-object .cw-door-toggle:hover:not(:disabled),
+.cw-host .unit-sheet-object .cw-mine-detonate-btn:hover:not(:disabled),
+.cw-host .unit-sheet-object .cw-baseedit-toggle:hover:not(:disabled) {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+/* The primary action (Skirmish, DETONATE) takes the accent, as START TURN does on a unit's sheet. */
+.cw-host .unit-sheet-object .cw-actionbar .cw-cta,
+.cw-host .unit-sheet-object .cw-mine-detonate-btn {
+  border-color: var(--cw-accent);
+  color: var(--cw-accent);
+}
+.cw-host .unit-sheet-object .cw-actionbar .cw-cta:hover:not(:disabled),
+.cw-host .unit-sheet-object .cw-mine-detonate-btn:hover:not(:disabled) {
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+.cw-host .unit-sheet-object .cw-status-form .cw-btn:disabled,
+.cw-host .unit-sheet-object .cw-actionbar button:disabled,
+.cw-host .unit-sheet-object .cw-door-toggle:disabled,
+.cw-host .unit-sheet-object .cw-baseedit-toggle:disabled {
+  border-color: var(--cw-line);
+  background: var(--brutalist-paper);
+  color: var(--cw-muted);
+  cursor: not-allowed;
+}
+.cw-host .unit-sheet-object .cw-panel {
+  width: 100%;
+}
+
+
+/* identity row: handle + class·role + tier badge (left), the activate trigger (right) */
+.cw-host .npc-ctl-id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 2px solid var(--cw-ink);
+}
+.cw-host .npc-ctl-id-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+}
+.cw-host .npc-ctl-name {
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+}
+.cw-host .npc-ctl-classrole {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+/* a small section heading inside the panel (VITALS / STRUCT / …) */
+.cw-host .npc-ctl-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+
+/* identity-row right side: the header ACTIVATE convenience trigger */
+.cw-host .npc-ctl-id-side {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cw-host .unit-sheet-activate {
+  cursor: pointer;
+  padding: 4px 10px;
+  border: 2px solid var(--cw-accent);
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cw-host .unit-sheet-activate:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cw-accent) 85%, var(--brutalist-ink));
+}
+.cw-host .unit-sheet-activate:disabled {
+  cursor: not-allowed;
+  border-color: var(--cw-line);
+  background: transparent;
+  color: var(--cw-muted);
+}
+
+/* The unit-ai advisor panel (`CombatWindows.tsx`'s `AdvisorPanel`) — ranked-plan rows, edge-to-edge and ink-divided.
+   A native `<details>`, closed on mount (GM opens it when they want a second opinion) — so this is a
+   plain block, NOT a flex column: `display: flex` on a `<details>` fights
+   the disclosure box's own layout. The open state's label/list spacing is the `[open]` summary margin
+   below rather than a container `gap`. */
+.cw-host .unit-sheet-advisor {
+  padding: 0;
+}
+/* The GM's ad-hoc ruling palette, the RULE tray: the 2×2 accuracy/difficulty matrix, the chips, then
+   the armed row. Deliberately plain: the five-second budget wants the buttons scannable, not
+   decorated. */
+.cw-host .unit-sheet-rulings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cw-host .unit-sheet-rule-mx {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  border: 2px solid var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.cw-host .unit-sheet-rule-mx > * {
+  padding: 5px 7px;
+  border-right: 1px solid var(--cw-line);
+  border-bottom: 1px solid var(--cw-line);
+  background: var(--brutalist-paper);
+}
+.cw-host .unit-sheet-rule-mx-h {
+  font-size: 8.5px;
+  color: var(--cw-muted);
+}
+.cw-host .unit-sheet-rule-mx .unit-sheet-ruling-preset {
+  border: none;
+  border-right: 1px solid var(--cw-line);
+  border-bottom: 1px solid var(--cw-line);
+  text-align: left;
+}
+.cw-host .unit-sheet-rule-mx .unit-sheet-ruling-preset.is-armed {
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+.cw-host .unit-sheet-rule-chips {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-host .unit-sheet-rule-armed {
+  flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cw-accent);
+}
+.cw-host .unit-sheet-ruling-preset {
+  padding: 3px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .unit-sheet-ruling-preset:hover {
+  background: color-mix(in srgb, var(--cw-ink) 10%, var(--brutalist-paper));
+}
+/* The armed preset stays visibly the one you picked while you type the reason — without it the
+   reason field is floating with no stated subject. */
+.cw-host .unit-sheet-ruling-preset.is-armed {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+.cw-host .unit-sheet-ruling-arm {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cw-host .unit-sheet-ruling-reason {
+  flex: 1 1 120px;
+  min-width: 0;
+  padding: 3px 7px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+}
+.cw-host .unit-sheet-ruling-grant,
+.cw-host .unit-sheet-ruling-cancel {
+  padding: 3px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+/* A GM's OWN saved ruling. A left ink rule is the whole marker, and that
+   restraint is deliberate: the two row kinds must stay indistinguishable to CLICK — same size,
+   same hit area, same position in one flow — because a GM mid-encounter should not have to sort
+   rows by provenance. This says "yours" at a glance without making it a different control. */
+.cw-host .unit-sheet-ruling-preset.is-saved {
+  border-left-width: 5px;
+}
+
+.cw-host .unit-sheet-ruling-keep {
+  padding: 3px 8px;
+  border: 2px solid var(--cw-ink);
+  /* Paper, where GRANT is ink: KEEP is the secondary action on this arm and must not compete
+     with the primary one for the eye. The two-click fast path ends at GRANT. */
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.cw-host .unit-sheet-ruling-keep:hover {
+  background: color-mix(in srgb, var(--cw-ink) 10%, var(--brutalist-paper));
+}
+/* The name-it row, opened by KEEP — a full-width second line so it never squeezes the reason
+   field the GM may still be editing. */
+.cw-host .unit-sheet-ruling-save {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 6px;
+}
+.cw-host .npc-ctl-ruling-savename,
+.cw-host .unit-sheet-ruling-savename {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 7px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+}
+.cw-host .npc-ctl-ruling-saveok,
+.cw-host .unit-sheet-ruling-saveok {
+  padding: 3px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.cw-host .unit-sheet-ruling-err {
+  flex: 1 1 100%;
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--cw-accent);
+}
+
+/* ── The GM-adjudicated DAMAGE band (`gm-adjudicated-damage` Phase 2) ────────────────────
+   A sibling band below the two-click ruling controls, not another preset row: amount + type +
+   APPLY is three interactions and does not fit this palette's five-second budget, so it is
+   visually its own block rather than pretending otherwise. A top rule separates it from the
+   controls that DO honour that budget, so the boundary is legible instead of implied. */
+.cw-host .unit-sheet-damage {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cw-host .unit-sheet-damage-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Narrow on purpose: an adjudicated hit is one or two digits, and a wide field invites a GM to
+   read it as the HP box it deliberately is not. */
+.cw-host .unit-sheet-damage-amount {
+  flex: 0 0 52px;
+  min-width: 0;
+  padding: 3px 7px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+}
+.cw-host .unit-sheet-damage-type {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .unit-sheet-damage-ap {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--cw-ink);
+  cursor: pointer;
+}
+/* Dimmed rather than hidden when the type ignores armor anyway. A control that VANISHES reads as
+   a bug and makes the row jump; a dimmed one with a title saying why is an explanation. */
+.cw-host .unit-sheet-damage-ap.is-inert {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* Ink, like GRANT: this is the band's primary action and the only thing here that fires. */
+.cw-host .unit-sheet-damage-apply {
+  padding: 3px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.cw-host .unit-sheet-damage-hint {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cw-ink) 60%, transparent);
+}
+
+/* ── The EDIT-surface saved-ruling library manager (`saved-gm-rulings` 2.3) ──────────────── */
+
+.cw-host .npc-ctl-ruling-library-empty {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: color-mix(in srgb, var(--cw-ink) 55%, var(--brutalist-paper));
+}
+.cw-host .npc-ctl-ruling-library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-host .npc-ctl-ruling-library-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+}
+.cw-host .npc-ctl-ruling-library-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.cw-host .npc-ctl-ruling-library-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--cw-ink);
+}
+/* The mechanics line, quieter than the label — a GM scans names first and only reads the spec
+   when deciding whether a row is the one they meant to delete. */
+.cw-host .npc-ctl-ruling-library-spec {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: color-mix(in srgb, var(--cw-ink) 60%, var(--brutalist-paper));
+}
+.cw-host .npc-ctl-ruling-library-btn {
+  padding: 3px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.cw-host .npc-ctl-ruling-library-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cw-ink) 10%, var(--brutalist-paper));
+}
+.cw-host .npc-ctl-ruling-library-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* The armed SURE? confirm — accent-filled so a second click is visibly a different act from the
+   first. The delete is undoable at the Game tier, so this is a misclick guard, not a warning. */
+.cw-host .npc-ctl-ruling-library-btn.is-danger {
+  background: var(--cw-accent);
+  border-color: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+
+/* The panel's own disclosure header — carries the `.npc-ctl-label` section-heading chip, so it needs
+   no font styling of its own; only the pointer affordance + the open-state gap to the list. */
+.cw-host .unit-sheet-advisor-summary {
+  cursor: pointer;
+}
+.cw-host .unit-sheet-advisor[open] > .unit-sheet-advisor-summary {
+  margin-bottom: 6px;
+}
+.cw-host .unit-sheet-advisor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-host .unit-sheet-advisor-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* An attack-bearing plan is a full-width brutalist button (arm-on-click) —
+   the Skirmish weapon-card idiom, not a filled action key (this doesn't fire by itself). */
+.cw-host .unit-sheet-advisor-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--cw-line);
+  border-left: 3px solid color-mix(in srgb, var(--cw-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--cw-ink) 3%, var(--brutalist-paper));
+  color: var(--cw-ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.cw-host .unit-sheet-advisor-plan:hover {
+  border-left-color: var(--cw-accent);
+  background: color-mix(in srgb, var(--cw-accent) 7%, var(--brutalist-paper));
+}
+/* A move-only plan has nothing to arm — an inert, non-interactive row (no button, no hover state). */
+.cw-host .unit-sheet-advisor-row-inert {
+  padding: 6px 8px;
+  border: 1px solid var(--cw-line);
+  border-left: 3px solid color-mix(in srgb, var(--cw-ink) 25%, transparent);
+  background: color-mix(in srgb, var(--cw-ink) 3%, var(--brutalist-paper));
+}
+.cw-host .unit-sheet-advisor-reason {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cw-ink);
+}
+.cw-host .unit-sheet-advisor-move {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.3px;
+  color: var(--cw-muted);
+}
+/* The per-term breakdown — collapsed by default (`row.collapsed`, a native `<details>` with no
+   `open` prop so the browser's own closed default matches it, `AdvisorPanel`'s own doc). */
+.cw-host .unit-sheet-advisor-terms {
+  font-size: 9px;
+  color: var(--cw-muted);
+}
+.cw-host .unit-sheet-advisor-terms summary {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--cw-accent);
+}
+.cw-host .unit-sheet-advisor-terms ul {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 4px 0 0;
+  padding: 0 0 0 10px;
+  list-style: none;
+}
+.cw-host .unit-sheet-advisor-terms li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "JetBrains Mono", monospace;
+}
+.cw-host .unit-sheet-advisor-term-name {
+  color: var(--cw-muted);
+}
+.cw-host .unit-sheet-advisor-term-val {
+  color: var(--cw-ink);
+}
+
+/* Autoplay controls — "play this
+   activation" / "play this side", plus the run/halt/failed status banner. Same edge-to-edge
+   ink-divided idiom as `.unit-sheet-advisor` just above (a sibling control block, GM-only). */
+.cw-host .unit-sheet-autoplay {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cw-host .unit-sheet-autoplay-btns {
+  display: flex;
+  gap: 6px;
+}
+.cw-host .unit-sheet-autoplay-btn {
+  flex: 1 1 0;
+  padding: 5px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .unit-sheet-autoplay-btn:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+  color: var(--cw-accent);
+}
+.cw-host .unit-sheet-autoplay-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* The run/halt/failed status — a colored-left-border band, same tonal language as
+   the hold banner's band, but keyed to the outcome (running = accent, halted = warn,
+   failed = err) so the GM reads state at a glance without parsing the text. */
+.cw-host .unit-sheet-autoplay-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--cw-line);
+  border-left: 3px solid var(--cw-accent);
+  background: color-mix(in srgb, var(--cw-accent) 6%, var(--brutalist-paper));
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--cw-ink);
+}
+.cw-host .unit-sheet-autoplay-status.is-halted {
+  border-left-color: var(--color-warn);
+  background: color-mix(in srgb, var(--color-warn) 10%, var(--brutalist-paper));
+}
+.cw-host .unit-sheet-autoplay-status.is-failed {
+  border-left-color: var(--color-err);
+  background: color-mix(in srgb, var(--color-err) 10%, var(--brutalist-paper));
+}
+.cw-host .unit-sheet-autoplay-status-actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+.cw-host .unit-sheet-autoplay-status-btn {
+  flex: none;
+  padding: 3px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .unit-sheet-autoplay-status-btn:hover {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+.cw-host .unit-sheet-autoplay-status-btn.is-resume {
+  border-color: var(--color-ok);
+  color: var(--color-ok);
+}
+.cw-host .unit-sheet-autoplay-status-btn.is-resume:hover {
+  background: var(--color-ok);
+  color: var(--brutalist-paper);
+}
+
+/* the active-state affordance on the header turn button: on this NPC's own turn the
+   ACTIVATE TURN button reads "↻ ACTIVE" — invert to an outlined accent chip so it reads as a state. */
+.cw-host .unit-sheet-activate.is-active {
+  background: var(--brutalist-paper);
+  color: var(--cw-accent);
+}
+.cw-host .unit-sheet-activate.is-active:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cw-accent) 12%, var(--brutalist-paper));
+}
+
+/* armed-action panel: the shared weapon/profile/target picker, shown above the grid
+   while Skirmish is armed. The wrapper pads it off the edge-to-edge container; the panel itself wears
+   a brutalist 2px-dashed accent frame (the NPC reskin of the generic Tailwind frame). Its INTERIOR
+   controls are the shared component's (kept identical for the mech/pilot behavior-preserving path). */
+.cw-host .unit-sheet-armed-wrap {
+  padding: 9px 14px;
+  border-bottom: 2px solid var(--cw-ink);
+}
+.cw-host .npc-ctl-armed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 2px dashed var(--cw-accent);
+  background: color-mix(in srgb, var(--cw-accent) 5%, transparent);
+  font-size: 11px;
+}
+
+/* The REACTION column (`UnitActionColumn`), in the loadout's REACTIONS group: its header carries the
+   reaction's availability off the real TurnBudget, and its rows dim (`is-unavail`) when the slot is
+   closed; each row carries a value badge and an ⓘ InfoTip with the RAW blurb. */
+.cw-host .unit-sheet-col {
+  min-width: 0;
+  border-right: 2px solid var(--cw-ink);
+}
+.cw-host .unit-sheet-col:last-child {
+  border-right: none;
+}
+.cw-host .unit-sheet-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 14px;
+  padding: 6px 11px;
+  border-bottom: 2px solid var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+/* the three columns are colour-keyed off existing tokens (prototype black / red / blue → ink / accent /
+   muted — no blue token exists in the palette, so REACTION uses the muted ink). */
+.cw-host .unit-sheet-col.is-quick .unit-sheet-col-head {
+  background: var(--cw-ink);
+}
+.cw-host .unit-sheet-col.is-full .unit-sheet-col-head {
+  background: var(--cw-accent);
+}
+.cw-host .unit-sheet-col.is-react .unit-sheet-col-head {
+  background: var(--cw-muted);
+}
+.cw-host .unit-sheet-col-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.cw-host .unit-sheet-col-avail {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: color-mix(in srgb, var(--brutalist-paper) 65%, transparent);
+}
+
+/* one action row — a flex container holding the take target (name + spacer + (category chip) + value
+   badge) and, as a SIBLING (never nested in the button), the ⓘ InfoTip trigger. Live rows (Skirmish)
+   make the take target a button; pending/watch rows are muted, non-interactive references. */
+.cw-host .unit-sheet-arow {
+  display: flex;
+  /* `wrap` is otherwise a no-op (the take target is `flex:1`, the ⓘ tip `flex:none`, summing to one
+     line) — it only activates for a Boost row's opt-in-rider block below, which forces itself onto
+     its own line via `flex-basis: 100%` (`.unit-sheet-arow-optin`). */
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 1px solid var(--cw-line);
+  color: var(--cw-ink);
+}
+.cw-host .unit-sheet-arow.is-pending,
+.cw-host .unit-sheet-arow.is-watch {
+  opacity: 0.6;
+}
+/* economy dimming: when the column's slot is closed (off-turn or budget spent), its rows
+   read unavailable. More specific than the pending/watch rule so it wins for any row in the column. */
+.cw-host .unit-sheet-col.is-unavail .unit-sheet-arow {
+  opacity: 0.45;
+}
+/* once-per-turn dimming: a row already used this
+   turn reads unavailable, same treatment as the column-level economy dim above — an orthogonal wall
+   (points can remain and the row is still barred from repeating). Wins over is-live/is-watch. */
+.cw-host .unit-sheet-arow.is-used {
+  opacity: 0.45;
+}
+/* the clickable / static take target — carries the row's padding + inner layout */
+.cw-host .unit-sheet-arow-take {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 11px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.cw-host button.unit-sheet-arow-take {
+  cursor: pointer;
+}
+.cw-host .unit-sheet-arow.is-live button.unit-sheet-arow-take:hover {
+  background: color-mix(in srgb, var(--cw-accent) 9%, transparent);
+}
+.cw-host .unit-sheet-arow-take.is-static {
+  cursor: default;
+}
+.cw-host .unit-sheet-arow-name {
+  /* shrinkable + ellipsized: long granted-action names ("Expanded Compartment — Transfer
+     Control") must truncate inside the row instead of overflowing under the ⓘ trigger —
+     the full name stays reachable via the row title + the InfoTip body. */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+.cw-host .unit-sheet-arow-spacer {
+  flex: 1;
+}
+.cw-host .unit-sheet-arow-cat {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--cw-line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--cw-muted);
+}
+/* tier-derived value badge — colour-keyed off the column (ink / accent / muted), matching
+   the prototype's per-column badge fill. */
+.cw-host .unit-sheet-arow-badge {
+  flex: none;
+  padding: 1px 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--brutalist-paper);
+  background: var(--cw-ink);
+}
+.cw-host .unit-sheet-col.is-full .unit-sheet-arow-badge {
+  background: var(--cw-accent);
+}
+.cw-host .unit-sheet-col.is-react .unit-sheet-arow-badge {
+  background: var(--cw-muted);
+}
+/* the ⓘ InfoTip trigger — sits at the row's right edge, outside the take target */
+.cw-host .unit-sheet-arow-tip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 7px 11px 7px 0;
+}
+.cw-host .unit-sheet-arow-info {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--cw-muted);
+}
+
+/* Boost's opt-in-rider checkboxes — a group of rows
+   stacked BELOW the take target, a sibling in the same `.unit-sheet-arow` flex row (never nested in
+   the button). Same brutalist checkbox treatment as `.skirmish-hud-check` (ink-bordered square,
+   accent-filled with a ✓ when checked), re-authored against the `--cw-*` tokens this surface owns
+   instead of `--sk-*` (the two stylesheets' local namespaces never cross). */
+.cw-host .unit-sheet-arow-optin {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 100%;
+  padding: 0 11px 6px;
+}
+.cw-host .unit-sheet-arow-optin-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  cursor: pointer;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--cw-ink);
+}
+.cw-host .unit-sheet-arow-optin-check input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+.cw-host .unit-sheet-arow-optin-check input:checked {
+  background: var(--cw-accent);
+  border-color: var(--cw-accent);
+}
+.cw-host .unit-sheet-arow-optin-check input:checked::after {
+  content: "✓";
+  color: var(--brutalist-paper);
+  font-size: 9px;
+  line-height: 1;
+}
+
+/* ── INLINE SKIRMISH CHOOSER (inline-skirmish-chooser, was quick-skirmish-hud's floating HUD) ────────
+   The brutalist weapon-card chooser + acc/diff stepper, expanded IN PLACE inside the mech / NPC control
+   panel (rendered in `.unit-sheet-armed-wrap`, the same slot the `activate` ArmedActionPanel uses) when
+   Skirmish is armed for that unit. It replaces the old Tailwind skirmish branch of ArmedActionPanel on
+   those surfaces. It wears the --brutalist-* tokens directly (matching the panel's brutalist family).
+   The canvas still consumes the next target-token click; this surface only DECLARES the attack. */
+.cw-host .skirmish-hud {
+  --sk-ink: var(--brutalist-ink, #111);
+  --sk-accent: var(--brutalist-accent, #c0240f);
+  --sk-paper: var(--brutalist-paper, #fff);
+  --sk-mute: #6a675f;
+  --sk-line: #d8d4cc;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sk-paper);
+  border: 2px solid var(--sk-ink);
+  color: var(--sk-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+.cw-host .skirmish-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--sk-accent);
+  color: var(--sk-paper);
+}
+.cw-host .skirmish-hud-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.cw-host .skirmish-hud-x {
+  border: none;
+  background: transparent;
+  color: var(--sk-paper);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.cw-host .skirmish-hud-x:hover {
+  opacity: 0.8;
+}
+
+/* Padded body for the Stabilize chooser — its sections (the two BrutalistRadioGroup switchers, the
+   dependent status select, the fire footer) are spaced inside the bordered shell. Other choosers
+   bleed their rows to the shell edge; the segmented-switcher layout reads better inset. */
+.cw-host .skirmish-hud-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px;
+}
+.cw-host .skirmish-hud-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.cw-host .skirmish-hud-field-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--sk-mute);
+}
+.cw-host .skirmish-hud-select {
+  padding: 5px 8px;
+  border: 2px solid var(--sk-ink);
+  background: var(--sk-paper);
+  color: var(--sk-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+.cw-host .skirmish-hud-select:focus-visible {
+  outline: 2px solid var(--sk-accent);
+  outline-offset: 1px;
+}
+/* The Prepare composer's freeform trigger field — a TEXTAREA wearing `.skirmish-hud-select`'s
+   brutalist box (one border, paper fill, mono face) plus the few properties a select doesn't need.
+   `decisions/0069` ruling 1 settled the trigger as free text, so this is deliberately one multi-line
+   field and not a structured X/Y pair. */
+.cw-host .skirmish-hud-select.prepare-hud-trigger {
+  width: 100%;
+  box-sizing: border-box;
+  cursor: text;
+  resize: vertical;
+  line-height: 1.4;
+}
+/* The Patch-unavailable annotation inside the primary switcher's caption (mirrors the server wall). */
+.cw-host .skirmish-hud-caption-warn {
+  color: var(--sk-accent);
+  font-weight: 700;
+}
+.cw-host .skirmish-hud-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+/* The brutalist commit button — a hard accent-filled key with the offset drop-shadow (press = sink). */
+.cw-host .skirmish-hud-go {
+  padding: 6px 18px;
+  border: 2px solid var(--sk-ink);
+  background: var(--sk-accent);
+  color: var(--sk-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+}
+.cw-host .skirmish-hud-go:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+}
+.cw-host .skirmish-hud-go:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.25);
+}
+.cw-host .skirmish-hud-go:disabled {
+  background: var(--sk-paper);
+  color: var(--brutalist-faint, #999);
+  border-color: var(--sk-line);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+/* Self-Destruct's FIRE control — an additive danger modifier on the
+   shared brutalist commit button, layered over `.skirmish-hud-go`'s base rather than a new stylesheet.
+   A hazard stripe (the global `--color-err` token over near-black) so the row reads as destructive at
+   a glance, distinct from Stabilize's neutral accent-fill — the arm→FIRE two-step is this irreversible
+   action's only confirmation, so the button itself has to carry that weight. */
+.cw-host .skirmish-hud-go.is-danger {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-err, #ff5d5d),
+    var(--color-err, #ff5d5d) 10px,
+    #1a1a1a 10px,
+    #1a1a1a 20px
+  );
+  color: #fff;
+  border-color: #1a1a1a;
+}
+.cw-host .skirmish-hud-go.is-danger:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.cw-host .skirmish-hud-weapons {
+  display: flex;
+  flex-direction: column;
+}
+.cw-host .skirmish-hud-wpn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 2px solid var(--sk-line);
+  background: var(--sk-paper);
+  color: var(--sk-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.cw-host .skirmish-hud-wpn:hover {
+  background: color-mix(in srgb, var(--sk-accent) 7%, var(--sk-paper));
+}
+.cw-host .skirmish-hud-wpn.is-sel {
+  background: color-mix(in srgb, var(--sk-accent) 12%, var(--sk-paper));
+  box-shadow: inset 3px 0 0 var(--sk-accent);
+}
+/* A Barrage card that has already FIRED this Barrage, or isn't a legal next shot, reads inert
+   (`barrage-sequential-resolution` — the lock-driven legality mirror). Faint, struck, non-interactive. */
+.cw-host .skirmish-hud-wpn:disabled {
+  color: var(--sk-mute);
+  background: var(--sk-paper);
+  cursor: not-allowed;
+}
+.cw-host .skirmish-hud-wpn:disabled:hover {
+  background: var(--sk-paper);
+}
+.cw-host .skirmish-hud-wpn:disabled .skirmish-hud-wpn-dmg {
+  color: var(--sk-mute);
+}
+/* UNLOADED reads as a filled warning chip, not faint struck text — a mech that fired a Loading
+   weapon and hasn't reloaded needs that state to be UNMISSABLE (station-1 finding #3). Overrides the
+   disabled-mute rule above (higher specificity via the `.is-unloaded` modifier) so it stays bold even
+   on the greyed card. Same chip geometry as the rider badge, warn-colored. */
+.cw-host .skirmish-hud-wpn .skirmish-hud-wpn-dmg.is-unloaded,
+.cw-host .skirmish-hud-wpn:disabled .skirmish-hud-wpn-dmg.is-unloaded {
+  padding: 1px 6px;
+  border: 1px solid var(--color-warn);
+  background: var(--color-warn);
+  color: #1a1200;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-radius: 2px;
+}
+/* DESTROYED — a mech mount OR NPC synthetic singleton mount that a
+   System Trauma result destroyed; permanent for the encounter (no repair path), unlike the
+   recoverable DISCHARGED/UNLOADED/DEPLETED states above. Same unmissable-chip idiom, error- not
+   warn-colored, plus a struck-through weapon name so the "this is gone" reading doesn't rely on the
+   chip alone. */
+.cw-host .skirmish-hud-wpn .skirmish-hud-wpn-dmg.is-destroyed,
+.cw-host .skirmish-hud-wpn:disabled .skirmish-hud-wpn-dmg.is-destroyed {
+  padding: 1px 6px;
+  border: 1px solid var(--color-err);
+  background: var(--color-err);
+  color: var(--brutalist-paper);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-radius: 2px;
+}
+.cw-host .skirmish-hud-wpn-name.is-destroyed {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.cw-host .skirmish-hud-wpn-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cw-host .skirmish-hud-wpn-name {
+  font-size: 12px;
+  font-weight: 700;
+}
+.cw-host .skirmish-hud-wpn-dmg {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--sk-accent);
+  white-space: nowrap;
+}
+.cw-host .skirmish-hud-wpn-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cw-host .skirmish-hud-chip {
+  padding: 1px 5px;
+  border: 1px solid var(--sk-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+/* The Skirmish Aux-rider card's free-action hint — an
+   accent-filled badge distinguishing the rider slot from an ordinary priced weapon card. */
+.cw-host .skirmish-hud-rider-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 6px;
+  border: 1px solid var(--sk-accent);
+  background: var(--sk-accent);
+  color: var(--sk-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+/* frozen NPC weapon display lines: the summarized `range` string
+   (e.g. "Range 10, Blast 1") as a mono accent line, and the feature `effect` prose below the chips.
+   Both display only — absent on mech weapons (which freeze neither), so the card collapses to just
+   name · damage · tags exactly as before. */
+.cw-host .skirmish-hud-wpn-range {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--sk-mute);
+}
+.cw-host .skirmish-hud-wpn-effect {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--sk-mute);
+}
+.cw-host .skirmish-hud-empty {
+  padding: 10px;
+  border-bottom: 2px solid var(--sk-line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--sk-mute);
+}
+
+.cw-host .skirmish-hud-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--sk-line);
+}
+.cw-host .skirmish-hud-prof {
+  padding: 3px 8px;
+  border: 2px solid var(--sk-ink);
+  background: var(--sk-paper);
+  color: var(--sk-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .skirmish-hud-prof.is-sel {
+  background: var(--sk-ink);
+  color: var(--sk-paper);
+}
+
+/* Pre-roll ammo selector — mirrors the profile switcher above
+   (same button treatment), stacked one row per projected `choose` prompt. */
+.cw-host .skirmish-hud-ammo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--sk-line);
+}
+.cw-host .skirmish-hud-ammo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cw-host .skirmish-hud-ammo-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--sk-mute);
+}
+.cw-host .skirmish-hud-ammo-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cw-host .skirmish-hud-ammo-opt {
+  padding: 3px 8px;
+  border: 2px solid var(--sk-ink);
+  background: var(--sk-paper);
+  color: var(--sk-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .skirmish-hud-ammo-opt.is-sel {
+  background: var(--sk-ink);
+  color: var(--sk-paper);
+}
+
+.cw-host .skirmish-hud-acc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--sk-line);
+}
+.cw-host .skirmish-hud-acc-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--sk-mute);
+}
+.cw-host .skirmish-hud-stepper {
+  display: flex;
+  align-items: center;
+  border: 2px solid var(--sk-ink);
+}
+.cw-host .skirmish-hud-step {
+  width: 24px;
+  height: 22px;
+  border: none;
+  background: var(--sk-paper);
+  color: var(--sk-ink);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cw-host .skirmish-hud-step:hover {
+  background: var(--sk-ink);
+  color: var(--sk-paper);
+}
+.cw-host .skirmish-hud-acc-val {
+  min-width: 30px;
+  padding: 0 4px;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  border-left: 2px solid var(--sk-ink);
+  border-right: 2px solid var(--sk-ink);
+}
+
+.cw-host .skirmish-hud-target {
+  padding: 7px 10px;
+  background: var(--sk-ink);
+  color: var(--sk-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}
+
+/* The RAW reminder text under a card's prompt (`SitesControls`, `UnitPickControls`) — sits directly under the inverted
+   `.skirmish-hud-target` prompt, so it reads as the quiet body to that loud instruction. */
+.cw-host .skirmish-hud-note {
+  padding: 6px 10px;
+  color: var(--sk-ink);
+  font-size: 10px;
+  line-height: 1.4;
+  opacity: 0.75;
+}
+
+.cw-host .skirmish-hud-dist {
+  margin: 0;
+  padding: 6px 10px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 96px;
+  overflow-y: auto;
+}
+.cw-host .skirmish-hud-dist li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+.cw-host .skirmish-hud-dist-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cw-host .skirmish-hud-dist-val {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--sk-mute);
+  white-space: nowrap;
+}
+
+/* ── INLINE BARRAGE CHOOSER (project `barrage`) — the FULL-attack twin of the skirmish chooser ────────
+   Wears the same --sk-* brutalist tokens. Unlike Skirmish (one weapon → canvas target click), Barrage
+   bundles up to two sub-attacks IN PANEL: each `.skirmish-hud-slot` is a weapon · profile · target ·
+   acc/diff stack, and the footer adds a weapon / fires the bundle. */
+.cw-host .skirmish-hud-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--sk-line);
+}
+.cw-host .skirmish-hud-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cw-host .skirmish-hud-slot-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--sk-mute);
+}
+.cw-host .skirmish-hud-slot-rm {
+  border: none;
+  background: transparent;
+  color: var(--sk-mute);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.cw-host .skirmish-hud-slot-rm:hover {
+  color: var(--sk-accent);
+}
+.cw-host .skirmish-hud-select {
+  width: 100%;
+  padding: 5px 8px;
+  border: 2px solid var(--sk-ink);
+  background: var(--sk-paper);
+  color: var(--sk-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  cursor: pointer;
+  outline: none;
+}
+.cw-host .skirmish-hud-select:focus {
+  box-shadow: inset 3px 0 0 var(--sk-accent);
+}
+.cw-host .skirmish-hud-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.cw-host .skirmish-hud-add {
+  padding: 4px 10px;
+  border: 2px solid var(--sk-ink);
+  background: var(--sk-paper);
+  color: var(--sk-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .skirmish-hud-add:hover {
+  background: var(--sk-ink);
+  color: var(--sk-paper);
+}
+.cw-host .skirmish-hud-note {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--sk-mute);
+}
+.cw-host .skirmish-hud-fire {
+  padding: 5px 12px;
+  border: 2px solid var(--sk-accent);
+  background: var(--sk-accent);
+  color: var(--sk-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.cw-host .skirmish-hud-fire:hover:not(:disabled) {
+  background: var(--sk-ink);
+  border-color: var(--sk-ink);
+}
+.cw-host .skirmish-hud-fire:disabled {
+  border-color: var(--sk-line);
+  background: var(--sk-paper);
+  color: var(--sk-mute);
+  cursor: not-allowed;
+}
+
+/* ── INLINE FULL TECH CHOOSER (full-tech "apply one at a time" rework) ────────
+   Wears the same --sk-* brutalist tokens as Skirmish / Barrage. Full Tech lists ALL the Quick Tech
+   options as `.skirmish-hud-opt` rows; the player picks a target (+ acc/diff for Invade) and APPLYs
+   each into the bundle. An applied row goes `.is-applied` (a green-tick summary + a REMOVE ×); once the
+   two RAW slots are filled the still-unapplied rows go `.is-off` (grayed + controls disabled). */
+.cw-host .skirmish-hud-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--sk-line);
+}
+.cw-host .skirmish-hud-opt.is-off {
+  opacity: 0.45;
+}
+.cw-host .skirmish-hud-opt.is-applied {
+  background: color-mix(in srgb, var(--sk-accent) 7%, var(--sk-paper));
+  box-shadow: inset 3px 0 0 var(--sk-accent);
+}
+.cw-host .skirmish-hud-opt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cw-host .skirmish-hud-opt-name {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--sk-ink);
+}
+.cw-host .skirmish-hud-opt-applied {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--sk-accent);
+}
+.cw-host .skirmish-hud-apply {
+  padding: 3px 10px;
+  border: 2px solid var(--sk-ink);
+  background: var(--sk-paper);
+  color: var(--sk-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cw-host .skirmish-hud-apply:hover:not(:disabled) {
+  background: var(--sk-ink);
+  color: var(--sk-paper);
+}
+.cw-host .skirmish-hud-apply:disabled {
+  border-color: var(--sk-line);
+  color: var(--sk-mute);
+  cursor: not-allowed;
+}
+
+/* ── INLINE RAM CHOOSER toggle (project `melee-control-actions`, targeting brutalized) ───────────────
+   Ram targets by a board click (like Skirmish), so the panel is just a brutalist knock-back checkbox +
+   the `.skirmish-hud-target` prompt. The checkbox is a custom square (no native control): ink-bordered,
+   accent-filled with a ✓ when checked. */
+.cw-host .skirmish-hud-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--sk-line);
+  cursor: pointer;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--sk-ink);
+}
+.cw-host .skirmish-hud-check input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid var(--sk-ink);
+  background: var(--sk-paper);
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+.cw-host .skirmish-hud-check input:checked {
+  background: var(--sk-accent);
+  border-color: var(--sk-accent);
+}
+.cw-host .skirmish-hud-check input:checked::after {
+  content: "✓";
+  color: var(--sk-paper);
+  font-size: 11px;
+  line-height: 1;
+}
+/* `appearance: none` drops the native focus ring, so both brutalist checkboxes restore one.
+   `--brutalist-accent` is a `:root` token: `--sk-accent` exists only under `.skirmish-hud`,
+   and the NPC-control opt-in check lives outside it. */
+.cw-host .skirmish-hud-check input:focus-visible,
+.cw-host .unit-sheet-arow-optin-check input:focus-visible {
+  outline: 2px solid var(--brutalist-accent);
+  outline-offset: 1px;
+}
+
+/* Opt-in effect riders — one row per projected
+   `requiresOptIn` clause the armed weapon could raise, stacked in the SAME brutalist checkbox
+   (`.skirmish-hud-check`, above) verbatim — no new checkbox treatment, just a group wrapper. */
+.cw-host .skirmish-hud-optin {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * EDIT-mode inspectors (project combat-edit-inspector-brutalist) — the EDIT ·
+ * combatant + ROOM definition editors (EditInspectorBody / RoomInspectorBody).
+ * They share the `.npc-ctl` root (edge-to-edge, padding:0/gap:0, the `--cw-*`
+ * tokens) with the PLAY control surfaces; these `.npc-ctl-edit-*` rules add only
+ * the affordances PLAY lacks: editable text/number fields, the stat-edit grid,
+ * the room rect rows, and the destructive delete button. Behaviour is unchanged
+ * — this is purely the brutalist re-skin. (The shared StatusEditor keeps its own
+ * styling; it is also mounted in the generic PLAY body, so it's out of scope.)
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/* a labelled edit band — Name / Base stats / Status / Rects — an edge-to-edge
+   section butting against a 2px ink divider, matching the PLAY bands */
+.cw-host .npc-ctl-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 14px;
+  border-bottom: 2px solid var(--cw-ink);
+}
+
+/* brutalist text/number input — ink-bordered paper field, accent focus ring */
+.cw-host .npc-ctl-edit-input {
+  width: 100%;
+  padding: 5px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  outline: none;
+}
+.cw-host .npc-ctl-edit-input:focus {
+  border-color: var(--cw-accent);
+}
+.cw-host .npc-ctl-edit-input:disabled {
+  cursor: not-allowed;
+  border-color: var(--cw-line);
+  color: var(--cw-muted);
+  background: color-mix(in srgb, var(--cw-ink) 3%, var(--brutalist-paper));
+}
+
+/* base-stat edit grid (Max HP / Max heat / Armor / Evasion) — paired cells */
+.cw-host .npc-ctl-edit-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.cw-host .npc-ctl-edit-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cw-host .npc-ctl-edit-stat-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+.cw-host .npc-ctl-edit-stat-input {
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+}
+
+/* room rect rows — a mono coords readout + the per-rect ✕ remove control */
+.cw-host .npc-ctl-rect-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cw-host .npc-ctl-rect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 2px solid var(--cw-ink);
+}
+.cw-host .npc-ctl-rect-coords {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cw-ink);
+}
+.cw-host .npc-ctl-rect-x {
+  flex: none;
+  cursor: pointer;
+  padding: 1px 7px;
+  border: 2px solid var(--cw-accent);
+  background: var(--brutalist-paper);
+  color: var(--cw-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.cw-host .npc-ctl-rect-x:hover:not(:disabled) {
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+.cw-host .npc-ctl-rect-x:disabled {
+  cursor: not-allowed;
+  border-color: var(--cw-line);
+  color: var(--cw-muted);
+}
+
+/* the destructive action band (delete unit / delete room) — no bottom divider
+   since it's the last band in the panel */
+.cw-host .npc-ctl-edit-actions {
+  display: flex;
+  padding: 9px 14px;
+}
+.cw-host .npc-ctl-edit-delete {
+  cursor: pointer;
+  padding: 5px 12px;
+  border: 2px solid var(--cw-accent);
+  background: var(--brutalist-paper);
+  color: var(--cw-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.cw-host .npc-ctl-edit-delete:hover:not(:disabled) {
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+.cw-host .npc-ctl-edit-delete:disabled {
+  cursor: not-allowed;
+  border-color: var(--cw-line);
+  color: var(--cw-muted);
+}
+
+
+/* ── generic-inspector / shared encounter leaf classes ────────────────────────
+   TrackBar / StatusEditor / BaseEditPanel + the generic InspectorBody / InspectorActionBar /
+   ArmedActionPanel. The var-setup below scopes the white-paper --cw-* tokens onto the generic .cw-insp subtree
+   (main scopes the same tokens onto .cw-picker/.cw-terrain/.npc-ctl). */
+
+.cw-host .cw-insp {
+  --cw-ink: var(--brutalist-ink);
+  --cw-accent: var(--brutalist-accent);
+  --cw-muted: #6a675f;
+  --cw-line: #d8d4cc;
+  color: var(--cw-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+/* ---- shared encounter-form primitives (inputs, CTA + neutral buttons, close ×, micro-label) ---- */
+.cw-host .cw-microlabel {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+
+.cw-host .cw-field {
+  border: 2px solid var(--cw-line);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.cw-host .cw-field:focus {
+  border-color: var(--cw-accent);
+}
+
+.cw-host .cw-field:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cw-host .cw-field.is-center {
+  text-align: center;
+}
+
+.cw-host .cw-field.is-num {
+  width: 56px;
+}
+
+.cw-host .cw-field.is-status {
+  width: 112px;
+}
+
+.cw-host .cw-field.is-actionid {
+  width: 224px;
+}
+
+.cw-host .cw-field.is-w14 {
+  max-width: 14rem;
+}
+
+.cw-host .cw-field.is-w16 {
+  max-width: 16rem;
+}
+
+.cw-host .cw-cta {
+  border: 2px solid var(--cw-accent);
+  background: var(--brutalist-paper);
+  color: var(--cw-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.cw-host .cw-cta:hover:not(:disabled) {
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+
+.cw-host .cw-cta:disabled {
+  border-color: var(--cw-line);
+  color: var(--cw-muted);
+  cursor: not-allowed;
+}
+
+.cw-host .cw-btn {
+  border: 2px solid var(--cw-line);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cw-host .cw-btn:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+}
+
+.cw-host .cw-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.cw-host .cw-x {
+  border: none;
+  background: transparent;
+  color: var(--cw-muted);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.cw-host .cw-x:hover {
+  color: var(--cw-accent);
+}
+
+/* ---- generic InspectorBody (pilot / deployable / object) + EDIT/room inspectors ---- */
+.cw-host .cw-insp {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  font-size: 13px;
+}
+
+/* ---- TrackBar (HP / heat) ---- */
+.cw-host .cw-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cw-host .cw-track-label {
+  width: 40px;
+}
+
+.cw-host .cw-track-bar {
+  flex: 1;
+  height: 12px;
+  border: 2px solid var(--cw-ink);
+  background: color-mix(in srgb, var(--cw-ink) 10%, var(--brutalist-paper));
+  overflow: hidden;
+}
+
+.cw-host .cw-track-fill {
+  height: 100%;
+}
+
+.cw-host .cw-track-fill.is-hp {
+  background: var(--cw-accent);
+}
+
+.cw-host .cw-track-fill.is-heat {
+  background: var(--color-warn);
+}
+
+.cw-host .cw-track-num {
+  width: 56px;
+  text-align: right;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+}
+
+.cw-host .cw-track-ctl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cw-host .cw-track-step {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cw-host .cw-track-step:hover:not(:disabled) {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+
+.cw-host .cw-track-step:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Live current-HP hidden (`showEnemyHp` off) — a locked
+   "??/max" row in place of the editable TrackBar (no bar, nothing to fill it with). */
+.cw-host .cw-track-hidden {
+  opacity: 0.6;
+}
+.cw-host .cw-track-hidden .cw-track-num {
+  letter-spacing: 1px;
+}
+
+/* ---- StatusEditor (editable status chips + add form) ---- */
+.cw-host .cw-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cw-host .cw-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.cw-host .cw-status-x {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: transparent;
+  color: var(--cw-muted);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+}
+
+.cw-host .cw-status-x:hover {
+  color: var(--color-err);
+}
+
+/* The add form takes its own full row and wraps its fields, so it never runs past the window edge. */
+.cw-host .cw-status-form {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* ---- InspectorActionBar (Skirmish / Activate buttons) ---- */
+.cw-host .cw-actionbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- ArmedActionPanel generic frame + its shared interior (reused by `.npc-ctl-armed`) ---- */
+.cw-host .cw-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 2px dashed var(--cw-accent);
+  background: color-mix(in srgb, var(--cw-accent) 5%, transparent);
+  font-size: 11px;
+}
+
+.cw-host .cw-panel.is-base {
+  border-color: var(--cw-line);
+  background: color-mix(in srgb, var(--cw-ink) 3%, transparent);
+}
+
+.cw-host .cw-armed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cw-host .cw-armed-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cw-accent);
+}
+
+.cw-host .cw-armed-title.is-muted {
+  color: var(--cw-muted);
+}
+
+.cw-host .cw-armed-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cw-host .cw-armed-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cw-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+}
+
+/* ---- BaseEditPanel (collapsed toggle + open panel + note) ---- */
+.cw-host .cw-baseedit-toggle {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  color: var(--cw-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-decoration: underline dotted;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cw-host .cw-baseedit-toggle:hover:not(:disabled) {
+  color: var(--cw-accent);
+}
+
+.cw-host .cw-baseedit-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cw-host .cw-baseedit-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cw-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+}
+
+.cw-host .cw-baseedit-note {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--cw-muted);
+}
+
+/* ── fog-of-war concealment ──────────────────────────────────────────────────────
+   The GM's conceal toggle (inspectors), the UNITS rail's concealed tag, and the
+   deploy picker's deploy-concealed option. All read the scoped --cw-* tokens (the
+   toggle renders inside .cw-insp / .npc-ctl / .cw-picker subtrees, which all set
+   them) — never a hardcoded accent. */
+
+.cw-host .cw-conceal {
+  flex: none;
+  cursor: pointer;
+  padding: 4px 10px;
+  border: 2px dashed var(--cw-line);
+  background: transparent;
+  color: var(--cw-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cw-host .cw-conceal:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+  color: var(--cw-accent);
+}
+
+.cw-host .cw-conceal.is-on {
+  border-color: var(--cw-accent);
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+
+.cw-host .cw-conceal.is-on:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cw-accent) 85%, var(--brutalist-ink));
+}
+
+.cw-host .cw-conceal:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* UNITS rail: the concealed tag reads as a dashed "ghost" chip, distinct from the
+   plain accent "not on board" tag beside it. */
+.cw-host .cw-unit-tag-concealed {
+  border: 1px dashed var(--cw-accent);
+  padding: 1px 4px;
+}
+
+/* RAW Hidden — the board token's holo ghost (cyan tint over scanlines, `pixiTokenSprite.ts`
+   `applyHoloGhost`) on the UNITS-rail tag and every inspector status chip (`StatusChip`). */
+.cw-host .status-holo {
+  --holo-tint: #7fe8ff;
+  border: 1px dashed var(--holo-tint);
+  padding: 1px 4px;
+  background:
+    repeating-linear-gradient(to bottom, rgb(11 16 24 / 0.45) 0 1px, transparent 1px 3px),
+    linear-gradient(rgb(127 232 255 / 0.16), rgb(127 232 255 / 0.16)),
+    #0b1018;
+  color: var(--holo-tint);
+}
+
+/* ── doors — the GM-only OPEN/SHUT inspector toggle ───────────
+   Mirrors .cw-conceal's chip styling verbatim (same scoped --cw-* tokens, same
+   on/off read) so it reads as a sibling affordance, not a bespoke control. */
+.cw-host .cw-door {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cw-host .cw-door-toggle {
+  align-self: flex-start;
+  cursor: pointer;
+  padding: 4px 10px;
+  border: 2px dashed var(--cw-line);
+  background: transparent;
+  color: var(--cw-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cw-host .cw-door-toggle:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+  color: var(--cw-accent);
+}
+
+.cw-host .cw-door-toggle.is-open {
+  border-color: var(--cw-accent);
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+
+.cw-host .cw-door-toggle.is-open:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cw-accent) 85%, var(--brutalist-ink));
+}
+
+.cw-host .cw-door-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* ── mine DETONATE — the deployer-only remote
+   detonation button on a mine's own inspector. Mirrors .cw-door-toggle's chip styling (same
+   scoped --cw-* tokens), with .cw-error's reddish tint on hover — this is a one-way,
+   irreversible action, unlike the door's reversible toggle. */
+.cw-host .cw-mine-detonate {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cw-host .cw-mine-detonate-btn {
+  align-self: flex-start;
+  cursor: pointer;
+  padding: 4px 10px;
+  border: 2px dashed var(--cw-accent);
+  background: transparent;
+  color: var(--cw-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cw-host .cw-mine-detonate-btn:hover {
+  background: rgba(192, 36, 15, 0.16);
+  border-color: var(--cw-accent);
+  color: var(--cw-accent);
+}
+
+/* Deploy picker: the GM-only deploy-concealed checkbox row. */
+.cw-host .cw-deploy-concealed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+  color: var(--cw-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cw-host .cw-deploy-concealed:hover {
+  color: var(--cw-accent);
+}
+
+/* ---- Control assignment — "who drives this unit" ------------------------------------------
+ * The GM's owner-of-record + grant rows (`ControlPanel.tsx`), on the EDIT inspector and in the PLAY
+ * inspector's CONTROL band. Reuses `.cw-chip`/`.cw-chip-on`
+ * wholesale rather than minting a parallel chip family: the two rows are the same "pick from a set"
+ * gesture the cover/disclosure sub-toggles already are, and a second visual vocabulary for the same
+ * interaction would read as a different KIND of control than it is. The only new geometry is the
+ * row wrapper (these rows wrap — a table can have more player slots than fit one line, unlike the
+ * fixed 2-3 chip sub-toggles) and the stranding warning's own band. */
+.cw-host .cw-control-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.cw-host .cw-control-empty {
+  color: #b8b3a8;
+}
+/* GRANTS: one `[Name] CTRL EYES` line per non-owner player slot, stacked. */
+.cw-host .cw-control-grants {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+.cw-host .cw-control-grants > .cw-control-row {
+  margin-top: 0;
+}
+/* The {NPC}-side warning: a player can be given a unit that still activates in the hostile bucket
+ * (allegiance is optional on `set_controller`, load-bearing for the lossless inverse). The CLI
+ * REFUSES this; a UI advises, since the GM can see the side and may genuinely want it. Warn tone,
+ * not error — nothing has gone wrong, something is merely probably-not-intended. */
+.cw-host .cw-control-warn {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 4px 6px;
+  border-left: 2px solid var(--cw-accent);
+  background: rgba(192, 36, 15, 0.06);
+}
+
+/* The deploy picker's "fiction-only content" sub-tag.
+   Deliberately the SAME shape as `.cw-pick-invalid` above (an advisory-only recolor inside
+   `.cw-pick-sub`, the row stays fully clickable and the deploy still spawns) but a distinct,
+   cooler colour, because the two say different things: invalid-loadout is a build error the GM
+   can go fix, fiction-only is a statement about what this client implements and there is
+   nothing on the GM's side to correct. */
+.cw-host .cw-pick-fiction { color: #b98900; font-weight: 700; }
+
+/* ---- LEGEND: the key to the board's terrain marks ----
+   Layout only, deliberately. Every colour inside a swatch comes from `terrainPalette.ts` via the
+   inline SVG (`terrain-legibility` D7), and the *look* of this panel — spacing, weight, whether the
+   swatches want a frame — is an owed developer eyeball, not an agent's guess (D2). What is load-
+   bearing here is the swatch box: it is sized in the SVG at exactly one board cell (40px) so a hard-
+   vs-soft hatch renders at the density the GM sees on the board, and `flex: none` keeps it from
+   being squeezed narrower when a long detail line wraps. */
+.cw-host .cw-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-host .cw-legend-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.cw-host .cw-legend-swatch {
+  flex: none;
+  /* The board's own deck tone is painted INSIDE the svg, so the border here is card chrome that
+     frames the sample rather than any part of the sample itself. */
+  border: 1px solid var(--cw-line);
+}
+.cw-host .cw-legend-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cw-host .cw-legend-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--cw-ink);
+}
+.cw-host .cw-legend-detail {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--cw-muted);
+}
+
+/* The LEGEND's "tiles on this map" list (terrain-tile-art 5.3): a painted swatch per tile, then its
+   name, cell count and chips, in the same row shape as the marks below. */
+.cw-host .cw-legend-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--cw-line);
+}
+.cw-host span.cw-legend-swatch {
+  display: block;
+  box-sizing: content-box;
+}
+.cw-host span.cw-legend-swatch img {
+  display: block;
+}
+.cw-host .cw-legend-tile .cw-legend-label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.cw-host .cw-legend-tile-count,
+.cw-host .cw-legend-tile-chips {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--cw-muted);
+}
+
+/* ---- TILE: everything about the square under the cursor ----
+   Layout only, like the LEGEND block above — the look is an owed developer eyeball (D2), not an
+   agent's guess. Two things here ARE load-bearing rather than taste:
+
+   `.cw-tile-channels` rows are a fixed two-column grid with the label column at a fixed width, so
+   the four channel labels line up vertically and stay put as the values change from tile to tile.
+   A reader scanning between two squares is comparing positions, not reading a list, and a label
+   column that reflows per tile destroys exactly that.
+
+   `.cw-tile-resolved` carries a top rule and its own heading because `terrain-legibility` D5 asks
+   for the two registers to be visually distinct and structurally separate: the resolved section
+   arrives when an attack is armed, and it has to read as something ADDED below rather than as the
+   panel rewriting itself. The `<section>` split in TileInfoBody.tsx is the structural half of that
+   claim; this rule is the visual half. */
+.cw-host .cw-tile-coord {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--cw-muted);
+}
+/* The tile's name and its one-line properties (terrain-tile-types Phase 5), leading the authored
+   region. */
+.cw-host .cw-tile-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cw-host .cw-tile-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--cw-ink);
+}
+.cw-host .cw-tile-props {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-host .cw-tile-prop {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--cw-ink);
+}
+.cw-host .cw-tile-authored,
+.cw-host .cw-tile-resolved {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cw-host .cw-tile-channels,
+.cw-host .cw-tile-carriers,
+.cw-host .cw-tile-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cw-host .cw-tile-channel {
+  display: grid;
+  /* Fixed label column — see the note above; this is what makes two tiles comparable at a glance. */
+  grid-template-columns: 58px 1fr;
+  gap: 2px 10px;
+}
+.cw-host .cw-tile-ch-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+.cw-host .cw-tile-ch-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cw-ink);
+}
+.cw-host .cw-tile-ch-detail {
+  grid-column: 2;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--cw-muted);
+}
+/* A channel sitting at its open-ground default still renders — dimmed, never removed, so the four
+   positions stay fixed and "Cover: None" reads as an answer rather than a missing row. */
+.cw-host .cw-tile-channel[data-tile-plain="true"] .cw-tile-ch-value {
+  font-weight: 500;
+  color: var(--cw-muted);
+}
+.cw-host .cw-tile-carrier {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--cw-line);
+}
+.cw-host .cw-tile-carrier-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--cw-ink);
+}
+.cw-host .cw-tile-carrier-detail,
+.cw-host .cw-tile-line {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--cw-muted);
+}
+.cw-host .cw-tile-resolved {
+  padding-top: 12px;
+  border-top: 1px solid var(--cw-line);
+}
+.cw-host .cw-tile-against {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--cw-accent);
+}
+
+/* the GM's Token image control on the EDIT inspector (projects/token-art.md Phase 3.2):
+   a round preview of the GM-set image, then Upload / Clear in the delete button's style */
+.cw-host .cw-token-image-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cw-host .cw-token-image-preview {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--cw-ink);
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brutalist-paper);
+}
+.cw-host .cw-token-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cw-host .cw-token-image-none {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+.cw-host .cw-token-image-btn.is-off {
+  cursor: not-allowed;
+  border-color: var(--cw-line);
+  color: var(--cw-muted);
+}
+.cw-host .cw-token-image-error {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--cw-accent);
+}
+
+/* The inspector header's turn-state chip (`TurnControls.tsx`, `turn-state-on-the-map` 3.3): the
+ * unit's activation state, a filled borderless chip in the side chip's shape (`.unit-sheet-side`)
+ * and the command menu's mono caps (`.tcm-turn-line`, the ink `.tcm-notice`), so it reads as a
+ * state beside the bordered buttons rather than as another button. READY is the ink chip, ACTIVE the
+ * accent tint, ON DECK the grey, DONE goes quiet. */
+.cw-host .unit-sheet-turnstate {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 20px;
+  padding: 0 7px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  color: var(--cw-muted);
+  white-space: nowrap;
+}
+.cw-host .unit-sheet-turnstate.is-ready {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+.cw-host .unit-sheet-turnstate.is-on-deck {
+  background: var(--cw-line);
+  color: var(--cw-ink);
+}
+.cw-host .unit-sheet-turnstate.is-active {
+  background: color-mix(in srgb, var(--cw-accent) 14%, var(--brutalist-paper));
+  color: var(--cw-accent);
+}
+/* The turn buttons (`TurnControls.tsx`, and `GrantedTurnStrip`'s), matched to the chip's height.
+ * START TURN (`is-primary`), END TURN on an open turn and ACTIVATE are the solid accent action;
+ * END TURN passing a READY unit is the quiet ink-outlined secondary. */
+.cw-host .unit-sheet-turnbtn,
+.cw-host .unit-sheet-state .unit-sheet-activate {
+  cursor: pointer;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 10px;
+  border: 2px solid var(--cw-ink);
+  background: transparent;
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cw-host .unit-sheet-turnbtn:hover {
+  background: color-mix(in srgb, var(--cw-ink) 10%, transparent);
+}
+.cw-host .unit-sheet-turnbtn.is-primary,
+.cw-host .unit-sheet-state .unit-sheet-activate {
+  border-color: var(--cw-accent);
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+.cw-host .unit-sheet-turnbtn.is-primary:hover,
+.cw-host .unit-sheet-state .unit-sheet-activate:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cw-accent) 85%, var(--brutalist-ink));
+}
+.cw-host .unit-sheet-state .unit-sheet-activate:disabled {
+  border-color: var(--cw-line);
+  background: transparent;
+  color: var(--cw-muted);
+}
+/* END TURN armed by a first click with actions left (`useConfirmEndTurn`): ink, the second click ends the turn. */
+.cw-host .unit-sheet-turnbtn.is-confirm,
+.cw-host .unit-sheet-activate.is-active.is-confirm,
+.cw-host .unit-sheet-activate.is-active.is-confirm:hover:not(:disabled) {
+  border-color: var(--cw-accent);
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}

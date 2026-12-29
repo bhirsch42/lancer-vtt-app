@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "lineToTarget": {
+          "heatPerExtra": 1
+        }
+      }
+    }
+  ],
+  "id": "mw_impact_lance"
+}

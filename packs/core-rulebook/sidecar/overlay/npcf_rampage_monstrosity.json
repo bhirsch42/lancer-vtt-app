@@ -1,0 +1,62 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "dist": {
+            "stat": "speed"
+          },
+          "op": "move_self_toward_target",
+          "toward": "chosen",
+          "upTo": true
+        },
+        {
+          "as": "target",
+          "effect": [
+            {
+              "actor": "target",
+              "cause": "rampage",
+              "on_fail": [
+                {
+                  "amount": {
+                    "tier": [
+                      4,
+                      6,
+                      8
+                    ]
+                  },
+                  "dtype": "kinetic",
+                  "op": "damage",
+                  "target": "target"
+                }
+              ],
+              "op": "force_save",
+              "stat": "agility"
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "select": "character",
+            "shape": "disk",
+            "size": 1,
+            "where": {
+              "op": "not",
+              "pred": {
+                "op": "target_is",
+                "who": "self"
+              }
+            }
+          },
+          "op": "for_each"
+        },
+        {
+          "message": "RAMPAGE: two RAW halves are NOT automated. (1) PASS-THROUGH VICTIMS — RAW force-saves every character the Monstrosity PASSES THROUGH or ends adjacent to; only the characters adjacent to its LANDING cell are enumerated here, because nothing in the engine enumerates the cells a move swept. Roll an AGILITY save against the Monstrosity's save target BY HAND for every other character on or beside the path it just walked, and deal 4/6/8 kinetic on a failure. (2) MOVING THROUGH OCCUPIED SPACES — RAW moves freely through spaces occupied by other characters, but this walk is still stopped dead by an occupant, so a Rampage that halted short of its full SPEED must be walked the rest of the way BY HAND (it still may not END on an occupied space).",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_rampage_monstrosity"
+}

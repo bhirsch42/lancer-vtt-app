@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "attackerAccuracy": 1
+      }
+    }
+  ],
+  "id": "npcf_legion_ultra"
+}

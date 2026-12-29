@@ -1,0 +1,46 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Flying",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "bind": "afterburn",
+          "count": 1,
+          "on_hit": [
+            {
+              "cells": {
+                "rolled": "afterburn"
+              },
+              "op": "grant_move"
+            },
+            {
+              "amount": {
+                "mult": 0.5,
+                "rolled": "afterburn"
+              },
+              "op": "add_heat",
+              "target": "self"
+            }
+          ],
+          "op": "roll",
+          "sides": 6,
+          "threshold": 1
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "boost",
+        "family": "action"
+      },
+      "name": "ace_afterburners",
+      "on": "action",
+      "optInDefault": false,
+      "requiresOptIn": true
+    }
+  ],
+  "id": "t_ace:2"
+}

@@ -1,0 +1,53 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "actor": "target",
+          "on_fail": [
+            {
+              "op": "add_status",
+              "status": "Mesmerized",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ],
+          "op": "force_save",
+          "stat": "systems"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "burstRadius": 2,
+          "groupId": "mesmer_mine",
+          "name": "Mesmer Mine",
+          "on_fail": [
+            {
+              "op": "add_status",
+              "status": "Immobilized",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ],
+          "op": "deploy_mine",
+          "saveAxis": "systems"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_mesmer_charges"
+}

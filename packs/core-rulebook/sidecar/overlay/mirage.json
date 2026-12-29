@@ -1,0 +1,31 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "attacker_is",
+            "who": "partner"
+          },
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Invisible",
+              "who": "target"
+            }
+          }
+        ]
+      },
+      "instead": {
+        "chance": 0.5,
+        "op": "miss_chance"
+      },
+      "kind": "replacement",
+      "name": "Mirage",
+      "on": "attack_attempt"
+    }
+  ],
+  "id": "Mirage"
+}

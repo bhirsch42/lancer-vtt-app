@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "has_status",
+          "source": {
+            "actor": "target"
+          },
+          "status": "Crush Targeting Target",
+          "who": "attacker"
+        }
+      },
+      "kind": "modifier",
+      "mod": {
+        "attackerAccuracy": -3
+      }
+    }
+  ],
+  "id": "Crush Targeting Target"
+}

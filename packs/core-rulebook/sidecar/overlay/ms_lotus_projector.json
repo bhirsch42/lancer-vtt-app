@@ -1,0 +1,116 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "cond": {
+            "groupId": "lotus_projector",
+            "live": true,
+            "op": "object_group_deployed",
+            "who": "self"
+          },
+          "else": [
+            {
+              "aura": {
+                "facets": [
+                  "deny_hide",
+                  "deny_invisible"
+                ],
+                "radius": 2
+              },
+              "edef": 10,
+              "evasion": 10,
+              "groupId": "lotus_projector",
+              "kind": "drone",
+              "name": "Lotus Projector",
+              "op": "deploy_object",
+              "placement": "sensors",
+              "sectionCount": 1,
+              "size": 0.5,
+              "statuses": [
+                "Invisible"
+              ]
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "op": "choose",
+              "options": [
+                {
+                  "effect": [
+                    {
+                      "groupId": "lotus_projector",
+                      "op": "recall_object"
+                    }
+                  ],
+                  "id": "recall",
+                  "label": "Recall the scout drone"
+                },
+                {
+                  "effect": [
+                    {
+                      "groupId": "lotus_projector",
+                      "op": "redeploy_object",
+                      "placement": "sensors"
+                    }
+                  ],
+                  "id": "redeploy",
+                  "label": "Redeploy it to a different space"
+                }
+              ],
+              "prompt": "ms_lotus_projector"
+            }
+          ]
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "condition": {
+        "op": "hostile_to",
+        "relativeTo": "self",
+        "who": "target"
+      },
+      "effect": [
+        {
+          "level": "full",
+          "op": "reveal",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "aura",
+        "moment": [
+          "arrive",
+          "enter",
+          "turn_start"
+        ]
+      },
+      "on": "aura"
+    },
+    {
+      "condition": {
+        "op": "hostile_to",
+        "relativeTo": "self",
+        "who": "target"
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Hidden",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "aura",
+        "moment": "turn_end"
+      },
+      "on": "aura"
+    }
+  ],
+  "id": "ms_lotus_projector"
+}

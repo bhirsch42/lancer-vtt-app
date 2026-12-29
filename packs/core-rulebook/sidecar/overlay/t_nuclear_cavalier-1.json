@@ -1,0 +1,65 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "on_turn",
+            "who": "self"
+          },
+          {
+            "op": "danger_zone",
+            "who": "self"
+          }
+        ]
+      },
+      "consumeResourceOnApply": {
+        "key": "t_nuclear_cavalier:1",
+        "max": 1,
+        "per": "own_turn"
+      },
+      "effect": [],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "declared"
+      },
+      "on": "attack"
+    },
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "on_turn",
+            "who": "self"
+          },
+          {
+            "op": "danger_zone",
+            "who": "self"
+          }
+        ]
+      },
+      "consumeResourceOnApply": {
+        "key": "t_nuclear_cavalier:1",
+        "max": 1,
+        "per": "own_turn"
+      },
+      "effect": [
+        {
+          "amount": 2,
+          "op": "add_heat",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_nuclear_cavalier:1"
+}

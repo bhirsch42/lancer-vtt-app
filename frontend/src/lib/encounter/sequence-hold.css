@@ -1,0 +1,74 @@
+/*
+ * SequenceHoldBanner — the stakes banner over the board while a chained resolution holds before a
+ * high-stakes roll (`chained-resolution-sequence` 3.2). A dark terminal plate with an amber rule,
+ * top-centre under the round header, above the HUD windows' layer. `seq-` = this file's prefix.
+ */
+.seq-hold {
+  --seq-amber: #f0c14b;
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 9px 12px;
+  background: #14120e;
+  color: var(--combat-ink);
+  border: 1px solid var(--combat-line);
+  border-bottom: 3px solid var(--seq-amber);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+.seq-hold-tag {
+  flex: none;
+  padding: 2px 6px;
+  background: var(--seq-amber);
+  color: #111;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.seq-hold-stakes {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.seq-hold-wait {
+  flex: none;
+  color: #9a978e;
+  font-size: 11px;
+}
+.seq-hold-peek,
+.seq-hold-roll {
+  flex: none;
+  font: inherit;
+  font-size: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 6px 12px;
+}
+.seq-hold-peek {
+  color: #9a978e;
+  background: transparent;
+  border: 1px dashed var(--combat-line);
+  text-transform: none;
+}
+.seq-hold-roll {
+  color: #111;
+  background: var(--seq-amber);
+  border: 1px solid var(--seq-amber);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.seq-hold-roll:hover:not(:disabled) {
+  background: #fff1c2;
+}
+.seq-hold-roll:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

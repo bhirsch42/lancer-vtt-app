@@ -1,0 +1,56 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "attacker_is",
+        "who": "self"
+      },
+      "consumeResourceOnApply": {
+        "key": "t_drone_commander:2",
+        "max": 1
+      },
+      "effect": [
+        {
+          "bind": "energized_swarm",
+          "count": 1,
+          "on_hit": [
+            {
+              "as": "target",
+              "count": "any",
+              "effect": [
+                {
+                  "amount": {
+                    "rolled": "energized_swarm"
+                  },
+                  "dtype": "energy",
+                  "op": "damage",
+                  "target": "target"
+                }
+              ],
+              "in": {
+                "origin": "own_drones",
+                "select": "character",
+                "shape": "disk",
+                "size": 1
+              },
+              "include_self": true,
+              "op": "choose_from_area",
+              "prompt": "t_drone_commander:2#pulse"
+            }
+          ],
+          "op": "roll",
+          "sides": 6,
+          "threshold": 0
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "consumes": "Lock On",
+        "family": "attack",
+        "phase": "resolved"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_drone_commander:2"
+}

@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "actionCost": {
+          "action": "dismount",
+          "activation": "quick"
+        }
+      }
+    },
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Personal Shield",
+          "target": "target",
+          "until": {
+            "kind": "scene"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "act_dismount",
+        "family": "action"
+      },
+      "on": "action"
+    }
+  ],
+  "id": "t_black_thumb:1"
+}

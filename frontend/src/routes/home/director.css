@@ -1,0 +1,602 @@
+/*
+ * DIRECTOR (`GmDirectivePanel.tsx`): the GM's rail page for what is on the players' screens. A dark
+ * ON PLAYER SCREENS NOW strip, then three numbered sections (CUES, TRANSMISSION, SCENE) on paper.
+ * Global CSS, so every class is `dir-` prefixed. Palette from `brutalist-tokens.css`; the strip's
+ * warm greys and the cue glyph inks are the artboard's.
+ */
+.dir {
+  --dir-bone: #e9e6df; /* light ink on the dark strip and key heads */
+  --dir-ash: #8d8a83; /* muted ink on dark */
+  --dir-seam: #2f2d29; /* hairline on dark */
+  --dir-quiet: #5f5f5f; /* muted ink on paper */
+  --dir-hot: #ff4a2e; /* the live dot */
+  --dir-row-line: #d8d5ce;
+  --dir-row-hover: #f3f1ec;
+  min-height: 100%;
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+/* ── ON PLAYER SCREENS NOW ─────────────────────────────────────────────────── */
+.dir-now {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 18px;
+  background: var(--brutalist-desk);
+  color: var(--dir-bone);
+}
+.dir-now-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--dir-ash);
+}
+.dir-now-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding-top: 8px;
+  border-top: 1px solid var(--dir-seam);
+}
+.dir-now-key {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.dir-now-val {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.dir-now-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dir-now-none {
+  font-size: 14px;
+  color: var(--dir-ash);
+}
+.dir-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--dir-hot);
+}
+.dir-dot.is-idle {
+  background: var(--dir-ash);
+}
+.dir-dot-blink {
+  animation: dir-blink 1.2s steps(2, start) infinite;
+}
+@keyframes dir-blink {
+  to {
+    visibility: hidden;
+  }
+}
+.dir-btn-ghost {
+  height: 36px;
+  padding: 0 14px;
+  border: 2px solid var(--dir-bone);
+  background: transparent;
+  color: var(--dir-bone);
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.dir-btn-ghost:hover {
+  background: var(--brutalist-accent);
+  border-color: var(--brutalist-accent);
+}
+
+/* ── Sections ──────────────────────────────────────────────────────────────── */
+.dir-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 20px 8px;
+}
+.dir-sec-last {
+  padding-bottom: 32px;
+}
+.dir-rule {
+  height: 2px;
+  margin: 8px 20px 0;
+  background: var(--brutalist-ink);
+}
+.dir-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.dir-head-num {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--brutalist-accent);
+}
+.dir-head-title {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+}
+.dir-head-note {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--dir-quiet);
+}
+.dir-field {
+  margin-bottom: -8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--dir-quiet);
+}
+.dir-field-gap {
+  margin-top: 6px;
+}
+.dir-hint {
+  margin-top: -6px;
+  font-size: 13px;
+  color: var(--dir-quiet);
+}
+.dir button:focus-visible,
+.dir textarea:focus {
+  outline: 3px solid var(--brutalist-accent);
+  outline-offset: 2px;
+}
+
+/* ── 01 CUES ───────────────────────────────────────────────────────────────── */
+.dir-cues {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.dir-cue {
+  display: flex;
+  flex-direction: column;
+  height: 140px;
+  padding: 0;
+  border: 2px solid var(--brutalist-ink);
+  background: var(--brutalist-paper);
+  box-shadow: var(--brutalist-shadow-md);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 80ms,
+    box-shadow 80ms;
+}
+.dir-cue:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
+}
+.dir-cue:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+.dir-cue-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 72px;
+  background: var(--brutalist-ink);
+}
+.dir-cue-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 0;
+}
+.dir-cue-label {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--brutalist-ink);
+}
+.dir-cue-blurb {
+  font-size: 12px;
+  color: var(--dir-quiet);
+}
+.dir-fired {
+  min-height: 18px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--dir-quiet);
+}
+
+/* ── 02 TRANSMISSION ───────────────────────────────────────────────────────── */
+.dir-tones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 2px solid var(--brutalist-ink);
+}
+.dir-tone {
+  height: 44px;
+  border: 0;
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.dir-tone[aria-checked="true"] {
+  background: var(--brutalist-ink);
+  color: #fff;
+}
+.dir-textarea {
+  padding: 12px;
+  border: 2px solid var(--brutalist-ink);
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 16px;
+  resize: vertical;
+}
+.dir-btn-send {
+  height: 52px;
+  border: 2px solid var(--brutalist-ink);
+  background: var(--brutalist-accent);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  box-shadow: var(--brutalist-shadow-md);
+  cursor: pointer;
+}
+.dir-btn-send:active,
+.dir-btn-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.dir-btn-send:disabled,
+.dir-btn-card:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* The preview: a miniature player screen (a dark grid) with the chosen tone on it. */
+.dir-preview {
+  position: relative;
+  height: 132px;
+  overflow: hidden;
+  border: 2px solid var(--brutalist-ink);
+  background-color: #2a2926;
+  background-image:
+    linear-gradient(#3a3834 1px, transparent 1px),
+    linear-gradient(90deg, #3a3834 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.dir-pv-omni {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 40px;
+  display: flex;
+  align-items: stretch;
+  background: var(--brutalist-ink);
+}
+.dir-pv-omni-tag {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: var(--brutalist-accent);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.dir-pv-omni-text {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  overflow: hidden;
+  color: var(--dir-bone);
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.dir-pv-alert {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  background: var(--brutalist-accent);
+}
+.dir-pv-hazard {
+  height: 6px;
+  background: repeating-linear-gradient(135deg, #f2b134 0 6px, var(--brutalist-ink) 6px 12px);
+}
+.dir-pv-alert-text {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dir-pv-lb-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22px;
+  background: #000;
+}
+.dir-pv-lb-bot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+  color: var(--dir-bone);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.dir-pv-lb-bot {
+  padding: 0 12px;
+}
+.dir-pv-line {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 03 SCENE ──────────────────────────────────────────────────────────────── */
+.dir-card {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--brutalist-ink);
+  box-shadow: var(--brutalist-shadow-md);
+}
+.dir-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--brutalist-ink);
+  color: var(--dir-bone);
+}
+.dir-card-kind {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--dir-ash);
+}
+.dir-card-state {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--dir-bone);
+}
+.dir-card-state.is-live {
+  color: #ff7a66;
+}
+.dir-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+}
+.dir-card-name {
+  font-weight: 800;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.dir-card-detail {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--dir-quiet);
+}
+.dir-card-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+.dir-btn-card {
+  flex: 1;
+  height: 48px;
+  border: 2px solid var(--brutalist-ink);
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+.dir-btn-card.is-dark {
+  background: var(--brutalist-ink);
+  color: #fff;
+}
+.dir-over-note {
+  margin-top: -4px;
+  font-size: 13px;
+  color: #3d3d3d;
+}
+.dir-scenes {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--brutalist-ink);
+}
+.dir-scene {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--dir-row-line);
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dir-scene:last-child {
+  border-bottom: 0;
+}
+.dir-scene:hover {
+  background: var(--dir-row-hover);
+}
+.dir-scene[aria-checked="true"] {
+  cursor: default;
+}
+.dir-radio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--brutalist-ink);
+}
+.dir-radio-pip {
+  width: 10px;
+  height: 10px;
+  background: var(--brutalist-accent);
+}
+.dir-scene-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dir-scene-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 15px;
+}
+.dir-scene-sub {
+  font-size: 12px;
+  color: var(--dir-quiet);
+}
+/* ENDED FIGHTS: each ended fight off the table, with REOPEN and, while its wear is owed, COMMIT WEAR. */
+.dir-ended {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 2px solid var(--brutalist-ink);
+}
+.dir-ended-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--brutalist-ink);
+}
+.dir-ended-row:last-child {
+  border-bottom: 0;
+}
+.dir-ended-row .dir-scene-text {
+  flex: 1;
+  min-width: 0;
+}
+.dir-ended-sub {
+  font-size: 12px;
+  color: var(--dir-quiet);
+}
+.dir-ended-sub.is-owed {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brutalist-accent);
+  text-transform: uppercase;
+}
+/* The ghost button on paper: ink instead of bone. */
+.dir-btn-ghost.is-ink {
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
+  border-color: var(--brutalist-ink);
+  color: var(--brutalist-ink);
+  font-size: 11px;
+}
+.dir-btn-ghost.is-ink:hover:not(:disabled) {
+  color: #fff;
+}
+.dir-btn-ghost:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.dir-scene-kind {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--dir-quiet);
+}
+/* COMBAT's END COMBAT panel, opened from the card: a full-viewport host carrying the combat tokens
+   its sheet (end-combat-panel.css) reads from `.combat-app`. */
+.dir-ecp-host {
+  --combat-ink: #e9e6df;
+  --combat-bg: #0d0d0f;
+  --combat-line: #2a2a30;
+  --combat-accent: var(--brutalist-accent);
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+}
+.dir-notsent {
+  padding: 0 20px 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dir-dot-blink {
+    animation: none;
+  }
+  .dir-cue,
+  .dir-cue:hover,
+  .dir-cue:active {
+    transition: none;
+    transform: none;
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "or",
+        "preds": [
+          {
+            "op": "scene_environment",
+            "value": "zero_g"
+          },
+          {
+            "op": "scene_environment",
+            "value": "underwater"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Flying",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "on": "start_turn"
+    },
+    {
+      "condition": {
+        "op": "or",
+        "preds": [
+          {
+            "op": "scene_environment",
+            "value": "zero_g"
+          },
+          {
+            "op": "scene_environment",
+            "value": "underwater"
+          }
+        ]
+      },
+      "kind": "modifier",
+      "mod": {
+        "immunity": [
+          {
+            "kind": "status",
+            "name": "Slowed"
+          }
+        ]
+      }
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Flying",
+          "target": "self",
+          "until": {
+            "kind": "movement"
+          }
+        },
+        {
+          "cells": 3,
+          "op": "grant_move"
+        },
+        {
+          "amount": {
+            "add": 1,
+            "stat": "size"
+          },
+          "op": "add_heat",
+          "target": "self"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_spaceborn_1"
+}

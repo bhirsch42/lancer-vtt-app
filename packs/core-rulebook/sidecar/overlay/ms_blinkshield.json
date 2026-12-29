@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Blinkshield Active",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        },
+        {
+          "amount": 4,
+          "op": "add_heat",
+          "target": "self"
+        },
+        {
+          "message": "Blinkshield is UP — a Burst 4 bubble centred on the activating mech's CURRENT cell. It is STATIONARY (it does not move with the mech): mark it on the map by hand. AUTOMATED: the 'Blinkshield Active' duration marker on the mech (expires at the end of the mech's NEXT turn — erase the bubble then) and the Heat 4 (Self) cost. NOT AUTOMATED, adjudicate by hand: (1) the border is impermeable — nothing moves in or out, line of sight cannot be drawn through it, and no attack, action or effect crosses it (even ones that need no line of sight); the bubble itself has IMMUNITY to all damage and effects; characters entirely inside interact with each other normally, as do characters entirely outside. (2) On activation, every character PARTIALLY within the bubble (a footprint straddling the border — only Size 2+ can) makes an AGILITY save against the activator's save target: on a success THEY choose a side and move to the nearest free space on it, inside or outside; on a failure the ACTIVATOR chooses.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_blinkshield"
+}

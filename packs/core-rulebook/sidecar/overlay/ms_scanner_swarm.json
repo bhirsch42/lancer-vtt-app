@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "adjacent_to",
+        "relativeTo": "target",
+        "who": "self"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "attackerAccuracy": 1
+      }
+    }
+  ],
+  "id": "ms_scanner_swarm"
+}

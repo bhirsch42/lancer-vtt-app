@@ -1,0 +1,41 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "amount": {
+            "tier": [
+              1,
+              2,
+              3
+            ]
+          },
+          "op": "add_heat",
+          "target": "target"
+        },
+        {
+          "op": "add_status",
+          "status": "Tear Down",
+          "target": "target",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        },
+        {
+          "message": "TEAR DOWN — the delayed 4 Heat is NOT automated: at the start of the Witch's NEXT turn the target takes a further 4 Heat (7 instead, if this Witch took the DARK CLOUD trait and the target is in the Danger Zone). The 'Tear Down' marker just planted on the target expires at exactly that instant — treat its removal as the cue and add the Heat by hand (demand delayed_effect_at_source_turn_edge).",
+          "op": "advisory"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "npcf_tear_down_witch:0",
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_tear_down_witch"
+}

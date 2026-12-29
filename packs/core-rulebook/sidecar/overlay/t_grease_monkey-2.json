@@ -1,0 +1,75 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "or",
+        "preds": [
+          {
+            "op": "has_status",
+            "status": "Impaired",
+            "who": "self"
+          },
+          {
+            "op": "has_status",
+            "status": "Jammed",
+            "who": "self"
+          },
+          {
+            "op": "has_status",
+            "status": "Immobilized",
+            "who": "self"
+          },
+          {
+            "op": "has_status",
+            "status": "Slowed",
+            "who": "self"
+          },
+          {
+            "op": "has_status",
+            "status": "Lock On",
+            "who": "self"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "exceptSource": "self",
+          "op": "remove_status",
+          "status": "Impaired",
+          "target": "self"
+        },
+        {
+          "exceptSource": "self",
+          "op": "remove_status",
+          "status": "Jammed",
+          "target": "self"
+        },
+        {
+          "exceptSource": "self",
+          "op": "remove_status",
+          "status": "Immobilized",
+          "target": "self"
+        },
+        {
+          "exceptSource": "self",
+          "op": "remove_status",
+          "status": "Slowed",
+          "target": "self"
+        },
+        {
+          "exceptSource": "self",
+          "op": "remove_status",
+          "status": "Lock On",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "stabilize",
+        "family": "action"
+      },
+      "on": "action"
+    }
+  ],
+  "id": "t_grease_monkey:2"
+}

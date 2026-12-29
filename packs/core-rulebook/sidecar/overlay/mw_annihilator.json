@@ -1,0 +1,36 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "attacker": "self",
+              "consume": false,
+              "op": "forced_attack",
+              "secondary": true,
+              "target": "target",
+              "weapon": "mw_annihilator"
+            }
+          ],
+          "in": {
+            "exclude_origin": true,
+            "origin": "target",
+            "select": "character",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "for_each"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "mw_annihilator"
+}

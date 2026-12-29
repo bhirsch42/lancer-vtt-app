@@ -1,0 +1,51 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "actor": "target",
+          "on_fail": [
+            {
+              "dice": {
+                "count": 1,
+                "sides": 6
+              },
+              "dtype": "kinetic",
+              "op": "extra_damage",
+              "target": "target"
+            },
+            {
+              "away_from": "self",
+              "dist": 1,
+              "op": "forced_move",
+              "target": "target"
+            }
+          ],
+          "op": "force_save",
+          "stat": "agility"
+        },
+        {
+          "armor": 0,
+          "groupId": "total_strength_terrain",
+          "kind": "object",
+          "name": "Hurled Terrain",
+          "objectProfile": {
+            "blocksMovement": true,
+            "cover": "hard"
+          },
+          "op": "deploy_object",
+          "repeatable": true,
+          "sectionCount": 1,
+          "within": {
+            "origin": "target",
+            "shape": "disk",
+            "size": 1
+          }
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_total_strength_suite_i"
+}

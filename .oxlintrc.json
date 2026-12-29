@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript"],
+  "categories": {
+    "correctness": "off"
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "frontend/dist/**",
+    "world/**",
+    "projects/**",
+    "roadmap/**"
+  ],
+  "rules": {
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "max-params": ["error", 3]
+  }
+}

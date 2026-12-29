@@ -1,0 +1,60 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "grants": "outside_attack_difficulty",
+          "op": "create_area",
+          "origin": "self",
+          "shape": "disk",
+          "size": 3,
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Immobilized",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "bystander": true,
+      "condition": {
+        "grants": "outside_attack_difficulty",
+        "op": "in_area",
+        "source": "self",
+        "who": "target"
+      },
+      "effect": [
+        {
+          "amount": 2,
+          "op": "add_heat",
+          "target": "self"
+        },
+        {
+          "op": "resist_pending_damage"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "declared"
+      },
+      "name": "Blinkfield Intervention",
+      "on": "attack",
+      "optional": true
+    }
+  ],
+  "id": "ms_enclave_pattern_support_shield"
+}

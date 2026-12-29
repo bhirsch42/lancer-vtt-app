@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "min": 4,
+        "op": "range_to",
+        "relativeTo": "self",
+        "who": "attacker"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack"
+      },
+      "mod": {
+        "resistance": "all"
+      }
+    }
+  ],
+  "id": "npcf_siege_armor_goliath"
+}

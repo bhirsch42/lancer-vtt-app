@@ -1,0 +1,200 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "cond": {
+            "op": "or",
+            "preds": [
+              {
+                "op": "and",
+                "preds": [
+                  {
+                    "cmp": "==",
+                    "op": "stat",
+                    "stat": "size",
+                    "value": 0.5,
+                    "who": "self"
+                  },
+                  {
+                    "cmp": ">",
+                    "op": "stat",
+                    "stat": "size",
+                    "value": 5.5,
+                    "who": "target"
+                  }
+                ]
+              },
+              {
+                "op": "and",
+                "preds": [
+                  {
+                    "cmp": "==",
+                    "op": "stat",
+                    "stat": "size",
+                    "value": 1,
+                    "who": "self"
+                  },
+                  {
+                    "cmp": ">",
+                    "op": "stat",
+                    "stat": "size",
+                    "value": 5,
+                    "who": "target"
+                  }
+                ]
+              },
+              {
+                "op": "and",
+                "preds": [
+                  {
+                    "cmp": "==",
+                    "op": "stat",
+                    "stat": "size",
+                    "value": 2,
+                    "who": "self"
+                  },
+                  {
+                    "cmp": ">",
+                    "op": "stat",
+                    "stat": "size",
+                    "value": 4,
+                    "who": "target"
+                  }
+                ]
+              },
+              {
+                "op": "and",
+                "preds": [
+                  {
+                    "cmp": "==",
+                    "op": "stat",
+                    "stat": "size",
+                    "value": 3,
+                    "who": "self"
+                  },
+                  {
+                    "cmp": ">",
+                    "op": "stat",
+                    "stat": "size",
+                    "value": 3,
+                    "who": "target"
+                  }
+                ]
+              }
+            ]
+          },
+          "else": [
+            {
+              "cond": {
+                "op": "or",
+                "preds": [
+                  {
+                    "op": "has_status",
+                    "status": "Stunned",
+                    "who": "target"
+                  },
+                  {
+                    "op": "not",
+                    "pred": {
+                      "op": "hostile_to",
+                      "relativeTo": "self",
+                      "who": "target"
+                    }
+                  },
+                  {
+                    "op": "not",
+                    "pred": {
+                      "capability": "character",
+                      "op": "has_capability",
+                      "who": "target"
+                    }
+                  }
+                ]
+              },
+              "else": [
+                {
+                  "actor": "target",
+                  "on_fail": [
+                    {
+                      "op": "add_status",
+                      "partner": "self",
+                      "status": "Cable Winch Attached",
+                      "target": "target",
+                      "until": {
+                        "kind": "until_removed"
+                      }
+                    }
+                  ],
+                  "op": "force_save",
+                  "stat": "hull"
+                }
+              ],
+              "op": "if",
+              "then": [
+                {
+                  "op": "add_status",
+                  "partner": "self",
+                  "status": "Cable Winch Attached",
+                  "target": "target",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                }
+              ]
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "message": "CABLE WINCH: the two ends sum past Size 6, so the cables can't hold them; nothing attaches.",
+              "op": "advisory"
+            }
+          ]
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "free",
+      "condition": {
+        "op": "has_status",
+        "source": {
+          "actor": "self"
+        },
+        "status": "Cable Winch Attached",
+        "who": "target"
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "partner": "target",
+          "status": "Towing",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "free",
+      "condition": {
+        "op": "has_status",
+        "status": "Towing",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Towing",
+          "target": "self"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_cable_winch_system"
+}

@@ -1,0 +1,51 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "as": "flying",
+          "dist": 5,
+          "op": "move_self_toward_target",
+          "provokesReactions": true,
+          "toward": "chosen",
+          "upTo": true
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "bystander": true,
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "hostile_to",
+            "relativeTo": "target",
+            "who": "self"
+          },
+          {
+            "op": "line_of_sight",
+            "relativeTo": "target",
+            "who": "self"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Reaction Grapple",
+          "target": "self",
+          "until": {
+            "kind": "this_turn"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "name": "Relocation",
+      "on": "move",
+      "optional": true
+    }
+  ],
+  "id": "npcf_defensive_grapple_sniper"
+}

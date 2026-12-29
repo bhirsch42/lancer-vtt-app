@@ -1,0 +1,49 @@
+[
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "add_combatant",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "add_combatant",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "activate_unit",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "move_token",
+    "steps": []
+  },
+  {
+    "tier": "resolution",
+    "actorId": "gm",
+    "kind": "spatial_engagement",
+    "steps": [
+      {
+        "op": "status_add",
+        "target": "npc",
+        "status": "Engaged",
+        "expiry": {
+          "kind": "until_removed"
+        }
+      },
+      {
+        "op": "status_add",
+        "target": "pc",
+        "status": "Engaged",
+        "expiry": {
+          "kind": "until_removed"
+        }
+      }
+    ]
+  }
+]

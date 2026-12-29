@@ -1,0 +1,395 @@
+{
+  "effects": [
+    {
+      "activation": "protocol",
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Black Thumb Rodeo",
+              "who": "self"
+            }
+          },
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Rodeo Lockout",
+              "who": "self"
+            }
+          }
+        ]
+      },
+      "effect": [
+        {
+          "op": "begin_rodeo",
+          "rider_statuses": [
+            {
+              "status": "Personal Shield",
+              "until": {
+                "kind": "scene"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "action",
+      "name": "Rodeo"
+    },
+    {
+      "activation": "quick",
+      "condition": {
+        "op": "has_status",
+        "status": "Black Thumb Rodeo",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "end_rodeo"
+        }
+      ],
+      "kind": "action",
+      "name": "End Rodeo"
+    },
+    {
+      "activation": "full",
+      "condition": {
+        "op": "has_status",
+        "status": "Black Thumb Rodeo",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "clear_burn",
+          "target": "self"
+        },
+        {
+          "op": "add_status",
+          "status": "Extinguished",
+          "target": "self",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "action",
+      "name": "Extinguish"
+    },
+    {
+      "activation": "full",
+      "condition": {
+        "op": "has_status",
+        "status": "Black Thumb Rodeo",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "overshield",
+          "target": "self",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "cond": {
+                    "op": "and",
+                    "preds": [
+                      {
+                        "op": "has_status",
+                        "status": "Slowed",
+                        "who": "self"
+                      },
+                      {
+                        "op": "not",
+                        "pred": {
+                          "op": "or",
+                          "preds": [
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "actor": "self"
+                              },
+                              "status": "Slowed",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "ms_expanded_compartment"
+                              },
+                              "status": "Slowed",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "mw_assault_cannon"
+                              },
+                              "status": "Slowed",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "mw_leviathan_heavy_assault_cannon"
+                              },
+                              "status": "Slowed",
+                              "who": "self"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "op": "if",
+                  "then": [
+                    {
+                      "op": "remove_status",
+                      "status": "Slowed",
+                      "target": "self"
+                    }
+                  ]
+                }
+              ],
+              "id": "slowed",
+              "label": "Clear Slowed"
+            },
+            {
+              "effect": [
+                {
+                  "cond": {
+                    "op": "and",
+                    "preds": [
+                      {
+                        "op": "has_status",
+                        "status": "Immobilized",
+                        "who": "self"
+                      },
+                      {
+                        "op": "not",
+                        "pred": {
+                          "op": "or",
+                          "preds": [
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "actor": "self"
+                              },
+                              "status": "Immobilized",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "ms_expanded_compartment"
+                              },
+                              "status": "Immobilized",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "mw_assault_cannon"
+                              },
+                              "status": "Immobilized",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "mw_leviathan_heavy_assault_cannon"
+                              },
+                              "status": "Immobilized",
+                              "who": "self"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "op": "if",
+                  "then": [
+                    {
+                      "op": "remove_status",
+                      "status": "Immobilized",
+                      "target": "self"
+                    }
+                  ]
+                }
+              ],
+              "id": "immobilized",
+              "label": "Clear Immobilized"
+            }
+          ],
+          "prompt": "t_black_thumb_field_repair"
+        }
+      ],
+      "kind": "action",
+      "name": "Field Repair"
+    },
+    {
+      "activation": "full",
+      "condition": {
+        "op": "has_status",
+        "status": "Black Thumb Rodeo",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "amount": -2,
+          "op": "add_heat",
+          "target": "self"
+        },
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "cond": {
+                    "op": "and",
+                    "preds": [
+                      {
+                        "op": "has_status",
+                        "status": "Impaired",
+                        "who": "self"
+                      },
+                      {
+                        "op": "not",
+                        "pred": {
+                          "op": "or",
+                          "preds": [
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "actor": "self"
+                              },
+                              "status": "Impaired",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "ms_expanded_compartment"
+                              },
+                              "status": "Impaired",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "mw_assault_cannon"
+                              },
+                              "status": "Impaired",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "mw_leviathan_heavy_assault_cannon"
+                              },
+                              "status": "Impaired",
+                              "who": "self"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "op": "if",
+                  "then": [
+                    {
+                      "op": "remove_status",
+                      "status": "Impaired",
+                      "target": "self"
+                    }
+                  ]
+                }
+              ],
+              "id": "impaired",
+              "label": "Clear Impaired"
+            },
+            {
+              "effect": [
+                {
+                  "cond": {
+                    "op": "and",
+                    "preds": [
+                      {
+                        "op": "has_status",
+                        "status": "Jammed",
+                        "who": "self"
+                      },
+                      {
+                        "op": "not",
+                        "pred": {
+                          "op": "or",
+                          "preds": [
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "actor": "self"
+                              },
+                              "status": "Jammed",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "ms_expanded_compartment"
+                              },
+                              "status": "Jammed",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "mw_assault_cannon"
+                              },
+                              "status": "Jammed",
+                              "who": "self"
+                            },
+                            {
+                              "op": "has_status",
+                              "source": {
+                                "id": "mw_leviathan_heavy_assault_cannon"
+                              },
+                              "status": "Jammed",
+                              "who": "self"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "op": "if",
+                  "then": [
+                    {
+                      "op": "remove_status",
+                      "status": "Jammed",
+                      "target": "self"
+                    }
+                  ]
+                }
+              ],
+              "id": "jammed",
+              "label": "Clear Jammed"
+            }
+          ],
+          "prompt": "t_black_thumb_rig_vents"
+        }
+      ],
+      "kind": "action",
+      "name": "Rig Vents"
+    }
+  ],
+  "id": "t_black_thumb:2"
+}

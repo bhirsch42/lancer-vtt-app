@@ -1,0 +1,80 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "asMove": true,
+          "chooser": "self",
+          "dist": {
+            "stat": "speed",
+            "who": "target"
+          },
+          "involuntary": true,
+          "op": "move_self_toward_target",
+          "provokesReactions": true,
+          "toward": "chosen",
+          "who": "target"
+        }
+      ],
+      "key": "puppet_system",
+      "kind": "invade_option",
+      "label": "Puppet System"
+    },
+    {
+      "effect": [
+        {
+          "cap": {
+            "key": "eject_power_cores",
+            "max": 1,
+            "per": "scene"
+          },
+          "on": "target",
+          "op": "use_cap"
+        },
+        {
+          "op": "add_status",
+          "status": "Jammed",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        },
+        {
+          "as": "target",
+          "effect": [
+            {
+              "amount": 2,
+              "dtype": "energy",
+              "op": "damage",
+              "target": "target"
+            }
+          ],
+          "in": {
+            "exclude_origin": true,
+            "origin": "target",
+            "select": "character",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "for_each"
+        }
+      ],
+      "key": "eject_power_cores",
+      "kind": "invade_option",
+      "label": "Eject Power Cores",
+      "when": {
+        "cap": {
+          "key": "eject_power_cores",
+          "max": 1,
+          "per": "scene"
+        },
+        "on": "target",
+        "op": "cap_open",
+        "who": "self"
+      }
+    }
+  ],
+  "id": "ms_h0r_os_system_upgrade_i"
+}

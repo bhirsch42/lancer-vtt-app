@@ -1,0 +1,38 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "destroy_system",
+          "system": "ms_external_batteries"
+        },
+        {
+          "bind": "batteries",
+          "count": 1,
+          "on_hit": [
+            {
+              "amount": {
+                "rolled": "batteries"
+              },
+              "ap": true,
+              "dtype": "explosive",
+              "irreducible": true,
+              "op": "damage",
+              "target": "self"
+            }
+          ],
+          "op": "roll",
+          "sides": 6,
+          "threshold": 1
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "track_damage",
+        "track": "structure"
+      },
+      "on": "track_damage"
+    }
+  ],
+  "id": "ms_external_batteries"
+}

@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": 1,
+        "saveScope": {
+          "stat": "systems"
+        }
+      }
+    }
+  ],
+  "id": "cb_the_lesson_of_disbelief"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@lancer-vtt/backend",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --hot src/index.ts",
+    "start": "bun run src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@jridgewell/trace-mapping": "^0.3.31",
+    "@lancer-vtt/compendium": "workspace:*",
+    "@lancer-vtt/domain": "workspace:*",
+    "@lancer-vtt/rules": "workspace:*",
+    "@lancer-vtt/shared": "workspace:*",
+    "hono": "^4.6.14"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.3"
+  }
+}
+

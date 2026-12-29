@@ -1,0 +1,34 @@
+{
+  "effects": [
+    {
+      "activation": "free",
+      "condition": {
+        "cmp": ">=",
+        "key": "overpower_caliber",
+        "op": "resource",
+        "value": 1,
+        "who": "self"
+      },
+      "effect": [
+        {
+          "delta": -1,
+          "key": "overpower_caliber",
+          "op": "add_resource",
+          "target": "self"
+        },
+        {
+          "bonusDamage": true,
+          "dice": {
+            "count": 1,
+            "sides": 6
+          },
+          "dtype": "kinetic",
+          "op": "extra_damage",
+          "target": "target"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "cb_overpower_caliber"
+}

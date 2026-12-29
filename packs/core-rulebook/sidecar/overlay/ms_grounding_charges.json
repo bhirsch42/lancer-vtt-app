@@ -1,0 +1,61 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "actor": "target",
+          "on_fail": [
+            {
+              "op": "add_status",
+              "status": "Slowed",
+              "target": "target"
+            },
+            {
+              "op": "add_status",
+              "status": "Gravity Grenade",
+              "target": "target"
+            }
+          ],
+          "op": "force_save",
+          "stat": "agility"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "burstRadius": 5,
+          "groupId": "grounding_mine",
+          "name": "Grounding Mine",
+          "on_fail": [
+            {
+              "op": "remove_status",
+              "status": "Flying",
+              "target": "target"
+            },
+            {
+              "dist": 5,
+              "op": "forced_move",
+              "target": "target",
+              "toward": "site"
+            },
+            {
+              "op": "add_status",
+              "status": "Prone",
+              "target": "target"
+            }
+          ],
+          "op": "deploy_mine",
+          "saveAxis": "hull",
+          "single_target": true,
+          "trigger": "remote"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_grounding_charges"
+}

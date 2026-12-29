@@ -1,0 +1,42 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Flying",
+        "who": "self"
+      },
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": 1,
+        "saveScope": {
+          "stat": "agility"
+        }
+      }
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Flying",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "dist": 2,
+          "op": "move_self_toward_target",
+          "toward": "chosen",
+          "who": "self"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": false
+      },
+      "name": "Acrobatics",
+      "on": "attack",
+      "optional": true
+    }
+  ],
+  "id": "t_ace:1"
+}

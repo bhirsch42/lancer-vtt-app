@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "tag": {
+          "name": "selfHeat",
+          "val": "{VAL}"
+        }
+      }
+    }
+  ],
+  "id": "tg_heat_self"
+}

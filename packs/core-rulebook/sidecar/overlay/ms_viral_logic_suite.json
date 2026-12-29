@@ -1,0 +1,73 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "as": "target",
+          "count": "any",
+          "effect": [
+            {
+              "actor": "target",
+              "on_fail": [
+                {
+                  "op": "add_status",
+                  "status": "Slowed",
+                  "target": "target",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "status": "Logic Bomb",
+                  "target": "target",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                }
+              ],
+              "op": "force_save",
+              "stat": "systems"
+            }
+          ],
+          "in": {
+            "origin": "target",
+            "select": "character",
+            "shape": "disk",
+            "size": 2
+          },
+          "include_self": true,
+          "op": "choose_from_area",
+          "prompt": "ms_viral_logic_suite:logic_bomb"
+        }
+      ],
+      "key": "logic_bomb",
+      "kind": "invade_option",
+      "label": "Logic Bomb"
+    },
+    {
+      "effect": [
+        {
+          "key": "banish_heat",
+          "op": "set_resource",
+          "target": "target",
+          "val": 0
+        },
+        {
+          "op": "add_status",
+          "status": "Banish",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        }
+      ],
+      "key": "banish",
+      "kind": "invade_option",
+      "label": "Banish"
+    }
+  ],
+  "id": "ms_viral_logic_suite"
+}

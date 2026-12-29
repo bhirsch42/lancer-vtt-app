@@ -1,0 +1,160 @@
+/*
+ * COMMS's dice roller (`CommsDice.tsx`): the die button between the chat input and SEND, and the
+ * composer that opens above the input bar. Same dark terminal surface and hard 2px ink edges as the
+ * rest of `comms-app.css`; GMS red marks the one primary action (ROLL), as it marks SEND. Every
+ * control is at least 44px square.
+ */
+
+.comms-dice-toggle {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-left: 2px solid var(--gms-ink);
+  background: transparent;
+  color: #b8b4a8;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.comms-dice-toggle:hover,
+.comms-dice-toggle.open {
+  background: #2a2722;
+  color: #e8e4d8;
+}
+
+.comms-dice-toggle.open {
+  color: var(--gms-accent);
+}
+
+.comms-dice-toggle:disabled {
+  color: #4a463c;
+  background: transparent;
+  cursor: default;
+}
+
+.comms-dice-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  z-index: 5;
+  border-top: 2px solid var(--gms-ink);
+  border-bottom: 2px solid var(--gms-accent);
+  background: #1b1a16;
+  color: #e8e4d8;
+  font-family: "JetBrains Mono", monospace;
+  box-shadow: 0 -6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.comms-dice-head {
+  padding: 7px 10px 6px;
+  border-bottom: 1.5px solid #3a372f;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: #8a877f;
+}
+
+.comms-dice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 10px;
+  border-bottom: 1.5px solid #3a372f;
+}
+
+.comms-dice-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #b8b4a8;
+}
+
+.comms-dice-controls {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+}
+
+.comms-dice-step {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-left: 1.5px solid #3a372f;
+  background: transparent;
+  color: #e8e4d8;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.comms-dice-step:hover:not(:disabled) {
+  background: #2a2722;
+}
+
+.comms-dice-step:disabled {
+  color: #4a463c;
+  cursor: default;
+}
+
+.comms-dice-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  border-left: 1.5px solid #3a372f;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.comms-dice-value--acc {
+  color: var(--color-ok);
+}
+
+.comms-dice-value--diff {
+  color: var(--color-err);
+}
+
+.comms-dice-foot {
+  display: flex;
+  align-items: stretch;
+}
+
+.comms-dice-preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #e8e4d8;
+}
+
+.comms-dice-roll {
+  flex: none;
+  min-width: 76px;
+  min-height: 44px;
+  border: none;
+  border-left: 2px solid var(--gms-ink);
+  background: var(--gms-accent);
+  color: #14130f;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.comms-dice-pop .lvtt-link-note {
+  margin: 0;
+  padding: 6px 10px;
+  border-top: 1.5px solid #3a372f;
+}

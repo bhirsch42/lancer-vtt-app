@@ -1,0 +1,40 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Flying",
+          "target": "self",
+          "until": {
+            "kind": "this_turn"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "boost",
+        "family": "action"
+      },
+      "name": "mobility_hardsuit_fly",
+      "on": "action",
+      "optInDefault": false,
+      "requiresOptIn": true
+    },
+    {
+      "activation": "free",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Flying",
+          "target": "self",
+          "until": {
+            "kind": "this_turn"
+          }
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "pg_mobility_hardsuit"
+}

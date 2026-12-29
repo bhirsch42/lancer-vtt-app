@@ -1,0 +1,107 @@
+/* The app-wide link pill (`linkHealth.tsx`) — a small non-modal overlay, NOT a replacement for
+   the surface below: the desktop or the board stays mounted underneath, so this must never cover
+   meaningful surface or intercept clicks. Fixed near the top of the screen, centered,
+   `pointer-events: none` so it never steals a click from whatever is beneath it.
+
+   z-index 62: above the COMBAT.app window band `[40, 60)` (`zOf()`, `lib/encounter/windows.ts`) and
+   the dock-zone ghost (58), and below COMBAT.app's modal dialogs (80) and the CRT overlays
+   (100/101). If a layer needs a slot near here, keep the pill inside (60, 80). */
+.lvtt-link-pill {
+  position: fixed;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 62;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--brutalist-accent);
+  background: #0d0d0f;
+  padding: 6px 14px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #e9e6df;
+  pointer-events: none;
+}
+
+.lvtt-link-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--brutalist-accent);
+  animation: lvtt-link-pulse 1.2s ease-in-out infinite;
+}
+@keyframes lvtt-link-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lvtt-link-dot {
+    animation: none;
+  }
+}
+
+/* The ESCALATED state: this drop has outlasted the automatic fast-retry budget. Every socket is
+   STILL retrying (indefinitely, at the 15s cap), so this is emphasis, not alarm — a warn-toned
+   border, keeping the base pill's dark fill and its pulsing dot. Deliberately NOT an
+   `--color-err` fill: an error treatment on a condition that heals itself trains a GM to ignore
+   the one treatment that should mean "act". */
+.lvtt-link-pill--lost {
+  border-color: var(--color-warn);
+  color: var(--color-warn);
+}
+.lvtt-link-pill--lost .lvtt-link-dot {
+  background: var(--color-warn);
+}
+
+/* The manual reconnect control, used in BOTH places the connection state surfaces: inside the
+   escalated pill, and on COMBAT.app's first-load panel.
+   `pointer-events: auto` is LOAD-BEARING, not tidiness — `.lvtt-link-pill` sets
+   `pointer-events: none` so the overlay never eats a click meant for the surface underneath, and
+   that inherits to children. Without this the button renders perfectly, highlights nothing, and
+   silently cannot be clicked — a control that looks real and does nothing, which is worse than
+   having no control at all. */
+.lvtt-relink-btn {
+  pointer-events: auto;
+  margin-left: 10px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  padding: 3px 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+}
+
+.lvtt-relink-btn:hover {
+  /* A tint of the button's own ink, never an inversion: `background: currentColor` alongside a
+     changed `color` resolves currentColor to the NEW (dark) colour, so the button went dark on the
+     dark pill and vanished on hover. Leaving `color` alone keeps the label readable everywhere. */
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.lvtt-relink-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* The inline "Link down — not sent" note a desktop form shows under a control whose write the
+   link refused (`NotSentNote`, `linkHealth.tsx`). GMS red, because desktop windows are
+   ink-on-paper and the pill's warn yellow does not read on white. Small: the pill already says
+   why, this only says the one action did not happen. */
+.lvtt-link-note {
+  margin: 4px 0 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--brutalist-accent);
+}

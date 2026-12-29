@@ -1,0 +1,29 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "op": "add_status",
+              "status": "Soft Cover",
+              "target": "target",
+              "until": "source_next_turn_end"
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "select": "character_or_object",
+            "shape": "disk",
+            "size": 2
+          },
+          "op": "for_each"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_pattern_a_smoke_charges"
+}

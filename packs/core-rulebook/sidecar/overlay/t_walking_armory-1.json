@@ -1,0 +1,291 @@
+{
+  "effects": [
+    {
+      "consumeResourceOnApply": {
+        "key": "t_walking_armory:1",
+        "max": 1,
+        "per": "turn"
+      },
+      "effect": [
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "count": 1,
+                  "items": [
+                    "ms_walking_armory_3",
+                    "ms_walking_armory_2",
+                    "ms_walking_armory_1"
+                  ],
+                  "op": "expend_charges"
+                }
+              ],
+              "id": "thumper",
+              "label": "Thumper",
+              "when": {
+                "cmp": ">=",
+                "items": [
+                  "ms_walking_armory_3",
+                  "ms_walking_armory_2",
+                  "ms_walking_armory_1"
+                ],
+                "op": "limited_charges",
+                "value": 1,
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "count": 1,
+                  "items": [
+                    "ms_walking_armory_3",
+                    "ms_walking_armory_2",
+                    "ms_walking_armory_1"
+                  ],
+                  "op": "expend_charges"
+                },
+                {
+                  "as": "target",
+                  "effect": [
+                    {
+                      "amount": 1,
+                      "ap": true,
+                      "dtype": "energy",
+                      "op": "extra_damage"
+                    }
+                  ],
+                  "in": {
+                    "exclude_origin": true,
+                    "origin": "target",
+                    "select": "character",
+                    "shape": "disk",
+                    "size": 1
+                  },
+                  "op": "for_each"
+                }
+              ],
+              "id": "shock",
+              "label": "Shock",
+              "when": {
+                "cmp": ">=",
+                "items": [
+                  "ms_walking_armory_3",
+                  "ms_walking_armory_2",
+                  "ms_walking_armory_1"
+                ],
+                "op": "limited_charges",
+                "value": 1,
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "count": 1,
+                  "items": [
+                    "ms_walking_armory_3",
+                    "ms_walking_armory_2",
+                    "ms_walking_armory_1"
+                  ],
+                  "op": "expend_charges"
+                }
+              ],
+              "id": "mag",
+              "label": "Mag",
+              "when": {
+                "cmp": ">=",
+                "items": [
+                  "ms_walking_armory_3",
+                  "ms_walking_armory_2",
+                  "ms_walking_armory_1"
+                ],
+                "op": "limited_charges",
+                "value": 1,
+                "who": "self"
+              }
+            },
+            {
+              "effect": [
+                {
+                  "count": 2,
+                  "items": [
+                    "ms_walking_armory_3",
+                    "ms_walking_armory_2",
+                    "ms_walking_armory_1"
+                  ],
+                  "op": "expend_charges"
+                }
+              ],
+              "id": "hellfire",
+              "label": "Hellfire",
+              "when": {
+                "op": "and",
+                "preds": [
+                  {
+                    "id": "t_walking_armory:2",
+                    "op": "has_effect_id",
+                    "who": "self"
+                  },
+                  {
+                    "cmp": ">=",
+                    "items": [
+                      "ms_walking_armory_3",
+                      "ms_walking_armory_2",
+                      "ms_walking_armory_1"
+                    ],
+                    "op": "limited_charges",
+                    "value": 2,
+                    "who": "self"
+                  }
+                ]
+              }
+            },
+            {
+              "effect": [
+                {
+                  "count": 2,
+                  "items": [
+                    "ms_walking_armory_3",
+                    "ms_walking_armory_2",
+                    "ms_walking_armory_1"
+                  ],
+                  "op": "expend_charges"
+                }
+              ],
+              "id": "jager",
+              "label": "Jager",
+              "when": {
+                "op": "and",
+                "preds": [
+                  {
+                    "id": "t_walking_armory:2",
+                    "op": "has_effect_id",
+                    "who": "self"
+                  },
+                  {
+                    "cmp": ">=",
+                    "items": [
+                      "ms_walking_armory_3",
+                      "ms_walking_armory_2",
+                      "ms_walking_armory_1"
+                    ],
+                    "op": "limited_charges",
+                    "value": 2,
+                    "who": "self"
+                  }
+                ]
+              }
+            },
+            {
+              "effect": [
+                {
+                  "count": 2,
+                  "items": [
+                    "ms_walking_armory_3",
+                    "ms_walking_armory_2",
+                    "ms_walking_armory_1"
+                  ],
+                  "op": "expend_charges"
+                }
+              ],
+              "id": "sabot",
+              "label": "Sabot",
+              "when": {
+                "op": "and",
+                "preds": [
+                  {
+                    "id": "t_walking_armory:2",
+                    "op": "has_effect_id",
+                    "who": "self"
+                  },
+                  {
+                    "cmp": ">=",
+                    "items": [
+                      "ms_walking_armory_3",
+                      "ms_walking_armory_2",
+                      "ms_walking_armory_1"
+                    ],
+                    "op": "limited_charges",
+                    "value": 2,
+                    "who": "self"
+                  }
+                ]
+              }
+            }
+          ],
+          "prompt": "walking_armory:ammo"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "mount": "Main",
+        "phase": "declared",
+        "ranged": true
+      },
+      "name": "walking_armory_expend",
+      "on": "attack",
+      "optInDefault": false,
+      "requiresOptIn": true
+    },
+    {
+      "condition": {
+        "key": "walking_armory:ammo",
+        "op": "chose",
+        "value": "thumper"
+      },
+      "kind": "modifier",
+      "mod": {
+        "overrideDamageType": "explosive"
+      }
+    },
+    {
+      "condition": {
+        "key": "walking_armory:ammo",
+        "op": "chose",
+        "value": "shock"
+      },
+      "kind": "modifier",
+      "mod": {
+        "overrideDamageType": "energy"
+      }
+    },
+    {
+      "condition": {
+        "key": "walking_armory:ammo",
+        "op": "chose",
+        "value": "mag"
+      },
+      "kind": "modifier",
+      "mod": {
+        "overrideDamageType": "kinetic",
+        "spatialRiderDeferred": "MAG round gains ARCING (ignores cover) — cover-ignore has no engine mechanism; cover itself is spatial-deferred throughout the codebase (advisory)"
+      }
+    },
+    {
+      "condition": {
+        "key": "walking_armory:ammo",
+        "op": "chose",
+        "value": "thumper"
+      },
+      "effect": [
+        {
+          "away_from": "attacker",
+          "dist": 1,
+          "op": "forced_move",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_walking_armory:1"
+}

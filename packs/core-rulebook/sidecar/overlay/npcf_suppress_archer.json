@@ -1,0 +1,79 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "cond": {
+            "op": "and",
+            "preds": [
+              {
+                "op": "line_of_sight",
+                "relativeTo": "target",
+                "who": "self"
+              },
+              {
+                "max": 10,
+                "op": "range_to",
+                "relativeTo": "target",
+                "who": "self"
+              }
+            ]
+          },
+          "else": [
+            {
+              "message": "Suppress: the target must be within line of sight and Range 10 — nothing applied.",
+              "op": "advisory"
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "op": "remove_status_from_source",
+              "status": "Suppressed"
+            },
+            {
+              "op": "add_status",
+              "status": "Impaired",
+              "target": "target",
+              "until": {
+                "kind": "until_removed"
+              }
+            },
+            {
+              "op": "add_status",
+              "status": "Suppressed",
+              "target": "target",
+              "until": {
+                "kind": "until_removed"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "action",
+      "name": "Suppress"
+    },
+    {
+      "bystander": true,
+      "condition": {
+        "op": "has_status",
+        "source": {
+          "actor": "self"
+        },
+        "status": "Suppressed",
+        "who": "target"
+      },
+      "effect": [],
+      "kind": "triggered",
+      "match": {
+        "family": "move",
+        "phase": "declared"
+      },
+      "name": "Moving Target",
+      "on": "move",
+      "optional": true
+    }
+  ],
+  "id": "npcf_suppress_archer"
+}

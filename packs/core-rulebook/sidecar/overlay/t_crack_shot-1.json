@@ -1,0 +1,46 @@
+{
+  "effects": [
+    {
+      "activation": "protocol",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Immobilized",
+          "target": "self",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Steady Aim",
+          "target": "self",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Steady Aim",
+        "who": "self"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "weaponType": "Rifle"
+      },
+      "mod": {
+        "attackerAccuracy": 1
+      }
+    }
+  ],
+  "id": "t_crack_shot:1"
+}

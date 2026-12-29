@@ -1,0 +1,61 @@
+{
+  "effects": [
+    {
+      "consumeResourceOnApply": {
+        "key": "t_siege_specialist:2",
+        "max": 1
+      },
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "actor": "target",
+              "cause": "prone",
+              "on_fail": [
+                {
+                  "away_from": "self",
+                  "dist": 1,
+                  "op": "forced_move",
+                  "target": "target"
+                },
+                {
+                  "op": "add_status",
+                  "status": "Prone",
+                  "target": "target",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                }
+              ],
+              "op": "force_save",
+              "stat": "hull"
+            }
+          ],
+          "in": {
+            "exclude_origin": true,
+            "origin": "self",
+            "select": "character",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "for_each"
+        },
+        {
+          "dist": 1,
+          "op": "move_self_toward_target",
+          "toward": "chosen",
+          "who": "self"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "declared",
+        "weaponType": "Cannon"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_siege_specialist:2"
+}

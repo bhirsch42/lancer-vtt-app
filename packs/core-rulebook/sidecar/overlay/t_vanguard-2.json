@@ -1,0 +1,21 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "max": 3,
+        "op": "range_to",
+        "relativeTo": "self",
+        "who": "target"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "weaponType": "CQB"
+      },
+      "mod": {
+        "ignoreCover": true
+      }
+    }
+  ],
+  "id": "t_vanguard:2"
+}

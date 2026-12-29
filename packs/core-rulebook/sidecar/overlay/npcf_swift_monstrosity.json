@@ -1,0 +1,23 @@
+{
+  "effects": [
+    {
+      "consumeResourceOnApply": {
+        "key": "npcf_swift_monstrosity",
+        "max": 1
+      },
+      "effect": [
+        {
+          "op": "grant_free_action_use",
+          "verb": "boost"
+        },
+        {
+          "actionId": "boost",
+          "op": "grant_action_allowance"
+        }
+      ],
+      "kind": "triggered",
+      "on": "start_turn"
+    }
+  ],
+  "id": "npcf_swift_monstrosity"
+}

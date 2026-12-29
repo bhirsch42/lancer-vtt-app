@@ -1,0 +1,28 @@
+lancer-vtt-app
+==============
+
+Copyright (C) 2026 the lancer-vtt authors.
+
+This program's own source code is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License version 3, as published by the Free Software Foundation. See
+the LICENSE file for the full text. It is distributed WITHOUT ANY WARRANTY.
+
+lancer-vtt is not an official Lancer product; it is a third party work, and is not affiliated with
+Massif Press. lancer-vtt is published via the Lancer Third Party License.
+https://massifpress.com/legal
+
+Lancer is copyright Massif Press.
+
+Thank you to Massif Press for the Lancer setting and system.
+
+What is and isn't here
+----------------------
+
+  - Player content comes from the npm packages `@massif/lancer-data` and `@massif/long-rim-data`,
+    which Massif Press publishes as GPL-3.0-or-later. They are dependencies, not copied in.
+  - No Massif Press art is included. The mech, token and NPC images are original generated stand-ins.
+    You can upload your own images in the app.
+  - The Massif NPC pack is paid content and is not included. A game master adds their own copy to
+    their world's `packs/` folder.
+  - Fonts under frontend/public/fonts are SIL OFL 1.1; their licenses sit beside them.
+  - The board props under frontend/public/map-assets were made with an AI image model.

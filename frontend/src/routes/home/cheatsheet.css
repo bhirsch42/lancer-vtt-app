@@ -1,0 +1,332 @@
+/*
+ * CHEATSHEET.app — the GM's paginated rules reference. A rail
+ * of page titles on the left, a scrolling reference pane on the right, styled in the
+ * GMS//OS brutalist language: hard 2px ink borders, JetBrains Mono chrome/labels, and
+ * Archivo for the reading prose — the same document register the unit sheet uses
+ * for the pilot's-license ("a physical document," not the soft dark card aesthetic; COMMS
+ * is the one dark-terminal exception in this app family, not the rule). Fonts are NOT
+ * re-imported here — `gms-desktop.css` already pulls Archivo + JetBrains Mono for the whole
+ * GM desktop shell that hosts this window, so they're guaranteed loaded before this mounts.
+ *
+ * Class names are the `gms-cheatsheet-` family `SkillChecksPage.tsx` authors markup hooks
+ * for — this file styles those hooks, it doesn't rename them.
+ */
+
+.gms-cheatsheet {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  background: #fff;
+  color: var(--brutalist-ink);
+}
+
+/* ---- rail (page nav) ---- */
+
+.gms-cheatsheet-rail {
+  flex: none;
+  width: 168px;
+  overflow-y: auto;
+  border-right: 2px solid var(--brutalist-ink);
+  background: #f6f4ee;
+}
+
+.gms-cheatsheet-rail-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid #ddd8cc;
+  background: transparent;
+  color: var(--brutalist-ink);
+  cursor: pointer;
+  padding: 10px 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.gms-cheatsheet-rail-item:hover:not([aria-pressed="true"]) {
+  background: #ece9e1;
+}
+.gms-cheatsheet-rail-item[aria-pressed="true"] {
+  background: var(--brutalist-ink);
+  color: #fff;
+}
+
+/* ---- pane (the scrolling reference content) ----
+   This is the scroll owner for 2.4: `min-height: 0` is load-bearing exactly like
+   `.gms-card > .gms-content` (gms-desktop.css) — without it a flex item refuses to shrink
+   below its content and the pane can never actually engage `overflow-y`. */
+.gms-cheatsheet-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 26px 40px;
+}
+
+.gms-cheatsheet-page {
+  font-family: "Archivo", system-ui, sans-serif;
+  color: var(--brutalist-ink);
+}
+
+.gms-cheatsheet-page-title {
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid var(--brutalist-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ---- block rhythm ---- */
+
+.gms-cheatsheet-block {
+  margin: 0 0 26px;
+  padding-bottom: 22px;
+  border-bottom: 1px dashed #ccc7ba;
+}
+.gms-cheatsheet-block:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.gms-cheatsheet-block h3 {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--brutalist-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--brutalist-accent);
+  text-transform: uppercase;
+}
+.gms-cheatsheet-block p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.gms-cheatsheet-block p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- THE ROLL: numbered steps ---- */
+
+.gms-cheatsheet-steps {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  counter-reset: gms-cheatsheet-step;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+/* NOT `display: flex` on the `<li>` — its content mixes text nodes with inline `<strong>`
+   markup, and a flex container turns each of those into its OWN flex item (row-wrapped,
+   broken mid-sentence). The number badge is a positioned `::before` over `padding-left`
+   instead, exactly like `.gms-cheatsheet-list`'s bullet dot below — the li's own content
+   stays normal inline flow. */
+.gms-cheatsheet-steps li {
+  counter-increment: gms-cheatsheet-step;
+  position: relative;
+  padding-left: 28px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.gms-cheatsheet-steps li::before {
+  content: counter(gms-cheatsheet-step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brutalist-ink);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ---- BONUSES / ACCURACY: plain bullet lists ---- */
+
+.gms-cheatsheet-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gms-cheatsheet-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.gms-cheatsheet-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  background: var(--brutalist-accent);
+}
+
+/* ---- the two things people get wrong — pulled out of the list into a pair of
+   glance-first rule cards. The kicker is a label over already-established sentence text
+   (see SkillChecksPage.tsx), never a restatement of the rule in new words. ---- */
+.gms-cheatsheet-rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+@media (max-width: 480px) {
+  .gms-cheatsheet-rules-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.gms-cheatsheet-rule-card {
+  border: 2px solid var(--brutalist-ink);
+  padding: 12px 14px;
+  background: #fff;
+}
+.gms-cheatsheet-rule-kicker {
+  display: block;
+  margin-bottom: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--brutalist-accent);
+  text-transform: uppercase;
+}
+.gms-cheatsheet-rule-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* a rule the GM cannot bend (THE ROLL's fixed target number) */
+.gms-cheatsheet-callout {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 2px solid var(--brutalist-ink);
+  border-left: 6px solid var(--brutalist-accent);
+  background: #f6f4ee;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* a worked numeric example — printed like a terminal readout, distinct from the callout's
+   "rule you must not bend" register */
+.gms-cheatsheet-example {
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border: 1.5px dashed #b7b2a4;
+  background: #faf9f5;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #444;
+}
+
+/* ---- DIFFICULT / RISKY / HEROIC comparison table ---- */
+
+.gms-cheatsheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 16px;
+  font-size: 12px;
+}
+.gms-cheatsheet-table th,
+.gms-cheatsheet-table td {
+  border: 1.5px solid var(--brutalist-ink);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.4;
+}
+.gms-cheatsheet-table thead th {
+  background: var(--brutalist-ink);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.gms-cheatsheet-table tbody th {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  text-align: left;
+}
+.gms-cheatsheet-table tbody tr:nth-child(even) {
+  background: #f6f4ee;
+}
+
+/* ---- page citation ---- */
+
+.gms-cheatsheet-cite {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #ddd8cc;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #8a877f;
+}
+.gms-cheatsheet-cite::before {
+  content: "\00a7\00a0";
+  color: var(--brutalist-accent);
+}
+
+/* ---- onboarding-page additions ---- */
+
+.gms-cheatsheet-quote {
+  margin: 14px 0 10px;
+  padding: 10px 14px;
+  border-left: 5px solid var(--brutalist-accent);
+  background: #f6f4ee;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.45;
+}
+.gms-cheatsheet-glossary {
+  display: grid;
+  gap: 1px;
+  margin: 0 0 14px;
+  border: 1.5px solid var(--brutalist-ink);
+  background: var(--brutalist-ink);
+}
+.gms-cheatsheet-glossary > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.gms-cheatsheet-glossary strong {
+  color: var(--brutalist-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+@media (max-width: 480px) {
+  .gms-cheatsheet-glossary > div { grid-template-columns: 1fr; gap: 4px; }
+}

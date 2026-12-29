@@ -1,0 +1,187 @@
+/*
+ * The MECH page's hangar (`MechHangar.tsx`, `decisions/0206` point 3): the pilot's mechs as art
+ * tiles and a dashed ＋ NEW MECH tile, on the same paper as the unit sheet.
+ */
+.hangar {
+  padding: 20px 24px 28px;
+  color: var(--brutalist-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+.hangar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--brutalist-ink);
+}
+.hangar-title {
+  font-weight: 900;
+  font-size: 30px;
+  text-transform: uppercase;
+}
+.hangar-sub,
+.hangar-hint,
+.hangar-chassis,
+.hangar-foot,
+.hangar-art-empty,
+.hangar-btn,
+.hangar-new-label,
+.hangar-new-hint,
+.hangar-error {
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: 1px;
+}
+.hangar-sub {
+  font-size: 10.5px;
+  color: #555;
+}
+.hangar-error {
+  margin-top: 12px;
+  padding: 5px 8px;
+  border: 2px solid var(--brutalist-accent);
+  color: var(--brutalist-accent);
+  font-size: 10px;
+}
+.hangar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+.hangar-tile {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--brutalist-ink);
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+}
+.hangar-tile.is-active {
+  border-color: var(--brutalist-accent);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--brutalist-accent) 35%, transparent);
+}
+.hangar-open {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hangar-open:hover .hangar-name,
+.hangar-open:focus-visible .hangar-name {
+  text-decoration: underline;
+}
+.hangar-art {
+  display: flex;
+  align-items: flex-end;
+  height: 150px;
+  overflow: hidden;
+  border-bottom: 2px solid var(--brutalist-ink);
+  background: repeating-linear-gradient(135deg, #f1eee7 0 6px, #e2ded4 6px 7px);
+}
+.hangar-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hangar-art-empty {
+  padding: 6px 8px;
+  font-size: 9px;
+  color: #777;
+}
+.hangar-name {
+  padding: 10px 12px 4px;
+  font-weight: 900;
+  font-size: 18px;
+  text-transform: uppercase;
+}
+.hangar-chassis {
+  padding: 0 12px;
+  font-size: 10px;
+  color: #555;
+}
+.hangar-foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.hangar-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  background: var(--brutalist-ink);
+  color: var(--brutalist-paper);
+}
+.hangar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding: 8px 12px 12px;
+  border-top: 1px solid #d8d4cc;
+}
+.hangar-btn {
+  height: 24px;
+  padding: 0 8px;
+  border: 1.5px solid var(--brutalist-ink);
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hangar-btn:hover,
+.hangar-btn:focus-visible {
+  background: var(--brutalist-ink);
+  color: var(--brutalist-paper);
+}
+.hangar-btn.is-danger {
+  border-color: var(--brutalist-accent);
+  color: var(--brutalist-accent);
+}
+.hangar-btn.is-danger:hover,
+.hangar-btn.is-danger:focus-visible {
+  background: var(--brutalist-accent);
+  color: var(--brutalist-paper);
+}
+.hangar-new {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 240px;
+  border-style: dashed;
+  color: var(--brutalist-accent);
+  font: inherit;
+  cursor: pointer;
+}
+.hangar-new:hover,
+.hangar-new:focus-visible {
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--brutalist-accent) 35%, transparent);
+}
+.hangar-new-plus {
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1;
+}
+.hangar-new-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.hangar-new-hint {
+  font-size: 9.5px;
+  color: #777;
+}
+.hangar-hint {
+  margin-top: 22px;
+  font-size: 10px;
+  color: #777;
+  line-height: 1.7;
+}

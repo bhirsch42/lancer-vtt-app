@@ -1,0 +1,47 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "as": "flying",
+          "dist": {
+            "stat": "speed"
+          },
+          "op": "move_self_toward_target",
+          "provokesReactions": true,
+          "toward": "chosen",
+          "upTo": true
+        },
+        {
+          "as": "target",
+          "effect": [
+            {
+              "amount": {
+                "tier": [
+                  3,
+                  4,
+                  6
+                ]
+              },
+              "dtype": "kinetic",
+              "op": "damage",
+              "target": "target"
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "passed_through": true,
+            "select": "character",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "choose_from_area",
+          "prompt": "strafe_target"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_strafe_ace"
+}

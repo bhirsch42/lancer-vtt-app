@@ -1,0 +1,29 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Prowling",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Hidden",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_prowl_specter"
+}

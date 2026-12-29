@@ -1,0 +1,26 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Hidden",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Weakness Analyzer Primed",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "on": "start_turn"
+    }
+  ],
+  "id": "npcf_weakness_analyzer_specter"
+}

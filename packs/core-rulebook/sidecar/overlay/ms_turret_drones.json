@@ -1,0 +1,47 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "condition": {
+        "op": "not",
+        "pred": {
+          "groupId": "turret_drones",
+          "op": "object_group_deployed",
+          "who": "self"
+        }
+      },
+      "effect": [
+        {
+          "armor": 0,
+          "edef": 10,
+          "evasion": 10,
+          "groupId": "turret_drones",
+          "kind": "object",
+          "name": "Turret Drone",
+          "op": "deploy_object",
+          "sectionCount": 1,
+          "size": 0.5
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "effect": [
+        {
+          "amount": 3,
+          "dtype": "kinetic",
+          "op": "extra_damage"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "name": "turret_attack",
+      "on": "attack",
+      "optional": true
+    }
+  ],
+  "id": "ms_turret_drones"
+}

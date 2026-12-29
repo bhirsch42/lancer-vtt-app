@@ -1,0 +1,66 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "actor": "target",
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "op": "add_status",
+                  "status": "Immobilized",
+                  "target": "target",
+                  "until": {
+                    "edge": "end",
+                    "kind": "turn",
+                    "who": "target"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "status": "Impaired",
+                  "target": "target",
+                  "until": {
+                    "edge": "end",
+                    "kind": "turn",
+                    "who": "target"
+                  }
+                }
+              ],
+              "id": "status",
+              "label": "Become Immobilized and Impaired until the end of your next turn"
+            },
+            {
+              "effect": [
+                {
+                  "chooser": "attacker",
+                  "dist": 5,
+                  "op": "forced_move",
+                  "target": "target",
+                  "toward": "chosen"
+                },
+                {
+                  "message": "DRONE BARRAGE: RAW moves the target up to 5 spaces; the engine moves the full 5 (or until blocked). Place it back by hand for a shorter move.",
+                  "op": "advisory"
+                }
+              ],
+              "id": "move",
+              "label": "Move up to 5 spaces in a direction the Hive chooses"
+            }
+          ],
+          "prompt": "npcf_drone_barrage_hive:choice"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "npcf_drone_barrage_hive:0",
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_drone_barrage_hive"
+}

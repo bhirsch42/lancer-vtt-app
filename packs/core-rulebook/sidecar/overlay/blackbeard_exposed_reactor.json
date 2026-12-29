@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": -1,
+        "saveScope": {
+          "stat": "engineering"
+        }
+      }
+    }
+  ],
+  "id": "blackbeard_exposed_reactor"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@lancer-vtt/cli",
+  "version": "0.0.0",
+  "type": "module",
+  "bin": {
+    "lvtt": "./src/index.ts"
+  },
+  "scripts": {
+    "lvtt": "bun run src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@lancer-vtt/ai": "workspace:*",
+    "@lancer-vtt/compendium": "workspace:*",
+    "@lancer-vtt/domain": "workspace:*",
+    "@lancer-vtt/rules": "workspace:*",
+    "@lancer-vtt/shared": "workspace:*",
+    "@lancer-vtt/space": "workspace:*"
+  }
+}

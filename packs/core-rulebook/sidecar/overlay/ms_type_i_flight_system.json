@@ -1,0 +1,44 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "source": {
+          "id": "ms_type_i_flight_system"
+        },
+        "status": "Flying",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "amount": {
+            "add": 1,
+            "stat": "size"
+          },
+          "op": "add_heat",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "on": "end_turn"
+    },
+    {
+      "activation": "free",
+      "effect": [
+        {
+          "op": "add_status",
+          "sourceOverride": "ms_type_i_flight_system",
+          "status": "Flying",
+          "target": "self",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "target"
+          }
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_type_i_flight_system"
+}

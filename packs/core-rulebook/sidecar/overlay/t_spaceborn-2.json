@@ -1,0 +1,29 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "chooseInvoluntaryHeading": true
+      }
+    },
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Sea Legs",
+          "target": "self",
+          "until": {
+            "kind": "this_turn"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "stand_up",
+        "family": "action"
+      },
+      "on": "action"
+    }
+  ],
+  "id": "t_spaceborn:2"
+}

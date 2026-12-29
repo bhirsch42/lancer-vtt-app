@@ -1,0 +1,252 @@
+/*
+ * forge-guide.css — FORGE's key and panel on the PILOT and MECH pages (`ForgeKey.tsx`,
+ * `decisions/0204`), shape A "MFD key" from the forge-fab design pass: a 224×60 ink key with its
+ * top-left and bottom-right corners cut, a red count cell, and the panel stacked on it sharing the
+ * cut. VIRGIL's transcript inside keeps the dark CRT of `forge-terminal.css` (`decisions/0028B`).
+ * Also the ring a jump puts on the section it lands on.
+ */
+
+/* Bottom-right of the page, 24px off COMMS's edge; above the rail panel, which covers to COMMS. */
+.forge-guide {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.forge-guide > * {
+  pointer-events: auto;
+}
+
+/* ---- the key ---- */
+.forge-key {
+  position: relative;
+  width: 224px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+.forge-key:focus-visible {
+  outline: none;
+}
+.forge-key-shape {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.35));
+  transition: filter 0.12s steps(2);
+}
+.forge-key:hover .forge-key-shape,
+.forge-key:focus-visible .forge-key-shape {
+  filter: drop-shadow(6px 6px 0 rgba(192, 36, 15, 0.35));
+}
+.forge-key-ring,
+.forge-key-go {
+  opacity: 0;
+}
+.forge-key:hover .forge-key-ring,
+.forge-key:focus-visible .forge-key-ring,
+.forge-key:hover .forge-key-go,
+.forge-key:focus-visible .forge-key-go,
+.forge-key.is-open .forge-key-ring {
+  opacity: 1;
+}
+.forge-key-count {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  width: 51px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 26px "JetBrains Mono", monospace;
+}
+.forge-key-text {
+  position: absolute;
+  left: 74px;
+  top: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.forge-key-name {
+  font: 800 17px Archivo, system-ui, sans-serif;
+  letter-spacing: 3px;
+}
+.forge-key-name.is-legal {
+  font-size: 15px;
+  letter-spacing: 1.5px;
+}
+.forge-key-sub {
+  font: 10px "JetBrains Mono", monospace;
+  letter-spacing: 1.5px;
+  color: #c9c5bc;
+}
+.forge-key.is-open .forge-key-sub,
+.forge-key-go {
+  color: #fff;
+}
+.forge-key.is-flip {
+  color: #111;
+}
+.forge-key.is-flip .forge-key-sub {
+  color: #555;
+}
+/* The flip's draining timer, under the key. */
+.forge-key-timer {
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 100%;
+  height: 3px;
+  background: #c0240f;
+  transform-origin: left;
+  animation: forge-key-drain linear forwards;
+}
+@keyframes forge-key-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- the panel ---- */
+.forge-panel {
+  width: 400px;
+  max-width: calc(100vw - 48px);
+  max-height: min(520px, calc(100vh - 140px));
+  display: flex;
+  flex-direction: column;
+  background: #0a0c11;
+  color: #d7deea;
+  font-family: "JetBrains Mono", monospace;
+  /* The key's cut corner, carried up into the panel. */
+  clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%, 0 18px);
+}
+/* The clip would eat a shadow on the panel itself, so the shadow sits on a wrapper. */
+.forge-panel-wrap {
+  filter: drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.35));
+}
+.forge-panel-head {
+  flex: none;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 24px;
+  background: #111;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.forge-panel-mark {
+  color: #c0240f;
+}
+.forge-panel-fill {
+  flex: 1;
+}
+.forge-panel-count {
+  padding: 2px 7px;
+  background: #c0240f;
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.forge-panel-count.is-done {
+  background: #6fe3c2;
+  color: #0a0c11;
+}
+.forge-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.forge-panel-body .forge-term-root {
+  min-height: 0;
+  padding: 12px 14px 4px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.forge-panel-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 14px;
+  font-size: 11px;
+}
+.forge-panel-note {
+  color: #8b96a8;
+}
+.forge-panel-btn {
+  border: 2px solid #6fe3c2;
+  background: transparent;
+  color: #6fe3c2;
+  padding: 6px 12px;
+  font: 700 12px "JetBrains Mono", monospace;
+  cursor: pointer;
+}
+.forge-panel-btn:hover,
+.forge-panel-btn:focus-visible {
+  background: rgba(111, 227, 194, 0.12);
+}
+
+/* ---- COMPENDIUM's way back after a research ↗ trip ---- */
+.forge-back {
+  height: 40px;
+  padding: 0 16px;
+  border: 2px solid #111;
+  background: #111;
+  color: #fff;
+  font: 700 12px "JetBrains Mono", monospace;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
+}
+.forge-back:hover,
+.forge-back:focus-visible {
+  background: #c0240f;
+  border-color: #c0240f;
+}
+
+/* ---- the ring a jump leaves on its section ---- */
+.forge-ring {
+  outline: 3px solid #c0240f;
+  outline-offset: 3px;
+  animation: forge-ring-pulse 1.6s ease-out;
+}
+@keyframes forge-ring-pulse {
+  0% {
+    outline-offset: 10px;
+    outline-color: rgba(192, 36, 15, 0);
+  }
+  25% {
+    outline-offset: 3px;
+    outline-color: #c0240f;
+  }
+  100% {
+    outline-color: #c0240f;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-key-shape {
+    transition: none;
+  }
+  .forge-ring,
+  .forge-key-timer {
+    animation: none;
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Jam Cockpit",
+          "target": "target",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "key": "jam_cockpit",
+      "kind": "invade_option",
+      "label": "Jam Cockpit"
+    },
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Disable Life Support",
+          "target": "target",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "key": "disable_life_support",
+      "kind": "invade_option",
+      "label": "Disable Life Support"
+    },
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Hack/Slash",
+          "target": "target",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "key": "hack_slash",
+      "kind": "invade_option",
+      "label": "Hack/Slash"
+    }
+  ],
+  "id": "t_hacker:2"
+}

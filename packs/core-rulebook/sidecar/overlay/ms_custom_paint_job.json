@@ -1,0 +1,45 @@
+{
+  "effects": [
+    {
+      "activation": "reaction",
+      "effect": [
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "cmp": "==",
+                  "count": 1,
+                  "on_hit": [
+                    {
+                      "op": "set_hp",
+                      "target": "self",
+                      "val": 1
+                    }
+                  ],
+                  "op": "roll",
+                  "sides": 6,
+                  "threshold": 6
+                }
+              ],
+              "id": "use",
+              "label": "Scratch the paint (spend the charge, roll 1d6)"
+            },
+            {
+              "effect": [],
+              "id": "save",
+              "label": "Save it"
+            }
+          ],
+          "prompt": "custom_paint_job"
+        }
+      ],
+      "kind": "action",
+      "limitedUses": {
+        "max": 1
+      }
+    }
+  ],
+  "id": "ms_custom_paint_job"
+}

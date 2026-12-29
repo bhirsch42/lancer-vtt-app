@@ -1,0 +1,267 @@
+/*
+ * GMS//OS login terminal — the pre-auth `/login` surface, dressed as a window on the same
+ * desktop OS as the player home (the Omnihook coming online). It sits on the shared `GmsScreen` backdrop (dim GMS wallpaper) and reuses the brutalist window
+ * chrome from `gms-desktop.css` (`.gms-card`, `.gms-titlebar`): a white laminate card with a
+ * 2px ink border, JetBrains Mono, and the GMS red (#c0240f) on the primary action.
+ *
+ * Colours are LITERAL here, not the `--gms-*` custom props, because the Radix Select
+ * dropdown renders through a portal on `document.body` — outside `.gms-os`, where those
+ * cascaded vars don't resolve. Keeping every value literal makes the menu styling robust.
+ */
+
+/* centering stage over the desktop backdrop */
+.gms-login-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* the window: a padded shell that projects a dithered "desk mat" glow, mirroring the
+   desktop window — symmetric here since the login card floats centred, not docked. */
+.gms-login-window {
+  position: relative;
+  width: 100%;
+  max-width: 408px;
+  box-sizing: border-box;
+  padding: 44px;
+}
+.gms-login-mat {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--brutalist-desk-mat);
+  background-size: 5px 5px;
+  background-attachment: fixed;
+  -webkit-mask: radial-gradient(115% 115% at 50% 50%, #000 40%, transparent 72%);
+  mask: radial-gradient(115% 115% at 50% 50%, #000 40%, transparent 72%);
+}
+.gms-login-window .gms-card {
+  position: relative;
+  z-index: 1;
+}
+
+/* the LINK status chip on the right of the titlebar */
+.gms-login-status {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--brutalist-accent);
+}
+
+/* brand band */
+.gms-login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 24px 22px;
+  background: #f6f4ee;
+  border-bottom: 2px solid var(--brutalist-ink);
+  text-align: center;
+}
+.gms-login-hex {
+  font-size: 26px;
+  line-height: 1;
+  color: var(--brutalist-accent);
+}
+.gms-login-wordmark {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--brutalist-ink);
+}
+.gms-login-wordmark .accent {
+  color: var(--brutalist-accent);
+}
+.gms-login-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #8a877f;
+}
+.gms-login-game {
+  margin-top: 2px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #6b6860;
+}
+
+/* form body */
+.gms-login-body {
+  padding: 20px;
+  background: #fff;
+}
+
+/* reject banner */
+.gms-login-error {
+  margin-bottom: 16px;
+  padding: 9px 11px;
+  border: 2px solid var(--brutalist-accent);
+  background: #fbeae7;
+  color: var(--brutalist-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+/* two equal brutalist tabs (Player / Game Master) */
+.gms-login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 16px;
+  border: 2px solid var(--brutalist-ink);
+}
+.gms-login-tab {
+  border: none;
+  background: #f6f4ee;
+  color: var(--brutalist-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 9px 0;
+  cursor: pointer;
+  outline: none;
+}
+.gms-login-tab + .gms-login-tab {
+  border-left: 2px solid var(--brutalist-ink);
+}
+.gms-login-tab[data-state="active"] {
+  background: var(--brutalist-ink);
+  color: #fff;
+}
+
+/* each tab's panel — a focus-outline reset, matching the .gms-login-tab reset above */
+.gms-login-tabpanel {
+  outline: none;
+}
+
+.gms-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* field box — shared by the password input and the slot select trigger.
+ *
+ * The slot trigger is a Radix `<button type="button">`, so index.css's Preflight-port
+ * reset (`button,[type="button"],[type="submit"]{border:none;background:none}`, an
+ * attribute selector at specificity (0,1,0)) TIES a bare `.gms-login-select` and wins on
+ * source order — stripping the ink border + white fill off the trigger. The `.gms-login-form`
+ * ancestor lifts the select rules to (0,2,0) so the brutalist chrome survives the reset. The
+ * `<input>` password field isn't in that button reset, so `.gms-login-field` stays as-is. */
+.gms-login-field,
+.gms-login-form .gms-login-select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--brutalist-ink);
+  background: #fff;
+  color: var(--brutalist-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+}
+.gms-login-field::placeholder {
+  color: #9a978f;
+}
+.gms-login-field:focus,
+.gms-login-form .gms-login-select:focus,
+.gms-login-form .gms-login-select[data-state="open"] {
+  border-color: var(--brutalist-accent);
+}
+/* the select trigger lays its value + caret out across the row */
+.gms-login-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+/* dropdown caret — ink-on-white + larger so it reads clearly as an affordance
+   (was #9a978f/11px, a near-invisible pale grey). */
+.gms-login-field-icon {
+  color: var(--brutalist-ink);
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* select dropdown (portaled — literal colours, see file header) */
+.gms-login-menu {
+  z-index: 80;
+  width: var(--radix-select-trigger-width);
+  overflow: hidden;
+  background: #fff;
+  border: 2px solid var(--brutalist-ink);
+  box-shadow: var(--brutalist-shadow-md);
+}
+.gms-login-option {
+  display: flex;
+  align-items: center;
+  padding: 9px 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  color: var(--brutalist-ink);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.gms-login-option + .gms-login-option {
+  border-top: 1px solid #e0ddd4;
+}
+.gms-login-option[data-highlighted] {
+  background: var(--brutalist-ink);
+  color: #fff;
+}
+.gms-login-option[data-disabled] {
+  color: #b3b0a8;
+  cursor: not-allowed;
+}
+
+/* primary action — the GMS red, inverting to outline on hover.
+ * Qualified by `.gms-login-form` for the same reason as `.gms-login-select`: it's a
+ * `<button type="submit">`, so the Preflight-port reset's `[type="submit"]{border:none;
+ * background:none}` (0,1,0) ties a bare `.gms-login-btn` and wins on order, leaving white
+ * text on a transparent fill (an invisible CTA). (0,2,0) restores the red fill + border. */
+.gms-login-form .gms-login-btn {
+  width: 100%;
+  border: 2px solid var(--brutalist-accent);
+  background: var(--brutalist-accent);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 11px 0;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.gms-login-btn:hover:not(:disabled) {
+  background: #fff;
+  color: var(--brutalist-accent);
+}
+.gms-login-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* "no player slots yet" note */
+.gms-login-note {
+  padding: 4px 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: #6b6860;
+}

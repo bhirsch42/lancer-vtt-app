@@ -1,0 +1,28 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "tag": {
+          "name": "thrown",
+          "val": "{VAL}"
+        }
+      }
+    },
+    {
+      "activation": "free",
+      "effect": [
+        {
+          "op": "despawn"
+        }
+      ],
+      "kind": "action",
+      "name": "Retrieve",
+      "usableBy": {
+        "side": "owner",
+        "within": 1
+      }
+    }
+  ],
+  "id": "tg_thrown"
+}

@@ -1,0 +1,54 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Shrike Code",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        }
+      ],
+      "key": "shrike_code",
+      "kind": "invade_option",
+      "label": "Shrike Code"
+    },
+    {
+      "effect": [
+        {
+          "as": "partner",
+          "effect": [
+            {
+              "op": "add_status",
+              "partner": "target",
+              "status": "Mirage",
+              "target": "partner",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "partner"
+              }
+            }
+          ],
+          "in": {
+            "origin": "self",
+            "select": "ally",
+            "shape": "disk",
+            "size": 999
+          },
+          "include_self": true,
+          "op": "choose_from_area",
+          "prompt": "ms_neurospike:mirage"
+        }
+      ],
+      "key": "mirage",
+      "kind": "invade_option",
+      "label": "Mirage"
+    }
+  ],
+  "id": "ms_neurospike"
+}

@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "immunity": [
+          {
+            "kind": "status",
+            "name": "Impaired"
+          },
+          {
+            "kind": "status",
+            "name": "Slowed"
+          }
+        ]
+      }
+    }
+  ],
+  "id": "npcf_regenerative_shielding_aegis"
+}

@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "dist": 2,
+          "op": "teleport",
+          "optional": true
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "crit": true,
+        "family": "attack"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "mw_fold_knife"
+}

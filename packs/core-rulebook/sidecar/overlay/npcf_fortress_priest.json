@@ -1,0 +1,25 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": 2,
+        "saveScope": {
+          "roll": "save",
+          "stat": "systems"
+        }
+      }
+    },
+    {
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "targetAccuracy": -2
+      }
+    }
+  ],
+  "id": "npcf_fortress_priest"
+}

@@ -1,0 +1,41 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "cond": {
+            "capability": "terrain",
+            "op": "has_capability",
+            "who": "target"
+          },
+          "else": [
+            {
+              "amount": 2,
+              "dtype": "kinetic",
+              "op": "extra_damage",
+              "target": "target"
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "amount": 10,
+              "ap": true,
+              "dtype": "kinetic",
+              "op": "extra_damage",
+              "target": "target"
+            }
+          ]
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "verb": "ram"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "ms_siege_ram"
+}

@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "confer": "adjacent_allies_only",
+      "instead": {
+        "op": "advantage"
+      },
+      "kind": "replacement",
+      "match": {
+        "consumes": "Lock On",
+        "family": "attack"
+      },
+      "name": "Particularize",
+      "on": "roll",
+      "roll": "attack"
+    }
+  ],
+  "id": "t_spotter:1"
+}

@@ -1,0 +1,58 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "or",
+        "preds": [
+          {
+            "op": "scene_environment",
+            "value": "zero_g"
+          },
+          {
+            "op": "scene_environment",
+            "value": "underwater"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Flying",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "on": "start_turn"
+    },
+    {
+      "condition": {
+        "op": "or",
+        "preds": [
+          {
+            "op": "scene_environment",
+            "value": "zero_g"
+          },
+          {
+            "op": "scene_environment",
+            "value": "underwater"
+          }
+        ]
+      },
+      "kind": "modifier",
+      "mod": {
+        "immunity": [
+          {
+            "kind": "status",
+            "name": "Slowed"
+          }
+        ]
+      }
+    }
+  ],
+  "id": "ms_eva_module"
+}

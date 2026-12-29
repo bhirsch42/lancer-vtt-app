@@ -1,0 +1,21 @@
+{
+  "name": "@lancer-vtt/rules",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@lancer-vtt/compendium": "workspace:*",
+    "@lancer-vtt/domain": "workspace:*",
+    "@lancer-vtt/shared": "workspace:*",
+    "@lancer-vtt/space": "workspace:*",
+    "zod": "^3.24.1"
+  }
+}

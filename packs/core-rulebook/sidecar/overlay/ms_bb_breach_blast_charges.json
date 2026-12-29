@@ -1,0 +1,90 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "on_fail": [
+                {
+                  "dice": {
+                    "count": 1,
+                    "sides": 6
+                  },
+                  "dtype": "energy",
+                  "op": "extra_damage",
+                  "target": "target"
+                }
+              ],
+              "on_pass": [
+                {
+                  "dice": {
+                    "count": 1,
+                    "sides": 6
+                  },
+                  "dtype": "energy",
+                  "half": true,
+                  "op": "extra_damage",
+                  "target": "target"
+                }
+              ],
+              "op": "force_save",
+              "stat": "agility"
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "select": "character",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "for_each"
+        },
+        {
+          "as": "target",
+          "effect": [
+            {
+              "amount": 10,
+              "ap": true,
+              "dtype": "energy",
+              "op": "extra_damage",
+              "target": "target"
+            }
+          ],
+          "in": {
+            "origin": "site",
+            "select": "object",
+            "shape": "disk",
+            "size": 1
+          },
+          "op": "for_each"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "ap": true,
+          "burstRadius": 1,
+          "damage": {
+            "count": 2,
+            "sides": 6
+          },
+          "damageType": "explosive",
+          "groupId": "bb_breaching_charge",
+          "name": "Breaching Charge",
+          "objectDamage": 30,
+          "op": "deploy_mine",
+          "saveAxis": "agility",
+          "trigger": "remote"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_bb_breach_blast_charges"
+}

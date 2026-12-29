@@ -1,0 +1,48 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "grants": "blind_out",
+          "op": "create_area",
+          "origin": "site",
+          "shape": "disk",
+          "size": 3,
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "burstRadius": 1,
+          "groupId": "flash_mine",
+          "name": "Flash Mine",
+          "on_fail": [
+            {
+              "op": "add_status",
+              "status": "Blinded",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ],
+          "op": "deploy_mine",
+          "saveAxis": "agility"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_flash_charges"
+}

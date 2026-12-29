@@ -1,0 +1,28 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Stunned",
+          "target": "target",
+          "until": {
+            "kind": "until_removed"
+          }
+        },
+        {
+          "message": "DRAIN SYSTEMS: the target is Stunned until a character other than the Specter starts its turn adjacent to it or moves adjacent to it. Remove STUNNED by hand then (demand: status_ends_on_other_adjacent). RAW targets an ADJACENT character only.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "npcf_drain_systems_specter:0",
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_drain_systems_specter"
+}

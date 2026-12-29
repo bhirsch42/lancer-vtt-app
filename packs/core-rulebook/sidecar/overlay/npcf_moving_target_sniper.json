@@ -1,0 +1,38 @@
+{
+  "effects": [
+    {
+      "bystander": true,
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "hostile_to",
+            "relativeTo": "target",
+            "who": "self"
+          },
+          {
+            "op": "line_of_sight",
+            "relativeTo": "target",
+            "who": "self"
+          },
+          {
+            "max": 20,
+            "op": "range_to",
+            "relativeTo": "target",
+            "who": "self"
+          }
+        ]
+      },
+      "effect": [],
+      "kind": "triggered",
+      "match": {
+        "family": "move",
+        "phase": "declared"
+      },
+      "name": "Moving Target",
+      "on": "move",
+      "optional": true
+    }
+  ],
+  "id": "npcf_moving_target_sniper"
+}

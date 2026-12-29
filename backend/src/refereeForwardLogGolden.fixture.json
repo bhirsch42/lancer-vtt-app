@@ -1,0 +1,325 @@
+[
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "add_combatant",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "add_combatant",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "add_combatant",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "add_combatant",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "activate_unit",
+    "steps": []
+  },
+  {
+    "tier": "resolution",
+    "actorId": "gm",
+    "kind": "save_ends",
+    "steps": [
+      {
+        "op": "save",
+        "actor": "sav",
+        "against": "save_ends",
+        "d20": 15,
+        "accuracy": 0,
+        "bonus": 0,
+        "total": 15,
+        "dc": 10,
+        "result": "pass",
+        "ends": "Stunned"
+      },
+      {
+        "op": "status_remove",
+        "target": "sav",
+        "status": "Stunned",
+        "expiry": {
+          "kind": "save_ends"
+        }
+      }
+    ]
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "end_turn",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "activate_unit",
+    "steps": []
+  },
+  {
+    "tier": "resolution",
+    "actorId": "gm",
+    "kind": "barrage",
+    "steps": [
+      {
+        "op": "to_hit",
+        "attacker": "atk",
+        "target": "def",
+        "d20": 15,
+        "accuracy": 0,
+        "statusAccuracy": {
+          "intent": 0,
+          "attacker": 0,
+          "target": 0
+        },
+        "bonus": 0,
+        "total": 15,
+        "vs": "evasion",
+        "defense": 8,
+        "result": "hit",
+        "fx": {
+          "family": "tracer",
+          "palette": "kinetic"
+        }
+      },
+      {
+        "op": "damage",
+        "dtype": "kinetic",
+        "dice": [
+          4
+        ],
+        "sides": 6,
+        "bonus": 0,
+        "preMitigation": 4,
+        "ap": false,
+        "armor": 0,
+        "resisted": false,
+        "final": 4,
+        "crit": false,
+        "target": "def",
+        "source": {
+          "kind": "weapon",
+          "name": "Rifle A",
+          "id": "w1"
+        }
+      },
+      {
+        "op": "hp_delta",
+        "target": "def",
+        "delta": -4
+      },
+      {
+        "op": "resource_delta",
+        "target": "atk",
+        "key": "attack_ordinal_this_turn",
+        "delta": 1
+      }
+    ]
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "spend_action",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "open_attack",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "move_token",
+    "steps": []
+  },
+  {
+    "tier": "resolution",
+    "actorId": "gm",
+    "kind": "barrage",
+    "steps": [
+      {
+        "op": "to_hit",
+        "attacker": "atk",
+        "target": "def",
+        "d20": 15,
+        "accuracy": 0,
+        "statusAccuracy": {
+          "intent": 0,
+          "attacker": 0,
+          "target": 0
+        },
+        "bonus": 0,
+        "total": 15,
+        "vs": "evasion",
+        "defense": 8,
+        "result": "hit",
+        "fx": {
+          "family": "tracer",
+          "palette": "kinetic"
+        }
+      },
+      {
+        "op": "damage",
+        "dtype": "kinetic",
+        "dice": [
+          4
+        ],
+        "sides": 6,
+        "bonus": 0,
+        "preMitigation": 4,
+        "ap": false,
+        "armor": 0,
+        "resisted": false,
+        "final": 4,
+        "crit": false,
+        "target": "def",
+        "source": {
+          "kind": "weapon",
+          "name": "Rifle B",
+          "id": "w2"
+        }
+      },
+      {
+        "op": "hp_delta",
+        "target": "def",
+        "delta": -1
+      },
+      {
+        "op": "structure_delta",
+        "target": "def",
+        "delta": -1
+      },
+      {
+        "op": "destroy",
+        "target": "def",
+        "destroyed": true
+      },
+      {
+        "op": "resource_delta",
+        "target": "atk",
+        "key": "attack_ordinal_this_turn",
+        "delta": 1
+      }
+    ]
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "open_attack",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "close_attack",
+    "steps": []
+  },
+  {
+    "tier": "resolution",
+    "actorId": "gm",
+    "kind": "wreck_unplace",
+    "steps": [
+      {
+        "op": "move",
+        "target": "def",
+        "from": {
+          "grid": "square",
+          "x": 3,
+          "y": 0
+        },
+        "to": null
+      }
+    ]
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "add_combatant",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "end_turn",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "activate_unit",
+    "steps": []
+  },
+  {
+    "tier": "manual",
+    "actorId": "gm",
+    "kind": "end_turn",
+    "steps": []
+  },
+  {
+    "tier": "resolution",
+    "actorId": "gm",
+    "kind": "burn_tick",
+    "steps": [
+      {
+        "op": "save",
+        "actor": "brn",
+        "against": "engineering",
+        "d20": 1,
+        "accuracy": 0,
+        "bonus": 0,
+        "total": 1,
+        "dc": 10,
+        "result": "fail"
+      },
+      {
+        "op": "damage",
+        "dtype": "burn",
+        "dice": [],
+        "bonus": 3,
+        "preMitigation": 3,
+        "ap": false,
+        "armor": 0,
+        "resisted": false,
+        "final": 3,
+        "crit": false,
+        "target": "brn"
+      },
+      {
+        "op": "hp_delta",
+        "target": "brn",
+        "delta": -3
+      }
+    ]
+  },
+  {
+    "tier": "resolution",
+    "actorId": "gm",
+    "kind": "status_expiry",
+    "steps": [
+      {
+        "op": "status_remove",
+        "target": "brn",
+        "status": "Slowed",
+        "expiry": {
+          "kind": "turn",
+          "edge": "end",
+          "who": "target"
+        }
+      }
+    ]
+  }
+]

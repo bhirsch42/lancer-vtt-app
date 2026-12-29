@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Lock On",
+        "who": "target"
+      },
+      "kind": "modifier",
+      "mod": {
+        "ignoreTargetArmor": true,
+        "immunity": [
+          {
+            "kind": "status",
+            "name": "Invisible"
+          }
+        ]
+      }
+    }
+  ],
+  "id": "Marker Rifle Mark"
+}

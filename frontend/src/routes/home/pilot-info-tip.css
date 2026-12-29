@@ -1,0 +1,83 @@
+/*
+ * The brutalist rules-text tooltip of the <InfoTip> component (`pilotInfoTip.tsx`), used by the
+ * combat unit-action tips. The panel is portalled to document.body, so it sits outside every
+ * themed scope and uses literal palette colors, and `position: fixed` so the scroll host's
+ * overflow never clips it. Placement (top/bottom + left) is set inline by the component.
+ */
+
+/* a trigger element that opens the tooltip on hover/focus (a namebox or a license row) */
+.be-tiptrigger {
+  cursor: help;
+  outline: none;
+}
+.be-tiptrigger:hover,
+.be-tiptrigger:focus-visible {
+  border-color: var(--brutalist-accent);
+}
+/* clickable variant — opens the record in the COMPENDIUM */
+.be-tiptrigger-link {
+  cursor: pointer;
+}
+.be-tiptrigger-link:hover,
+.be-tiptrigger-link:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--brutalist-accent);
+}
+
+/* `width` is NOT set here — `pilotInfoTip.tsx`'s `TIP_W` owns it and applies it inline, because the
+   same number also clamps the panel's left edge into the viewport. Stating it in both places is how
+   the two silently drift. `max-width` stays here: it's a pure presentation guard with no JS twin. */
+.be-tip {
+  position: fixed;
+  z-index: 1000;
+  max-width: calc(100vw - 24px);
+  max-height: 60vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 2px solid var(--brutalist-ink);
+  background: #fff;
+  box-shadow: var(--brutalist-shadow-soft);
+  padding: 12px 14px;
+  font-family: "Archivo", system-ui, sans-serif;
+  color: var(--brutalist-ink);
+  pointer-events: none;
+}
+.be-tip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 2px solid var(--brutalist-ink);
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+}
+.be-tip-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+.be-tip-tag {
+  flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--brutalist-accent);
+  border: 1px solid var(--brutalist-accent);
+  padding: 1px 6px;
+}
+/* The prose bodies are `<RulesText>` now, so they carry real paragraph elements and their own block
+   rhythm; these rules set only the type. `white-space: pre-wrap` is gone with the `stripTags` pass
+   that used to fake paragraphs as bare `\n` — at this measure a lone newline was indistinguishable
+   from a wrap, which is exactly what made a seven-paragraph talent rank read as one wall. */
+.be-tip-desc,
+.be-tip-detail {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 8px;
+}
+.be-tip-detail {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #444;
+}

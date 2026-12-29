@@ -1,0 +1,92 @@
+{
+  "effects": [
+    {
+      "causesMiss": true,
+      "effect": [
+        {
+          "as": "flying",
+          "dist": 6,
+          "op": "move_self_toward_target",
+          "toward": "chosen",
+          "upTo": true
+        },
+        {
+          "cond": {
+            "id": "npcf_chaff_launchers_ace",
+            "op": "has_effect_id",
+            "who": "self"
+          },
+          "op": "if",
+          "then": [
+            {
+              "op": "add_status",
+              "status": "Soft Cover",
+              "target": "self",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "tech": false
+      },
+      "name": "Barrel Roll",
+      "on": "attack",
+      "optional": true
+    },
+    {
+      "causesMiss": true,
+      "condition": {
+        "id": "npcf_chaff_launchers_ace",
+        "op": "has_effect_id",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "as": "flying",
+          "dist": 6,
+          "op": "move_self_toward_target",
+          "toward": "chosen",
+          "upTo": true
+        },
+        {
+          "cond": {
+            "id": "npcf_chaff_launchers_ace",
+            "op": "has_effect_id",
+            "who": "self"
+          },
+          "op": "if",
+          "then": [
+            {
+              "op": "add_status",
+              "status": "Soft Cover",
+              "target": "self",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true,
+        "tech": true
+      },
+      "name": "Barrel Roll",
+      "on": "attack",
+      "optional": true
+    }
+  ],
+  "id": "npcf_barrel_roll_ace"
+}

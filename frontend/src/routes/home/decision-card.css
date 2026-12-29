@@ -1,0 +1,162 @@
+/*
+ * DecisionCard — COMMS.app's pinned decision card, in the design's Brace-card idiom
+ * (`comms-attack-reaction-cards` 4.1): a mono header (`REACTION · <unit>` / `<player> DECIDES`), an
+ * Archivo question, the shared ReactionStakes tiles, a one-line summary, and two buttons (accept
+ * filled, decline outlined).
+ *
+ * The palette is the `--dc-*` tokens below, NEVER `--gms-accent` (GMS red inside the desktop shell,
+ * the 2.6:1 contrast failure). Every text/background pair is pinned ≥ 4.5:1 by
+ * `reactionPalette.contrast.test.ts`, which reads these declarations — change a token and the test
+ * re-checks it. `comms-decision-` = this file's class prefix.
+ */
+.comms-decisions {
+  --dc-strip-bg: #1b1a16;
+  --dc-bg: #23211c;
+  --dc-ink: #e8e4d8;
+  --dc-muted: #9a978e;
+  --dc-label: #f0c14b;
+  --dc-line: #4a463c;
+  --dc-fill-ink: #111111;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 2px solid var(--gms-ink);
+  background: var(--dc-strip-bg);
+  flex: none;
+}
+
+.comms-decision {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid var(--dc-ink);
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+}
+
+.comms-decision-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.comms-decision-unit {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 1.2px;
+  color: var(--dc-label);
+}
+
+.comms-decision-decider {
+  flex: none;
+  letter-spacing: 1px;
+  color: var(--dc-muted);
+}
+
+.comms-decision-question {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--dc-ink);
+}
+
+/* A decision without damage stakes (Overwatch, System Trauma) shows its authored sentence here. */
+.comms-decision-prompt {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--dc-ink);
+}
+
+/* The shared tiles, re-themed for this dark card (their defaults are the light modal paper). */
+.comms-decision .rs {
+  --rs-bg: var(--dc-bg);
+  --rs-ink: var(--dc-ink);
+  --rs-muted: var(--dc-muted);
+  --rs-line: var(--dc-line);
+  --rs-accept-line: var(--dc-ink);
+}
+
+.comms-decision-summary {
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--dc-muted);
+}
+
+.comms-decision-opts {
+  display: flex;
+  gap: 6px;
+}
+
+.comms-decision-opt {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 2px solid var(--dc-line);
+  background: transparent;
+  color: var(--dc-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.comms-decision-opt-accept {
+  border-color: var(--dc-ink);
+  background: var(--dc-ink);
+  color: var(--dc-fill-ink);
+}
+
+.comms-decision-opt:hover:not(:disabled),
+.comms-decision-opt:focus-visible:not(:disabled) {
+  border-color: var(--dc-ink);
+  outline: none;
+}
+
+/* A spectator's inert buttons: outlined and muted, still legible (the muted token is ≥ 4.5:1). */
+.comms-decision-opt:disabled {
+  border-color: var(--dc-line);
+  border-style: dashed;
+  background: transparent;
+  color: var(--dc-muted);
+  cursor: default;
+}
+
+.comms-decision-join {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 2px solid var(--dc-ink);
+  background: transparent;
+  color: var(--dc-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.comms-decision-join:hover,
+.comms-decision-join:focus-visible {
+  background: var(--dc-ink);
+  color: var(--dc-fill-ink);
+  outline: none;
+}

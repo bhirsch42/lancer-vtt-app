@@ -1,0 +1,43 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "effect": [
+        {
+          "actor": "target",
+          "cause": "corrosive_bite",
+          "on_fail": [
+            {
+              "amount": {
+                "tier": [
+                  4,
+                  5,
+                  6
+                ]
+              },
+              "dtype": "burn",
+              "op": "damage",
+              "target": "target"
+            }
+          ],
+          "op": "force_save",
+          "stat": "hull"
+        },
+        {
+          "op": "add_status",
+          "status": "Shredded",
+          "target": "target",
+          "until": {
+            "kind": "scene"
+          }
+        },
+        {
+          "message": "CORROSIVE BITE — two GM adjudications, both on the succeed-or-fail half. (1) TARGETING: RAW applies this to a character ADJACENT to the Monstrosity. This activation does NOT check adjacency (no shipped `kind:\"action\"` clause gates its own targeting legality) — pick an adjacent target. (2) SHREDDED DURATION: SHREDDED itself is real and enforced (a SHREDDED character benefits from neither ARMOR nor RESISTANCE, Core p.78) and it lands SUCCEED OR FAIL, as RAW says. But RAW's duration is \"until they regain any HP\", and no StatusExpiry token expresses an on-heal expiry. It is planted as {kind:\"scene\"} — the closest honest choice, and the only one that cannot leak past the encounter — so CLEAR IT BY HAND the instant the target regains any HP, even 1 (demand: status_expiry_on_hp_regain).",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_corrosive_bite_monstrosity"
+}

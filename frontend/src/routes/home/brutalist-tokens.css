@@ -1,0 +1,62 @@
+/*
+ * brutalist-tokens.css — the ONE source of truth for the GMS//OS brutalist surface.
+ *
+ * The diegetic terminal look (login, pilot picker, desktop, MECH.app/PILOT.app editors,
+ * the pilot info-tip, COMBAT.app) is deliberately hand-CSS, with no utility framework. The
+ * palette + textures + shadow scale live here once, and each per-file `--be-*` / `--bl-*` /
+ * `--gms-*` / `--combat-*` var ALIASES one of these (its references stay stable). Raw literal
+ * usages point straight at these vars.
+ *
+ * SCOPE = `:root` on purpose. These are inert custom properties — no leak into the app-wide
+ * brand theme; they render nothing until a brutalist rule references them. `:root` (not
+ * `.gms-os`) is required because some
+ * brutalist chrome — notably the login slot dropdown — renders through a portal on
+ * `document.body`, OUTSIDE `.gms-os`, and must still resolve the palette.
+ *
+ * Imported ONCE from `src/main.tsx` (next to `index.css`) so it loads for every brutalist
+ * surface regardless of route. To re-skin GMS//OS, change a value here — nowhere else.
+ */
+:root {
+  /* Palette — the GMS//OS ink-on-paper sheet with the single GMS red accent. */
+  --brutalist-accent: #c0240f; /* GMS red */
+  --brutalist-ink: #111; /* near-black ink (borders, body text) */
+  --brutalist-paper: #fff; /* paper field */
+  --brutalist-mute: #777; /* muted label ink */
+  --brutalist-faint: #999; /* faint / disabled ink */
+  --brutalist-ok: #1f7a3a; /* a live link on paper (USERS' LINKED seats) */
+  /* The desk the GMS//OS surface sits on. `.gms-os` aliases this as `--gms-bg`; the loading
+     interstitial's anti-flash hold (`.gms-boot-hold`) reads it directly, because that hold
+     renders OUTSIDE `.gms-os` and still has to match the desk it's about to become. */
+  --brutalist-desk: #1b1a18;
+
+  /* Desk-mat dither — the 0.7px dot texture under the login / desktop / pilot-picker mats. */
+  --brutalist-desk-mat: radial-gradient(
+    circle,
+    #cdc8bd 0,
+    #cdc8bd 0.7px,
+    transparent 0.7px
+  );
+
+  /* The shell's empty stage (`shell/shell.css`): a darker desk under a fainter dot matrix than the
+     login / picker mats, so the stage reads as quiet space. Same 0.7px dot and spacing. */
+  --brutalist-stage: #111010;
+  --brutalist-stage-mat: radial-gradient(
+    circle,
+    rgba(205, 200, 189, 0.08) 0,
+    rgba(205, 200, 189, 0.08) 0.7px,
+    transparent 0.7px
+  );
+
+  /* Hexagon avatar/tile clip — the pilot-glyph and "new pilot" tile silhouette. */
+  --brutalist-hex-clip: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+
+  /*
+   * Hard brutalist drop-shadows. These are FOUR DISTINCT values, not one offset reused:
+   * `-md`/`-lg` are the black hard shadow at two offsets; `-accent` is the red-tinted card
+   * hover; `-soft` is the lower-alpha ink shadow on the info-tip.
+   */
+  --brutalist-shadow-md: 4px 4px 0 rgba(0, 0, 0, 0.35); /* login primary button */
+  --brutalist-shadow-lg: 6px 6px 0 rgba(0, 0, 0, 0.35); /* editor mono window */
+  --brutalist-shadow-accent: 4px 4px 0 rgba(192, 36, 15, 0.35); /* pilot card hover (accent) */
+  --brutalist-shadow-soft: 6px 6px 0 rgba(17, 17, 17, 0.18); /* info-tip (softer ink) */
+}

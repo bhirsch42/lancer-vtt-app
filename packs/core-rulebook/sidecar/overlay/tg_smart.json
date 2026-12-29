@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "tag": {
+          "name": "smart"
+        }
+      }
+    }
+  ],
+  "id": "tg_smart"
+}

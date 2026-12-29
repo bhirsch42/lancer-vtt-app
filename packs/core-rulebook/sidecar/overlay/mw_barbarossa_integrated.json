@@ -1,0 +1,118 @@
+{
+  "effects": [
+    {
+      "kind": "select",
+      "select": {
+        "fallback": "mw_barbarossa_integrated",
+        "op": "select_profile",
+        "resource": "apocalypse_die",
+        "tiers": [
+          {
+            "at": 3,
+            "profile": "mw_barbarossa_integrated__charge_rail_3"
+          },
+          {
+            "at": 2,
+            "profile": "mw_barbarossa_integrated__charge_rail_2"
+          },
+          {
+            "at": 1,
+            "profile": "mw_barbarossa_integrated__charge_rail_1"
+          }
+        ],
+        "who": "self"
+      }
+    },
+    {
+      "effect": [
+        {
+          "key": "apocalypse_die",
+          "op": "set_resource",
+          "target": "self",
+          "val": 4
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "after"
+      },
+      "on": "attack"
+    },
+    {
+      "condition": {
+        "cmp": "==",
+        "key": "apocalypse_die",
+        "op": "resource",
+        "value": 1,
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Shredded",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Stunned",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    },
+    {
+      "condition": {
+        "cmp": "==",
+        "key": "apocalypse_die",
+        "op": "resource",
+        "value": 2,
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Shredded",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Impaired",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "mw_barbarossa_integrated"
+}

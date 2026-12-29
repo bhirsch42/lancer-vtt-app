@@ -1,0 +1,224 @@
+/*
+ * SQUAD (`SquadApp.tsx`, `decisions/0205` F3): a tab per lancer over either the board (a card per
+ * lancer) or a teammate's two columns, the pilot sheet left and the mech sheet right. Paper and
+ * ink as the hangar; the sheets bring their own `.unit-sheet-host` styling.
+ */
+.squad {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  container: squad / inline-size;
+}
+
+/* ---- the tabs ---- */
+.squad-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 2px solid var(--brutalist-ink);
+  background: #f6f4ee;
+}
+.squad-tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border: 0;
+  border-right: 1px solid #cfcabd;
+  background: transparent;
+  color: var(--brutalist-ink);
+  font-family: "JetBrains Mono", monospace;
+  text-align: left;
+  cursor: pointer;
+}
+.squad-tab:hover {
+  background: #ebe7dc;
+}
+.squad-tab[aria-selected="true"] {
+  background: var(--brutalist-ink);
+  color: #fff;
+  box-shadow: inset 0 -4px 0 var(--brutalist-accent);
+}
+.squad-tab--all {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.squad-tab .gms-roster-avatar {
+  width: 28px;
+  height: 31px;
+  font-size: 13px;
+}
+.squad-tab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.squad-tab-callsign {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+.squad-tab-sub {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.squad-empty {
+  padding: 28px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #555;
+}
+
+/* ---- the board ---- */
+.squad-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  padding: 24px 28px 32px;
+}
+.squad-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 2px solid var(--brutalist-ink);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.squad-card:hover .squad-card-callsign,
+.squad-card:focus-visible .squad-card-callsign {
+  text-decoration: underline;
+}
+.squad-card-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.squad-card-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.squad-card-callsign {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.squad-card-name {
+  font-size: 13px;
+  color: #444;
+}
+.squad-card-sub,
+.squad-card-frame,
+.squad-card-stat-label,
+.squad-card-talents {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  color: #6b6860;
+}
+.squad-card-mech {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 2px solid var(--brutalist-ink);
+}
+.squad-card-mechline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.squad-card-mechname {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.squad-card-frame {
+  text-transform: uppercase;
+}
+.squad-card-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.squad-card-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 6px;
+  border: 1px solid #cfcabd;
+}
+.squad-card-stat-value {
+  font-size: 16px;
+  font-weight: 800;
+}
+.squad-card-weapons {
+  font-size: 12px;
+  color: #333;
+}
+.squad-card-talents {
+  text-transform: uppercase;
+}
+
+/* ---- a teammate open: pilot left, mech right; stacked when the page is narrow ---- */
+.squad-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+}
+@container squad (min-width: 900px) {
+  .squad-sheet {
+    grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
+  }
+  .squad-col--pilot {
+    border-right: 2px solid var(--brutalist-ink);
+  }
+}
+.squad-col {
+  min-width: 0;
+}
+.squad-col--mech {
+  background: #faf9f5;
+}
+.squad-mechs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 16px 0;
+}
+.squad-mech-chip {
+  padding: 4px 10px;
+  border: 2px solid var(--brutalist-ink);
+  background: #fff;
+  color: var(--brutalist-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.squad-mech-chip.is-active::after {
+  content: " · ACTIVE";
+  font-weight: 400;
+}
+.squad-mech-chip[aria-pressed="true"] {
+  background: var(--brutalist-ink);
+  color: #fff;
+}

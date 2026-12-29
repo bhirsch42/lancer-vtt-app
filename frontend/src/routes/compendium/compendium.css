@@ -1,0 +1,297 @@
+/**
+ * COMPENDIUM archive — page-internal styling. Everything here is scoped to the COMPENDIUM page's `.compendium-*`
+ * classes: the brutalist record sheet's prose, its custom scrollbar, its hover states, and the
+ * welcome panel's scan sweep.
+ */
+
+/* rich-text inside record sheets (descriptions, effects, rank text) */
+.compendium-prose {
+  font-size: 13px;
+  line-height: 1.62;
+  color: #2c2a26;
+}
+.compendium-prose b,
+.compendium-prose strong {
+  color: #111;
+  font-weight: 700;
+}
+.compendium-prose p {
+  margin: 0 0 9px;
+}
+.compendium-prose p:last-child {
+  margin-bottom: 0;
+}
+/* One `<br>`-delimited paragraph of compendium prose, split out by `splitProseParagraphs`. Carries
+   the same gap as a real `<p>` — a `<div>` rather than a `<p>` because ~5% of the source paragraphs
+   embed a `<ul>`, which the HTML parser would kick straight back out of a `<p>`. (Styling the `<br>`
+   itself is not an option: Blink gives `<br>` no box, so display/height/margin on it do nothing.) */
+.compendium-para {
+  margin-bottom: 9px;
+}
+.compendium-para:last-child {
+  margin-bottom: 0;
+}
+.compendium-prose ul {
+  margin: 7px 0;
+  padding-left: 18px;
+}
+.compendium-prose li {
+  margin: 3px 0;
+}
+.compendium-prose em,
+.compendium-prose i {
+  font-style: italic;
+  color: #444;
+}
+
+/*
+ * The unbound `{VAL}` value slot — see `valSlot.tsx`. A tag *definition* has no number to bind, so
+ * the token reads the placeholder verbatim, braces included (`valSlot.tsx`'s `VAL_SLOT_TEXT`) —
+ * the braces do most of the "this is a slot" work and the styling only has to look intentional.
+ * No border: a hard border makes it look like a form field or a missing value. Sized in `em` and
+ * inked in `currentColor` so the one rule serves all three positions it appears in: a 13px list
+ * row title, the 27px bold detail heading over the dark header ground, and mid-sentence inside
+ * 13px body prose.
+ *
+ * Two properties here are load-bearing, not taste:
+ *   - `display: inline`, NOT `inline-block`. This sits mid-sentence in running prose; an
+ *     inline-block with vertical padding grows the line box and visibly spaces out the paragraph
+ *     around it. Horizontal padding is free — it can't move a baseline or a line height.
+ *   - no `line-height` override, for the same reason: a `line-height` on an inline-block is
+ *     exactly what lets it perturb its own line.
+ */
+.compendium-val-slot {
+  display: inline;
+  font-family: "JetBrains Mono", monospace;
+  /* mono runs visually larger than the surrounding Archivo at equal px, so a touch under 1em reads level */
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0 0.18em;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: inherit;
+  /* recessive on purpose: a placeholder is information the record doesn't have yet */
+  opacity: 0.8;
+  /* the placeholder is one indivisible token — never wrap between the braces and their neighbours */
+  white-space: nowrap;
+}
+
+/* the archive's chunky scrollbar */
+.compendium-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.compendium-scroll::-webkit-scrollbar-track {
+  background: #ece9e1;
+}
+.compendium-scroll::-webkit-scrollbar-thumb {
+  background: #111;
+  border: 2px solid #ece9e1;
+}
+
+/* hover states */
+.compendium-hover-row:hover {
+  background: #f4f1e8 !important;
+}
+.compendium-hover-rail:hover {
+  background: #e6e1d6 !important;
+}
+.compendium-hover-link:hover {
+  background: #f4f1e8 !important;
+}
+.compendium-hover-tag:hover {
+  background: #111 !important;
+  color: #fff !important;
+}
+.compendium-hover-ghost:hover {
+  background: #fff !important;
+  color: #111 !important;
+}
+.compendium-hover-close:hover {
+  background: #c0240f !important;
+  border-color: #c0240f !important;
+  color: #fff !important;
+}
+.compendium-hover-soft:hover {
+  opacity: 0.85;
+}
+.compendium-hover-facet:hover {
+  border-color: #111 !important;
+}
+
+/* welcome-panel light sweep */
+@keyframes compendiumsweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(300%);
+  }
+}
+.compendium-sweep {
+  animation: compendiumsweep 4.5s linear infinite;
+}
+
+/* detail-load motion: a brief, restrained fade + lift each time a record's detail mounts
+ * (remounted via key={ref}). Echoes the welcome sweep's idiom; instant content, no layout
+ * shift after the first frames. */
+@keyframes compendiumdetailin {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.compendium-detail-in {
+  animation: compendiumdetailin 220ms ease-out;
+  /* Query container so the frame record can adapt to the detail pane's own width: a stacked
+   * colored header when narrow, a name/tags-over-art hero overlay when there's room. */
+  container: compendium-detail / inline-size;
+}
+
+/* The chassis name/tags overlay rides on the hero art and is hidden until the pane is wide. */
+.compendium-chassis-overlay {
+  display: none;
+  transition: opacity 240ms ease;
+}
+
+/* ── Chassis reveal ─────────────────────────────────────────────────────────────────
+ * A two-pass "schematic materialize" that plays whenever a frame loads (the detail remounts
+ * per record, restarting these mount animations):
+ *   pass 1  the accent-grid silhouette (PNG-masked) wipes in bottom→top, then fades,
+ *   pass 2  the real chassis render wipes in (overlapping pass 1) over it,
+ *   then    the name/tags overlay rises in.
+ * All three share one ~1.1s timeline via tuned keyframe stops. Killed under reduced-motion. */
+@keyframes chassis-grid-sweep {
+  0% {
+    clip-path: inset(100% 0 0 0);
+    opacity: 1;
+  }
+  50% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+@keyframes chassis-img-reveal {
+  0%,
+  12% {
+    clip-path: inset(100% 0 0 0);
+  }
+  78%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes chassis-overlay-in {
+  0%,
+  78% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.compendium-chassis-grid {
+  animation: chassis-grid-sweep 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.compendium-chassis-overlay {
+  animation: chassis-overlay-in 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Hover the hero to emphasize the art: zoom the chassis render and fade the name/tags away
+ * so the render reads cleanly. The hero clips (overflow:hidden) so the scaled image stays in
+ * its frame. Disabled under prefers-reduced-motion below. */
+.compendium-chassis-img {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1);
+  animation: chassis-img-reveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.compendium-chassis-hero:hover .compendium-chassis-img {
+  transform: scale(1.07);
+}
+.compendium-chassis-hero:hover .compendium-chassis-overlay {
+  opacity: 0;
+}
+
+/* Wide detail pane, frame record: collapse the colored header to a thin manufacturer-color
+ * stripe (keeping the pop of brand color) and reveal the name/tags overlaid on the chassis
+ * hero. Narrow keeps the full stacked banner. */
+@container compendium-detail (min-width: 480px) {
+  .compendium-frame-header {
+    padding: 0 !important;
+    min-height: 7px !important;
+  }
+  .compendium-frame-header .compendium-frame-header-body {
+    display: none !important;
+  }
+  .compendium-chassis-overlay {
+    display: flex !important;
+  }
+}
+
+/* Honor prefers-reduced-motion — kill BOTH the detail-load animation and the welcome light
+ * sweep for users who ask for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .compendium-detail-in,
+  .compendium-sweep {
+    animation: none;
+  }
+  /* No reveal sweep and no hover zoom/fade emphasis — show the art at rest. */
+  .compendium-chassis-grid {
+    display: none;
+  }
+  .compendium-chassis-img,
+  .compendium-chassis-overlay {
+    transition: none;
+    animation: none;
+    clip-path: none;
+  }
+  .compendium-chassis-hero:hover .compendium-chassis-img {
+    transform: none;
+  }
+  .compendium-chassis-hero:hover .compendium-chassis-overlay {
+    opacity: 1;
+  }
+}
+/* The search and filter fields' leading icons (Font Awesome, `lib/Icon.tsx`). */
+/* The archive-wide query at the strip's right end (`lib/searchField.css`), inset in the strip. */
+.compendium-search {
+  flex: none;
+  align-self: center;
+  margin: 0 5px 0 10px;
+}
+.compendium-filter-icon {
+  flex: none;
+  font-size: 10px;
+  color: #999;
+}
+
+/* ---- the archive as a rail page (`CompendiumArchive`) ----
+   A flex column filling the shell's wide rail panel: the section strip keeps its height, the body
+   takes the rest and its panes scroll internally. */
+.compendium-archive {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #fff;
+}
+.compendium-archive-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #fff;
+}

@@ -1,0 +1,37 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "grants": "soft_cover",
+          "op": "create_area",
+          "origin": "site",
+          "shape": "disk",
+          "size": 2,
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "areaGrants": "soft_cover",
+          "burstRadius": 3,
+          "groupId": "smoke_mine",
+          "name": "Smoke Mine",
+          "op": "deploy_mine",
+          "trigger": "ally"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_pattern_a_smoke_charges"
+}

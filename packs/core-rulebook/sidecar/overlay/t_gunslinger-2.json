@@ -1,0 +1,29 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "forced_attack",
+          "target": "attacker",
+          "weapon": {
+            "pick": {
+              "mount": "Auxiliary",
+              "ranged": true,
+              "reach": "range"
+            }
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "damage",
+        "hit": true,
+        "ranged": true
+      },
+      "name": "Return Fire",
+      "on": "damage",
+      "optional": true
+    }
+  ],
+  "id": "t_gunslinger:2"
+}

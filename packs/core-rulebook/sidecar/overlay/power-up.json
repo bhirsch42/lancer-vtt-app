@@ -1,0 +1,12 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "attackerAccuracy": 1,
+        "saveCheckBonus": 1
+      }
+    }
+  ],
+  "id": "Power Up"
+}

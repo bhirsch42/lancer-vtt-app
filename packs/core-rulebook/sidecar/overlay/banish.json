@@ -1,0 +1,27 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "amount": {
+            "moved": "spaces",
+            "mult": 2
+          },
+          "op": "add_heat",
+          "target": "self",
+          "upTo": {
+            "key": "banish_heat",
+            "max": 6
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "move",
+        "voluntary": true
+      },
+      "on": "move"
+    }
+  ],
+  "id": "Banish"
+}

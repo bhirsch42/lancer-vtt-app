@@ -1,0 +1,86 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "cond": {
+            "groupId": "sentinel_drone",
+            "live": true,
+            "op": "object_group_deployed",
+            "who": "self"
+          },
+          "else": [
+            {
+              "aura": {
+                "radius": 2
+              },
+              "edef": 10,
+              "evasion": 10,
+              "groupId": "sentinel_drone",
+              "kind": "drone",
+              "name": "Sentinel Drone",
+              "op": "deploy_object",
+              "placement": "sensors",
+              "sectionCount": 1,
+              "size": 0.5
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "op": "choose",
+              "options": [
+                {
+                  "effect": [
+                    {
+                      "groupId": "sentinel_drone",
+                      "op": "recall_object"
+                    }
+                  ],
+                  "id": "recall",
+                  "label": "Recall the sentinel drone"
+                },
+                {
+                  "effect": [
+                    {
+                      "groupId": "sentinel_drone",
+                      "op": "redeploy_object",
+                      "placement": "sensors"
+                    }
+                  ],
+                  "id": "redeploy",
+                  "label": "Redeploy it to a new location"
+                }
+              ],
+              "prompt": "ms_sentinel_drone"
+            }
+          ]
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "condition": {
+        "op": "hostile_to",
+        "relativeTo": "self",
+        "who": "target"
+      },
+      "effect": [
+        {
+          "amount": 3,
+          "dtype": "kinetic",
+          "op": "damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "aura",
+        "moment": "before_attack"
+      },
+      "on": "aura"
+    }
+  ],
+  "id": "ms_sentinel_drone"
+}

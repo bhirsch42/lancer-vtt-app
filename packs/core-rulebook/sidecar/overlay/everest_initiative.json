@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "activation": "free",
+      "effect": [
+        {
+          "actionId": "grant_quick_action",
+          "op": "grant_action_allowance"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "everest_initiative"
+}

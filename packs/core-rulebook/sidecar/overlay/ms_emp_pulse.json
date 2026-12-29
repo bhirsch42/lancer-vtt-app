@@ -1,0 +1,63 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Stunned",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        },
+        {
+          "as": "target",
+          "effect": [
+            {
+              "actor": "target",
+              "on_fail": [
+                {
+                  "op": "add_status",
+                  "status": "Stunned",
+                  "target": "target",
+                  "until": {
+                    "edge": "end",
+                    "kind": "turn",
+                    "who": "target"
+                  }
+                }
+              ],
+              "op": "force_save",
+              "stat": "systems"
+            }
+          ],
+          "in": {
+            "exclude_origin": true,
+            "origin": "self",
+            "select": "character",
+            "shape": "disk",
+            "size": 1,
+            "where": {
+              "op": "not",
+              "pred": {
+                "op": "has_status",
+                "status": "Biological",
+                "who": "target"
+              }
+            }
+          },
+          "op": "for_each"
+        },
+        {
+          "message": "EMP PULSE: 'Characters other than yourself can only be Stunned 1/scene by this effect' is NOT automated — no per-target/per-scene ledger exists (demand per_target_scene_use_cap). If a character caught in this burst was already Stunned by this EMP Pulse earlier this scene, undo that character's Stunned by hand (their Systems save still rolls above). The activator's own Stun is exempt from the cap and always applies.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_emp_pulse"
+}

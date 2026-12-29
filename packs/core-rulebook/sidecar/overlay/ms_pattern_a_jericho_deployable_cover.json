@@ -1,0 +1,40 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "cond": {
+            "groupId": "jericho_cover",
+            "op": "object_group_deployed",
+            "who": "self"
+          },
+          "else": [
+            {
+              "armor": 0,
+              "groupId": "jericho_cover",
+              "kind": "object",
+              "name": "Cover",
+              "objectProfile": {
+                "blocksMovement": true,
+                "blocksSight": true,
+                "cover": "hard"
+              },
+              "op": "deploy_object",
+              "sectionCount": 2
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "groupId": "jericho_cover",
+              "op": "recall_object"
+            }
+          ]
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_pattern_a_jericho_deployable_cover"
+}

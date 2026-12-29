@@ -1,0 +1,5 @@
+[test]
+# Runs once per `bun test` process before any test file. Shrinks the CLI ws settle
+# window for the suite (see scripts/test-preload.ts). Inherited by spawned test
+# children, so subprocess-driven tests benefit too.
+preload = ["./scripts/test-preload.ts"]

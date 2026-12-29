@@ -1,0 +1,51 @@
+/*
+ * The app's two display faces — Archivo (UI sans) and JetBrains Mono (the terminal/monospace
+ * face) — self-hosted from `frontend/public/fonts/`, NOT fetched from Google Fonts. Both are
+ * vendored, latin-subset, variable-weight `woff2` files pulled from Google's own font-hosting
+ * CDN, which is itself just a redistribution mirror of the upstream open-source releases —
+ * Archivo (Omnibus-Type) and JetBrains Mono (JetBrains / Philipp Nurullin / Konstantin
+ * Bulenkov) — both licensed SIL Open Font License 1.1. The license texts are vendored alongside
+ * the fonts (`archivo-OFL.txt`, `jetbrains-mono-OFL.txt`), satisfying OFL's copyright/license-
+ * notice retention requirement; no in-UI attribution is required.
+ *
+ * WHY SELF-HOSTED: fetching the faces from Google's font-hosting domains makes every client load
+ * depend on a third party before text can paint in the right face — the only outside call a
+ * game-night app would have. Self-hosted, a LAN-only or flaky-uplink table gets the real faces
+ * unconditionally. (`fonts.test.ts`, alongside this file, is the permanent regression fence
+ * against such an `@import` creeping back in.)
+ *
+ * WHY ONE FILE PER FAMILY: both Archivo and JetBrains Mono are variable fonts (`fvar`/`gvar`/
+ * `avar`/`STAT` tables), so a single latin-subset file covers every weight in its `font-weight`
+ * range — no per-weight file needed.
+ *
+ * WHY `font-display: block` (not `swap`): with a same-origin ~35 KB file the block period is
+ * satisfied in single-digit milliseconds, so text paints in the real face from first paint with
+ * no swap reflow at all. `swap` would buy a guaranteed reflow for no benefit on a local fetch.
+ *
+ * WHY THIS FILE, IMPORTED GLOBALLY FROM `main.tsx` (before `./index.css`): mirrors the
+ * `brutalist-tokens.css` precedent there — loaded app-wide rather than from a route component
+ * so portaled/desktop chrome resolves the faces too, and font availability doesn't ride on
+ * whichever route-scoped stylesheets happen to be in the bundle (CSS requires `@import` to
+ * precede all other rules, so a bundler reorder could silently drop a face).
+ */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 100%;
+  font-display: block;
+  src: url("/fonts/archivo-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: block;
+  src: url("/fonts/jetbrains-mono-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

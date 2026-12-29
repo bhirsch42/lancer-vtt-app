@@ -1,0 +1,21 @@
+{
+  "effects": [
+    {
+      "activation": "free",
+      "effect": [
+        {
+          "dist": 2,
+          "op": "move_spaces"
+        },
+        {
+          "op": "remove_status",
+          "status": "Sea Legs",
+          "target": "self"
+        }
+      ],
+      "kind": "action",
+      "name": "Sea Legs"
+    }
+  ],
+  "id": "Sea Legs"
+}

@@ -1,0 +1,49 @@
+{
+  "effects": [
+    {
+      "activation": "quick_tech",
+      "effect": [
+        {
+          "grants": "none",
+          "op": "create_area",
+          "origin": "site_pair",
+          "pairWithin": 5,
+          "replace": true,
+          "shape": "disk",
+          "size": 0,
+          "until": {
+            "kind": "scene"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "effect": [
+        {
+          "actor": "target",
+          "on_fail": [
+            {
+              "dist": 10,
+              "op": "forced_move",
+              "target": "target",
+              "toward": "pair"
+            }
+          ],
+          "op": "force_save",
+          "stat": "hull"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "aura",
+        "moment": [
+          "turn_start",
+          "enter"
+        ]
+      },
+      "on": "aura"
+    }
+  ],
+  "id": "ms_accelerate"
+}

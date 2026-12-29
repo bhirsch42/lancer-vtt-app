@@ -1,0 +1,14 @@
+{
+  "atomVocabVersion": 1,
+  "dependsOn": [],
+  "enriches": "Lancer Core Book",
+  "entries": [
+    "Argonaut Shield",
+    "ms_pattern_a_smoke_charges",
+    "Power Up",
+    "Stasis"
+  ],
+  "formatVersion": 1,
+  "id": "drifted-sidecar-fixture",
+  "schemaVersion": 1
+}

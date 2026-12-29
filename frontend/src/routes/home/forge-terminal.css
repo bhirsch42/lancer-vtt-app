@@ -1,0 +1,192 @@
+/*
+ * forge-terminal.css — the dark CRT world inside FORGE's panel (`decisions/0028B`).
+ *
+ * This is the intended aesthetic reversal: VIRGIL's transcript is NOT the white brutalist paper the
+ * other Omnihook pages share — it's a dark phosphor terminal the NHP speaks through, framed by the
+ * panel's ink header (`forge-guide.css`).
+ *
+ * Everything is scoped under `.forge-term-*` (prefixed) so these generic-sounding names never
+ * collide with the global home-surface CSS in gms-desktop.css.
+ */
+
+.forge-term-root {
+  --forge-bg: #0a0c11;
+  --forge-ink: #d7deea; /* bright light — the body text, high contrast on the dark field */
+  --forge-accent: #6fe3c2; /* mint phosphor — VIRGIL's prompt, the open-↗ links */
+  --forge-warn: #ffb454; /* amber — `warn` signals (over-budget / invalid) */
+  --forge-muted: #7f8a9c; /* dim — system chrome, brackets, the "research" link */
+  --forge-line: #1d2230;
+  --forge-term: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  position: relative;
+  min-height: 100%;
+  padding: 20px 22px 28px;
+  background: var(--forge-bg);
+  color: var(--forge-ink);
+  font-family: var(--forge-term);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow: hidden; /* contain the vignette overlay */
+}
+
+/* A soft phosphor vignette so the field reads as a lit panel, not flat black. */
+.forge-term-root::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(120% 70% at 50% -8%, rgba(111, 227, 194, 0.1) 0%, transparent 58%);
+}
+
+/* All real content sits above the overlay. */
+.forge-term-feed {
+  position: relative;
+  z-index: 3;
+}
+
+/* ---- The transcript feed ---- */
+.forge-term-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* A VIRGIL narration line — his accent prompt glyph, then the words. */
+.forge-term-line {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.forge-term-glyph {
+  flex: none;
+  user-select: none;
+  font-weight: 700;
+  color: var(--forge-accent);
+}
+.forge-term-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+.forge-term-signoff .forge-term-text {
+  color: var(--forge-accent);
+}
+
+/* A section's label, above its quip: `SKILL TRIGGERS · PILOT`. */
+.forge-term-section {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--forge-line);
+  color: var(--forge-muted);
+  font-size: 10.5px;
+  letter-spacing: 1.5px;
+}
+
+/* A task: the whole row is its SHOW ▸ button — glyph, the build signal, SHOW ▸ at the end. */
+.forge-term-task {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--forge-ink);
+  font: 12px/1.35 var(--forge-term);
+  text-align: left;
+}
+button.forge-term-task {
+  cursor: pointer;
+}
+button.forge-term-task:hover,
+button.forge-term-task:focus-visible {
+  background: rgba(111, 227, 194, 0.12);
+  outline: none;
+}
+.forge-term-signal {
+  flex: 1;
+  min-width: 0;
+  color: var(--forge-ink);
+}
+.forge-term-task.is-warn .forge-term-signal,
+.forge-term-task.is-warn .forge-term-glyph {
+  color: var(--forge-warn);
+}
+.forge-term-show {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--forge-accent);
+}
+
+/* The research-↗ link under a section's first task — bare terminal type. */
+.forge-term-link {
+  font-family: var(--forge-term);
+  font-size: 12px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--forge-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.forge-term-link:hover {
+  text-decoration: underline;
+  filter: brightness(1.12);
+}
+.forge-term-link.is-research {
+  align-self: flex-start;
+  padding-left: 8px;
+  font-size: 11px;
+  color: var(--forge-muted);
+}
+.forge-term-link.is-research:hover {
+  color: var(--forge-ink);
+}
+.forge-term-arrow {
+  color: var(--forge-muted);
+  user-select: none;
+}
+
+/* ---- The blinking caret on the actively-typing line + the resting prompt ---- */
+.forge-term-caret::after {
+  content: "▍";
+  margin-left: 1px;
+  color: var(--forge-accent);
+  animation: forge-term-blink 1.05s steps(1) infinite;
+}
+.forge-term-prompt {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-top: 12px;
+  position: relative;
+  z-index: 3;
+  color: var(--forge-accent);
+}
+.forge-term-prompt-caret::after {
+  content: "▍";
+  color: var(--forge-accent);
+  animation: forge-term-blink 1.05s steps(1) infinite;
+}
+@keyframes forge-term-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-term-caret::after,
+  .forge-term-prompt-caret::after {
+    animation: none;
+  }
+}

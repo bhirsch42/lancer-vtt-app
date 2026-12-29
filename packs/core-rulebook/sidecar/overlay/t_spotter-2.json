@@ -1,0 +1,118 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "level": "full",
+          "op": "reveal",
+          "target": "target"
+        },
+        {
+          "cond": {
+            "op": "not",
+            "pred": {
+              "op": "moved_this_turn",
+              "who": "self"
+            }
+          },
+          "op": "if",
+          "then": [
+            {
+              "op": "add_status",
+              "status": "Panopticon Ready",
+              "target": "self",
+              "until": {
+                "edge": "start",
+                "kind": "turn",
+                "who": "source"
+              }
+            }
+          ]
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "action",
+        "verb": "lock_on"
+      },
+      "on": "action"
+    },
+    {
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Panopticon Ready",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "on": "move"
+    },
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Panopticon Ready",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Panopticon Ready",
+          "target": "self"
+        },
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [
+                {
+                  "as": "target",
+                  "effect": [
+                    {
+                      "op": "add_status",
+                      "status": "Lock On",
+                      "target": "target",
+                      "until": {
+                        "kind": "until_removed"
+                      }
+                    },
+                    {
+                      "level": "full",
+                      "op": "reveal",
+                      "target": "target"
+                    }
+                  ],
+                  "in": {
+                    "origin": "self",
+                    "select": "character",
+                    "shape": "disk",
+                    "size": 10,
+                    "size_from": "sensors",
+                    "where": {
+                      "op": "line_of_sight",
+                      "relativeTo": "target",
+                      "who": "self"
+                    }
+                  },
+                  "op": "choose_from_area",
+                  "prompt": "panopticon_target"
+                }
+              ],
+              "id": "lock_on",
+              "label": "Lock On (Panopticon, free)"
+            },
+            {
+              "effect": [],
+              "id": "skip",
+              "label": "Skip"
+            }
+          ],
+          "prompt": "panopticon"
+        }
+      ],
+      "kind": "triggered",
+      "on": "end_turn"
+    }
+  ],
+  "id": "t_spotter:2"
+}

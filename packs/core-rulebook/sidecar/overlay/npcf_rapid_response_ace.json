@@ -1,0 +1,37 @@
+{
+  "effects": [
+    {
+      "bystander": true,
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "hostile_to",
+            "relativeTo": "target",
+            "who": "self"
+          },
+          {
+            "op": "line_of_sight",
+            "relativeTo": "target",
+            "who": "self"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Reaction Boost",
+          "target": "self",
+          "until": {
+            "kind": "this_turn"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "name": "Rapid Response",
+      "on": "move",
+      "optional": true
+    }
+  ],
+  "id": "npcf_rapid_response_ace"
+}

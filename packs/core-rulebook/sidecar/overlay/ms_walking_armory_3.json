@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "instead": {
+        "op": "prevent"
+      },
+      "kind": "replacement",
+      "match": {
+        "firstAttackRoll": {
+          "crit": true
+        },
+        "own": true,
+        "pool": "ms_walking_armory_3"
+      },
+      "name": "Efficiency",
+      "on": "expend_charges"
+    }
+  ],
+  "id": "ms_walking_armory_3"
+}

@@ -1,0 +1,45 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "has_status",
+          "status": "Trampling",
+          "who": "self"
+        }
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Trampling",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "on": "start_turn"
+    },
+    {
+      "effect": [
+        {
+          "amount": {
+            "tier": [
+              2,
+              3,
+              4
+            ]
+          },
+          "dtype": "kinetic",
+          "op": "damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "on": "trample"
+    }
+  ],
+  "id": "npcf_trample_cataphract"
+}

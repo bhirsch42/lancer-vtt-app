@@ -1,0 +1,44 @@
+{
+  "effects": [
+    {
+      "activation": "protocol",
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "not",
+            "pred": {
+              "op": "target_is",
+              "who": "self"
+            }
+          },
+          {
+            "op": "line_of_sight",
+            "relativeTo": "target",
+            "who": "self"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "partner": "self",
+          "status": "Projected Shield",
+          "target": "target",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        },
+        {
+          "amount": 1,
+          "op": "add_heat",
+          "target": "self"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_type_3_projected_shield"
+}

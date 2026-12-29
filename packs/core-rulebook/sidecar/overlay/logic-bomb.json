@@ -1,0 +1,31 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "not",
+        "pred": {
+          "among": "character",
+          "op": "exists_ally",
+          "rel": "adjacent",
+          "relativeTo": "self",
+          "who": "self"
+        }
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Slowed",
+          "target": "self"
+        },
+        {
+          "op": "remove_status",
+          "status": "Logic Bomb",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "on": "end_turn"
+    }
+  ],
+  "id": "Logic Bomb"
+}

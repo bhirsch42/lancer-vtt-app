@@ -1,0 +1,86 @@
+{
+  "effects": [
+    {
+      "kind": "select",
+      "select": {
+        "fallback": "mw_leviathan_heavy_assault_cannon__standard",
+        "op": "select_profile",
+        "status": "Leviathan Spun Up",
+        "tiers": [
+          {
+            "at": 1,
+            "profile": "mw_leviathan_heavy_assault_cannon__spin_up_mode"
+          }
+        ],
+        "who": "self"
+      }
+    },
+    {
+      "activation": "quick",
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "has_status",
+          "status": "Leviathan Spun Up",
+          "who": "self"
+        }
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "sourceOverride": "mw_leviathan_heavy_assault_cannon",
+          "status": "Leviathan Spun Up",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        },
+        {
+          "op": "add_status",
+          "sourceOverride": "mw_leviathan_heavy_assault_cannon",
+          "status": "Slowed",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "protocol",
+      "condition": {
+        "op": "has_status",
+        "status": "Leviathan Spun Up",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Leviathan Spun Up",
+          "target": "self"
+        },
+        {
+          "cond": {
+            "op": "has_status",
+            "source": {
+              "id": "mw_leviathan_heavy_assault_cannon"
+            },
+            "status": "Slowed",
+            "who": "self"
+          },
+          "op": "if",
+          "then": [
+            {
+              "op": "remove_status",
+              "status": "Slowed",
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "mw_leviathan_heavy_assault_cannon"
+}

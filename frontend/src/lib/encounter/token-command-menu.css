@@ -1,0 +1,1119 @@
+/*
+ * token-command-menu.css — the `tcm-` class family: the token command menu's floating card stack
+ * (`TokenCommandMenu.tsx`, `projects/token-command-menu.md` 2.1-2.2, 2.6). Measurements, colours
+ * and timings are v18 of the prototype's `project/ActionMenu.dc.html` (v17's tilt). Palette through
+ * `brutalist-tokens.css` where a token exists; the protocol yellow is `--color-warn`'s #f0c14b and
+ * its legend ink the prototype's #9a6c00.
+ */
+.tcm,
+.tcm-fseq {
+  --tcm-ink: var(--brutalist-ink);
+  --tcm-paper: var(--brutalist-paper);
+  --tcm-red: var(--brutalist-accent);
+  --tcm-mute: var(--brutalist-mute);
+  --tcm-grey: #9a9a9a;
+  --tcm-rule: #e3e0d8;
+  --tcm-bar: #f1efea;
+  --tcm-proto: #f0c14b;
+  --tcm-proto-ink: #9a6c00;
+  --tcm-ease: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --tcm-mono: "JetBrains Mono", monospace;
+  --tcm-w: 280px;
+  font-family: "Archivo", system-ui, sans-serif;
+  color: var(--tcm-ink);
+  text-align: left;
+}
+.tcm {
+  /* Docked at the top of the unit column (`unit-column.css`). A flex column, so when the
+     column is short the card stack gives way and the active card's rows scroll, while the header
+     and END TURN keep their size. */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* The card width: 280px, the unit panel's card below it (`unit-intel-card.css`), so the column's
+     edges line up. The tilt and preview offsets below are fractions of it, so they stay
+     proportional. */
+  --tcm-persp: calc(var(--tcm-w) * 3.09);
+  z-index: 20;
+  width: var(--tcm-w);
+}
+/* ── enter and leave (`CommandMenuPresence.tsx`) ─────────────────────────────────────
+ * The menu follows the selection: it comes in on select and goes out on deselect, and a switch
+ * between units runs both at once. The motion is the card stack's own: the leaving menu takes the
+ * ancestor (`left`) role's transform and exit timing, the entering one comes in from the left, the
+ * hidden (`right`) role's transform mirrored (developer, 2026-09-28: the menu docks at the canvas's
+ * left edge, so it enters from that side), with the `active` role's overshoot. The shown wrapper is
+ * in the unit column's flow (`unit-column.css`); a leaving copy sits on the same bottom edge out of
+ * flow. The transform origin is the menu's left-bottom corner, where it meets the unit panel. */
+.tcm-presence {
+  --tcm-w: 280px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  z-index: 20;
+  transform-origin: left bottom;
+  animation: tcm-enter 230ms cubic-bezier(0.22, 1.25, 0.36, 1) backwards;
+}
+.tcm-presence.is-leaving {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  animation: tcm-leave 200ms ease-in both;
+  pointer-events: none;
+}
+.tcm-presence.is-leaving *,
+.tcm-presence.is-entering * {
+  /* Leaving: inert. Entering: the double-click window (R3), so the second click reaches the board. */
+  pointer-events: none !important;
+}
+@keyframes tcm-enter {
+  from {
+    transform: perspective(calc(var(--tcm-w) * 3.09)) translateX(calc(var(--tcm-w) * -1.208)) rotateY(-24deg) scale(0.84);
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(calc(var(--tcm-w) * 3.09)) translateX(0) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes tcm-leave {
+  from {
+    transform: perspective(calc(var(--tcm-w) * 3.09)) translateX(0) rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0;
+  }
+  to {
+    transform: perspective(calc(var(--tcm-w) * 3.09)) translateX(calc(var(--tcm-w) * -0.253)) rotateY(-10deg) scale(0.88);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcm-presence {
+    animation: none;
+  }
+  .tcm-presence.is-leaving {
+    display: none;
+  }
+}
+
+/* A press that began on the board is in flight: every part of the menu lets the pointer through. */
+.tcm.is-passthrough,
+.tcm.is-passthrough * {
+  pointer-events: none !important;
+}
+
+/* ── the fixed header ─────────────────────────────────────────────────────────────── */
+.tcm-head {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 11px;
+  background: var(--tcm-paper);
+  border: 2px solid var(--tcm-ink);
+  box-shadow: var(--brutalist-shadow-lg);
+}
+.tcm-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+/* The two diamonds are one glossary Term (the Actions rule); a row of diamonds takes no underline. */
+.tcm-dots-term {
+  display: flex;
+  gap: 7px;
+  text-decoration: none;
+}
+.tcm-dot-slot {
+  display: flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+}
+.tcm-dot {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #c9c4ba;
+  transform: rotate(45deg);
+}
+.tcm-dot.is-full {
+  border-color: var(--tcm-red);
+  background: var(--tcm-red);
+}
+/* The diamond(s) a hovered row would spend: 1 ↔ 0.4 every 360ms, each change eased over 160ms. */
+.tcm-dot.is-pending {
+  animation: tcm-pulse 720ms ease-out infinite;
+}
+@keyframes tcm-pulse {
+  0% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* The movement readout (v20): the move count in the movement wash's blue, the Boost's extra in the
+   boost ring's violet, each darkened to read on the white header (#2a73b8, #5b55d6). */
+.tcm-move,
+.tcm-boost {
+  font-family: var(--tcm-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.tcm-move {
+  color: #2a73b8;
+}
+.tcm-boost {
+  margin-left: -4px;
+  color: #5b55d6;
+}
+.tcm-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--tcm-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.tcm-turn-line {
+  color: var(--tcm-red);
+}
+.tcm-unit {
+  color: #555;
+}
+
+/* The unit line (`menu-advisory-diet` R2): the one reason that holds for the whole unit. */
+.tcm-notice {
+  position: relative;
+  z-index: 6;
+  margin-top: 4px;
+  padding: 4px 11px;
+  border: 2px solid var(--tcm-ink);
+  box-shadow: var(--brutalist-shadow-lg);
+  background: var(--tcm-ink);
+  color: var(--tcm-paper);
+  font-family: var(--tcm-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── the stack and its cards ──────────────────────────────────────────────────────── */
+/* The unit's reaction while it is not acting (F2), in the unit sheet's OPEN / SPENT words. */
+.tcm-reaction {
+  position: relative;
+  z-index: 6;
+  margin-top: 4px;
+  padding: 4px 11px;
+  border: 2px solid var(--tcm-ink);
+  box-shadow: var(--brutalist-shadow-lg);
+  background: var(--tcm-paper);
+  color: var(--tcm-grey);
+  font-family: var(--tcm-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.tcm-reaction.is-open {
+  color: var(--tcm-ink);
+}
+.tcm > * {
+  flex-shrink: 0;
+}
+/* The stack's height slides between screens (`useAnimatedHeight`); the cards sit on its bottom edge,
+   so a screen change moves only the menu's top edge. */
+.tcm > .tcm-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex-shrink: 1;
+  min-height: 0;
+  margin-top: 7px;
+}
+/* A menu with no cards (a DONE unit's, F1) needs no gap for them. */
+.tcm-stack:empty {
+  margin-top: 0;
+}
+.tcm-card {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--tcm-w);
+  background: var(--tcm-paper);
+  border: 2px solid var(--tcm-ink);
+  box-shadow: var(--brutalist-shadow-lg);
+  transform-origin: left bottom;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+  transition:
+    transform 200ms ease-in,
+    opacity 140ms ease-in;
+}
+.tcm-card > * {
+  flex-shrink: 0;
+}
+/* When the column is too short for the card, its rows scroll; the title, notices and foot stay. */
+.tcm-card > .tcm-rows {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.tcm-card.is-active {
+  /* In flow, so the stack is as tall as the active card and END TURN sits under it; it gives way,
+     down to its fixed parts, when the column is short. */
+  position: relative;
+  flex-shrink: 1;
+  min-height: 0;
+  transform: perspective(var(--tcm-persp)) translateX(0) rotateY(0deg) scale(1);
+  opacity: 1;
+  z-index: 3;
+  pointer-events: auto;
+  transition:
+    transform 230ms var(--tcm-ease),
+    opacity 150ms ease-out;
+}
+.tcm-card.is-preview {
+  transform: perspective(var(--tcm-persp)) translateX(calc(var(--tcm-w) * 1.062)) rotateY(14deg) scale(0.9);
+  opacity: 0.82;
+  z-index: 2;
+  pointer-events: auto;
+  cursor: pointer;
+  background: #fbfaf7;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.22);
+  transition:
+    transform 240ms var(--tcm-ease) 70ms,
+    opacity 200ms ease-out 70ms;
+}
+/* Every role carries the same transform function list, so the transitions interpolate the tilt. */
+.tcm-card.is-left {
+  transform: perspective(var(--tcm-persp)) translateX(calc(var(--tcm-w) * -0.253)) rotateY(-10deg) scale(0.88);
+}
+.tcm-card.is-right {
+  transform: perspective(var(--tcm-persp)) translateX(calc(var(--tcm-w) * 1.208)) rotateY(24deg) scale(0.84);
+}
+.tcm-card.is-preview .tcm-rows {
+  pointer-events: none;
+}
+
+/* ── the title bar ────────────────────────────────────────────────────────────────── */
+.tcm-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-bottom: 2px solid var(--tcm-ink);
+  background: var(--tcm-bar);
+}
+.tcm-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 2px 7px;
+  border: 2px solid var(--tcm-ink);
+  background: var(--tcm-paper);
+  color: var(--tcm-ink);
+  cursor: pointer;
+  font-family: var(--tcm-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.tcm-back[aria-disabled="true"] {
+  border-color: #bbb;
+  color: var(--tcm-grey);
+  cursor: default;
+}
+.tcm-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--tcm-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.tcm-crumb {
+  color: var(--tcm-mute);
+}
+.tcm-crumb.is-current {
+  color: var(--tcm-ink);
+}
+
+/* ── the protocol legend and glyph ────────────────────────────────────────────────── */
+.tcm-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 11px 3px;
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #555;
+  text-transform: uppercase;
+}
+.tcm-legend-proto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tcm-proto-ink);
+}
+.tcm-legend-glyph {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin: 0 1px;
+  border: 2px solid var(--tcm-proto-ink);
+  transform: rotate(45deg);
+}
+.tcm-proto {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin: 0 2px;
+  border: 2px solid var(--tcm-proto);
+  box-shadow:
+    0 0 0 1px var(--tcm-ink),
+    inset 0 0 0 1px var(--tcm-ink);
+  transform: rotate(45deg);
+}
+.tcm-proto.is-dim {
+  border-color: #e6dcc0;
+  box-shadow: none;
+}
+
+/* ── rows ─────────────────────────────────────────────────────────────────────────── */
+.tcm-rows {
+  display: flex;
+  flex-direction: column;
+}
+.tcm-card[data-screen="root"] .tcm-rows {
+  padding-top: 4px;
+}
+.tcm-row {
+  display: flex;
+  width: 100%;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 0;
+  border-bottom: 1px solid var(--tcm-rule);
+  background: var(--tcm-paper);
+  color: var(--tcm-ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background 90ms ease-out,
+    color 90ms ease-out;
+}
+.tcm-row.is-mount {
+  padding: 7px 11px;
+}
+.tcm-row.is-unavail {
+  color: var(--tcm-grey);
+  cursor: default;
+}
+.tcm-row.is-picked {
+  background: #fff5f2;
+}
+.tcm-row.is-hover {
+  background: var(--tcm-ink);
+  color: #fff;
+}
+.tcm-row:focus-visible {
+  outline: 2px solid var(--tcm-red);
+  outline-offset: -2px;
+}
+.tcm-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex-grow: 1;
+}
+.tcm-label-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tcm-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  text-transform: uppercase;
+}
+.tcm-row.is-mount .tcm-label {
+  font-size: 12px;
+}
+.tcm-row.is-used .tcm-label {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+/* The line under a row's name: a greyed reason or a derived detail. It wraps, never truncates;
+   the rules blurb lives behind the (i) instead. */
+.tcm-sub {
+  font-size: 10px;
+  font-weight: 400;
+  color: #555;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tcm-row.is-unavail .tcm-sub {
+  color: var(--tcm-grey);
+}
+.tcm-row.is-hover .tcm-sub {
+  color: #c9c4ba;
+}
+.tcm-sub.is-help,
+.tcm-row.is-unavail .tcm-sub.is-help {
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: normal;
+  color: #777;
+}
+.tcm-row.is-used .tcm-sub.is-help {
+  color: #8a3a2c;
+}
+.tcm-mount-name {
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--tcm-faint, #999);
+}
+.tcm-row.is-hover .tcm-mount-name {
+  color: #8a877f;
+}
+.tcm-weapon {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tcm-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 7px;
+  font-family: var(--tcm-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+.tcm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.tcm-tag {
+  padding: 1px 5px;
+  border: 1px solid var(--tcm-ink);
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+/* A charged Recharge feature's target (`5+`) beside its name, and a ranged-or-melee weapon's mode line. */
+.tcm-recharge {
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+}
+.tcm-wmode {
+  text-transform: uppercase;
+}
+.tcm-row.is-unavail .tcm-tag {
+  border-color: #ccc;
+  color: var(--tcm-grey);
+}
+.tcm-row.is-hover .tcm-tag {
+  border-color: #8a877f;
+  color: #e9e6df;
+}
+
+/* The (i) beside a row's name: hover, tap (or the row's keyboard focus) shows its rules text in the
+   glossary `<Term>` popover (`lib/glossary/Term.tsx`). A tag chip is a Term too. Both are already
+   boxed, so they drop the Term's dotted underline. */
+.tcm-info.term,
+.tcm-tag.term {
+  text-decoration: none;
+}
+.tcm-info {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
+  cursor: help;
+}
+.tcm-info:hover,
+.tcm-row:focus-visible .tcm-info {
+  opacity: 1;
+}
+.tcm-info-glyph {
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+}
+
+/* The trailing slots: fixed widths so every row's cost and chevron line up. */
+.tcm-trail {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+.tcm-free {
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+/* The one cost slot per row: FREE, the Protocol glyph or the diamonds, right-aligned in a fixed
+   width wide enough for the FREE chip, so every row's cost shares a right edge. */
+.tcm-cost {
+  display: flex;
+  flex-shrink: 0;
+  width: 36px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.tcm-cost-dot {
+  display: block;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin: 0 1px;
+  border: 1.5px solid var(--tcm-ink);
+  background: var(--tcm-ink);
+  transform: rotate(45deg);
+}
+.tcm-row.is-unavail .tcm-cost-dot {
+  border-color: #bbb;
+  background: transparent;
+}
+.tcm-row.is-hover .tcm-cost-dot {
+  border-color: var(--tcm-red);
+  background: var(--tcm-red);
+}
+/* A row the unit can't afford says so only through its diamonds: the ones it still has stay filled
+   (dimmed with the row), the missing ones are a muted outline, so ◆◇ reads "one of the two". */
+.tcm-row.is-unavail .tcm-cost-dot.is-have,
+.tcm-row.is-hover .tcm-cost-dot.is-have {
+  border-color: var(--tcm-grey);
+  background: var(--tcm-grey);
+}
+.tcm-row .tcm-cost-dot.is-short,
+.tcm-row.is-hover .tcm-cost-dot.is-short {
+  border-color: #c4c1b9;
+  background: transparent;
+}
+.tcm-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  /* The count of a Full Tech option picked twice (Core p.71 lets it repeat). */
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+.tcm-check.is-on {
+  background: var(--tcm-red);
+}
+.tcm-check.is-blank {
+  visibility: hidden;
+}
+.tcm-chev {
+  display: inline-block;
+  width: 9px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: right;
+}
+
+/* ── The fire card (Phase 3, R7; the prototype's `bfire`) ───────────────────────── */
+/* A group card's section heading (command-menu-sections 2.1, decisions/0186): "Start of turn" over
+   its Protocols, "Free" over its Free rows; the Quick and Full rows below carry none. Quiet, like the
+   fire card's mount headings. Once the Protocol window closes the Start of turn section is this one
+   muted line instead (`.is-closed`, "Start of turn: back next turn"). */
+.tcm-section {
+  padding: 7px 11px 3px;
+  border-bottom: 1px solid var(--tcm-rule);
+  background: #faf9f6;
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #8a877f;
+}
+.tcm-section[data-section="start"] .tcm-section-term {
+  color: var(--tcm-proto-ink);
+}
+.tcm-section.is-closed {
+  padding-bottom: 7px;
+  font-weight: 400;
+  color: var(--tcm-grey);
+}
+.tcm-section.is-closed .tcm-section-term {
+  color: inherit;
+}
+/* The rule between a Start of turn or Free section and the Quick and Full rows below it. */
+.tcm-section-break {
+  height: 0;
+  border-top: 2px solid var(--tcm-rule);
+}
+/* A mount's "N in reach" line (2.2); "none in reach" is muted. */
+.tcm-sub.is-reach {
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.tcm-sub.is-reach.is-none {
+  font-weight: 400;
+  color: var(--tcm-grey);
+}
+.tcm-fire-head {
+  padding: 7px 11px 3px;
+  border-bottom: 1px solid var(--tcm-rule);
+  background: #faf9f6;
+  font-family: var(--tcm-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #8a877f;
+}
+.tcm-row.is-selected {
+  background: var(--tcm-ink);
+  color: #fff;
+  box-shadow: inset 4px 0 0 var(--tcm-red);
+}
+.tcm-row.is-selected .tcm-sub.is-help {
+  color: #f0a898;
+}
+.tcm-row.is-selected .tcm-tag {
+  border-color: #8a877f;
+  color: #e9e6df;
+}
+.tcm-row.is-weapon.is-used {
+  background: #f6f4ef;
+}
+/* A card's hosted controls (the fire card's shot controls, Invade's stepper, a chooser's form).
+   They are the sheet choosers' own parts (`.skirmish-hud-*`), which read the chooser shell's
+   tokens, so the panel carries them. */
+/* A hosted chooser's commit button never wraps or shrinks beside its note. */
+.tcm-panel .skirmish-hud-go {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.tcm-panel {
+  --sk-ink: var(--tcm-ink);
+  --sk-accent: var(--tcm-red);
+  --sk-paper: var(--tcm-paper);
+  --sk-mute: #6a675f;
+  --sk-line: #d8d4cc;
+  padding: 6px 7px;
+  border-top: 1px solid var(--tcm-rule);
+  color: var(--tcm-ink);
+}
+.tcm-fire-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px;
+  border-top: 2px solid var(--tcm-ink);
+  background: #f1efea;
+}
+/* One line, never wrapping (`FootButton`; pinned by `TokenCommandMenu.render.test.tsx`). */
+.tcm-one-line {
+  white-space: nowrap;
+}
+/* A card's bottom button (`FootButton`): one line, never wrapping; the label left, the note and the
+   refund's cost slot right. */
+.tcm-stop-btn {
+  display: flex;
+  width: 100%;
+  min-height: 30px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 2px solid var(--tcm-ink);
+  background: var(--tcm-paper);
+  color: var(--tcm-ink);
+  cursor: pointer;
+  font-family: var(--tcm-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.tcm-stop-label {
+  flex-shrink: 0;
+}
+.tcm-stop-note {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 8px;
+  letter-spacing: 0.2px;
+  color: #555;
+}
+.tcm-stop-btn .tcm-cost {
+  margin-left: auto;
+}
+.tcm-stop-note + .tcm-cost {
+  margin-left: 0;
+}
+.tcm-cost-plus {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--tcm-red);
+}
+.tcm-cost-dot.is-refund {
+  border-color: var(--tcm-red);
+  background: var(--tcm-red);
+}
+
+/* ── A board pick's panel in targeting mode's slot (the host's Ram and directed-deploy panels) ──
+   The card's paper and rows at the card's width, above the banner. */
+.tcm-fseq {
+  display: flex;
+  flex-direction: column;
+  width: var(--tcm-w);
+  max-height: 100%;
+  min-height: 0;
+  background: var(--tcm-paper);
+  border: 2px solid var(--tcm-ink);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+}
+.tcm-fseq-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-bottom: 2px solid var(--tcm-ink);
+  background: var(--tcm-bar);
+  font-family: var(--tcm-mono);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tcm-fseq-title {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+}
+.tcm-fseq-controls {
+  flex-shrink: 0;
+}
+.tcm-fseq .tcm-fire-foot {
+  flex-shrink: 0;
+}
+
+/* ── END TURN ─────────────────────────────────────────────────────────────────────── */
+/* END TURN, under the whole stack (2.4): reachable from any screen. */
+.tcm-foot {
+  position: relative;
+  z-index: 6;
+  margin-top: 7px;
+}
+/* The menu folded to one line while the unit panel is expanded (F1: A, `onStrip`): the head's frame,
+   the unit, its remaining actions, and a chevron that opens the menu back up. */
+.tcm-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 11px;
+  background: var(--tcm-paper);
+  border: 2px solid var(--tcm-ink);
+  box-shadow: var(--brutalist-shadow-lg);
+  color: var(--tcm-ink);
+  font-family: var(--tcm-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-align: left;
+  cursor: pointer;
+}
+.tcm-strip:hover,
+.tcm-strip:focus-visible {
+  background: #fff;
+}
+.tcm-strip-unit {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+.tcm-strip-dots {
+  display: flex;
+  gap: 7px;
+  margin-left: 4px;
+}
+.tcm-strip-dots .tcm-dot {
+  width: 9px;
+  height: 9px;
+}
+.tcm-strip-chev {
+  margin-left: auto;
+}
+/* A group card with no rows (R5). */
+.tcm-empty {
+  padding: 8px 11px;
+  color: var(--tcm-grey);
+  font-family: var(--tcm-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.tcm-end {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  border: 2px solid var(--tcm-ink);
+  background: var(--tcm-paper);
+  color: var(--tcm-ink);
+  cursor: pointer;
+  font-family: var(--tcm-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+}
+.tcm-end.is-spent {
+  border-color: var(--tcm-red);
+  background: var(--tcm-red);
+  color: #fff;
+}
+/* Armed by a first click with actions left (`useConfirmEndTurn`): the second click ends the turn. */
+.tcm-end.is-confirm {
+  border-color: var(--tcm-red);
+  background: var(--tcm-ink);
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+/*
+ * Reduced motion: the roles still apply (the preview still appears beside the active card and the
+ * ancestors still hide), but transforms and opacity snap with no transition and no overshoot. The
+ * preview keeps its 70ms hover-intent delay; the pulse becomes a steady half-strength diamond.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .tcm,
+  .tcm-card,
+  .tcm-card.is-active,
+  .tcm-row {
+    transition: none;
+  }
+  /* No tilt: the roles keep their place and scale only. */
+  .tcm-card.is-active {
+    transform: translateX(0) scale(1);
+  }
+  .tcm-card.is-preview {
+    transform: translateX(calc(var(--tcm-w) * 1.062)) scale(0.9);
+  }
+  .tcm-card.is-left {
+    transform: translateX(calc(var(--tcm-w) * -0.253)) scale(0.88);
+  }
+  .tcm-card.is-right {
+    transform: translateX(calc(var(--tcm-w) * 1.208)) scale(0.84);
+  }
+  .tcm-card.is-preview {
+    transition:
+      transform 0s linear 70ms,
+      opacity 0s linear 70ms;
+  }
+  .tcm-dot.is-pending {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
+/* ── targeting mode (`TargetingMode.tsx`, 2.5) ───────────────────────────────────────
+ * `--tcm-tgt-rgb` is the action's `TARGETING_RGB` ("r, g, b"), off the board's own wash fills. */
+.tcm-tgt-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 3px rgb(var(--tcm-tgt-rgb)),
+    inset 0 0 90px 18px rgba(var(--tcm-tgt-rgb), 0.5);
+  animation: tcm-tgt-glow 1600ms ease-in-out infinite;
+}
+@keyframes tcm-tgt-glow {
+  0% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.65;
+  }
+}
+/* The banner's bottom-centre dock. It lets the pointer through; only the banner's CANCEL takes it. */
+.tcm-tgt-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 21;
+  display: flex;
+  justify-content: center;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+}
+/* A surface's own targeting panel (Ram's knock-back, a directed deploy's back-one-pick) fills the
+   unit column's slot above the unit panel (`UnitColumn.tsx`, `unit-column.css`). A filled slot
+   carries its own exit (the panel's CANCEL). */
+.combat-stage-wrap:has(.tcm-tgt-slot:not(:empty)) .tcm-tgt-cancel {
+  display: none;
+}
+.tcm-tgt-banner {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  /* Sized to its content, never wider than the canvas: a long title ellipsizes, nothing wraps. */
+  width: max-content;
+  max-width: 100%;
+  background: #111;
+  border: 2px solid #e9e6df;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+  /* Only the CANCEL button takes the pointer; a board click beneath the banner's text still lands. */
+  pointer-events: none;
+}
+.tcm-tgt-stripe {
+  width: 10px;
+  background: rgb(var(--tcm-tgt-rgb));
+}
+.tcm-tgt-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 18px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.tcm-tgt-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.tcm-tgt-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  color: #fff;
+}
+.tcm-tgt-step {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border: 1px solid #8a877f;
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  color: #e9e6df;
+}
+.tcm-tgt-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  color: #8a877f;
+}
+.tcm-tgt-confirm {
+  background: #e9e6df;
+  color: #111;
+}
+.tcm-tgt-cancel {
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin: 10px 10px 10px 0;
+  padding: 4px 14px;
+  border: 2px solid #e9e6df;
+  background: transparent;
+  color: #e9e6df;
+  cursor: pointer;
+  pointer-events: auto;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcm-tgt-glow {
+    animation: none;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "message": "FIRE ZIP LINE: an 8-space line between two free spaces in line of sight, one adjacent to you, live at the end of your turn. Size 1/2 characters next to an end can ride it to the other end (quick action); Size 1+ characters crossing it the first time in a round, or starting a turn in it, make an Agility save or fall Prone. 1 HP, Evasion 10; a Hull check or melee hit on an end tears it down. Track it by hand.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_multi_gear_maneuver_system"
+}

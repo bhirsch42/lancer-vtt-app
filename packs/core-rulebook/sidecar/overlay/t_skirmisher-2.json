@@ -1,0 +1,62 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "choose",
+          "options": [
+            {
+              "effect": [],
+              "id": "no",
+              "label": "Lockbreaker: no move"
+            },
+            {
+              "effect": [
+                {
+                  "dist": 2,
+                  "op": "move_spaces"
+                }
+              ],
+              "id": "before",
+              "label": "Lockbreaker: move 2 before"
+            },
+            {
+              "effect": [],
+              "id": "after",
+              "label": "Lockbreaker: move 2 after"
+            }
+          ],
+          "prompt": "lockbreaker"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "declared",
+        "verb": "skirmish"
+      },
+      "on": "attack"
+    },
+    {
+      "condition": {
+        "key": "lockbreaker",
+        "op": "chose",
+        "value": "after"
+      },
+      "effect": [
+        {
+          "dist": 2,
+          "op": "move_spaces"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "resolved",
+        "verb": "skirmish"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_skirmisher:2"
+}

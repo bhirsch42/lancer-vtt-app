@@ -1,0 +1,29 @@
+{
+  "name": "lancer-vtt-app",
+  "private": true,
+  "type": "module",
+  "workspaces": ["shared", "backend", "frontend", "cli", "packages/compendium", "packages/domain", "packages/rules", "packages/space", "packages/ai", "packs/core-rulebook", "packs/session-one"],
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "test": "bun scripts/test.ts",
+    "install-art": "bun scripts/install-art.ts",
+    "build": "bun --filter '*' build",
+    "typecheck": "bun --filter '*' typecheck && tsc --noEmit -p tsconfig.scripts.json && printf 'typecheck gate: %s — all workspaces + scripts clean\\n' PASSED",
+    "lint": "oxlint --config .oxlintrc.json shared backend frontend cli packages packs && bun scripts/try-gate.ts && bun scripts/cast-gate.ts && bun scripts/css-gate.ts",
+    "e2e": "bun scripts/e2e.ts",
+    "proofs": "bun scripts/proofs.ts",
+    "entry-tests": "bun scripts/entry-tests.ts",
+    "queue": "bun scripts/test-queue.ts",
+    "remote": "bun scripts/remote/cli.ts",
+    "seed": "cli/seeds/rich.sh",
+    "seed:minimal": "cli/seeds/minimal.sh",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "@types/node": "^25.9.3",
+    "lightningcss": "1.32.0",
+    "oxlint": "^1.70.0",
+    "typescript": "^5.7.2"
+  }
+}

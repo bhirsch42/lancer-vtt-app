@@ -1,0 +1,19 @@
+{
+  "name": "@lancer-vtt/pack-session-one",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun run scripts/build-lcp.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@lancer-vtt/cli": "workspace:*",
+    "@lancer-vtt/compendium": "workspace:*",
+    "@lancer-vtt/domain": "workspace:*",
+    "@lancer-vtt/rules": "workspace:*",
+    "@lancer-vtt/shared": "workspace:*",
+    "fflate": "^0.8.3"
+  }
+}

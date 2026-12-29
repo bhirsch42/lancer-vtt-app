@@ -1,0 +1,46 @@
+/*
+ * `<RulesText>` — block rhythm for rendered compendium prose (`RulesText.tsx`).
+ *
+ * Deliberately supplies NOTHING but spacing and list geometry: no font-family, size, color or
+ * line-height. Every call site (a portalled brutalist tooltip on `document.body`, the editor's
+ * reader pane, the COMPENDIUM sheet) already sets its own type, and the whole point of one shared
+ * component is that it inherits into each of them instead of carrying a per-surface variant.
+ *
+ * The paragraph gap is the fix these rules exist for: the corpus marks a boundary with `<br>`, and
+ * Blink generates no box for a `<br>`, so `margin`/`display`/`::after` on it are all inert — only
+ * real per-paragraph elements can be spaced apart.
+ */
+
+.rulestext > :first-child {
+  margin-top: 0;
+}
+.rulestext > :last-child {
+  margin-bottom: 0;
+}
+
+.rulestext-p {
+  margin: 0 0 0.7em;
+}
+
+.rulestext-ul {
+  margin: 0 0 0.7em;
+  padding-left: 1.15em;
+  list-style: disc outside;
+}
+.rulestext-ul li {
+  margin-bottom: 0.25em;
+}
+.rulestext-ul li:last-child {
+  margin-bottom: 0;
+}
+
+.rulestext strong {
+  font-weight: 700;
+}
+.rulestext em {
+  font-style: italic;
+}
+.rulestext-code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.92em;
+}

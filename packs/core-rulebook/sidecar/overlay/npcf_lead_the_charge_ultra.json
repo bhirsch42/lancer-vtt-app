@@ -1,0 +1,38 @@
+{
+  "effects": [
+    {
+      "bystander": true,
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "hostile_to",
+            "relativeTo": "target",
+            "who": "self"
+          },
+          {
+            "op": "line_of_sight",
+            "relativeTo": "target",
+            "who": "self"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Reaction Boost",
+          "target": "self",
+          "until": {
+            "kind": "this_turn"
+          }
+        }
+      ],
+      "frequency": "unlimited",
+      "kind": "triggered",
+      "name": "Lead The Charge",
+      "on": "move",
+      "optional": true
+    }
+  ],
+  "id": "npcf_lead_the_charge_ultra"
+}

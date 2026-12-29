@@ -1,0 +1,44 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "cond": {
+            "op": "hostile_to",
+            "relativeTo": "self",
+            "who": "target"
+          },
+          "else": [
+            {
+              "chooser": "attacker",
+              "dist": 5,
+              "op": "forced_move",
+              "target": "target",
+              "toward": "chosen"
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "actor": "target",
+              "on_fail": [
+                {
+                  "chooser": "attacker",
+                  "dist": 5,
+                  "op": "forced_move",
+                  "target": "target",
+                  "toward": "chosen"
+                }
+              ],
+              "op": "force_save",
+              "stat": "agility"
+            }
+          ]
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_ferrous_lash"
+}

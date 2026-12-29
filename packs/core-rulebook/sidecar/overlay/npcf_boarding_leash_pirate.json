@@ -1,0 +1,85 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "actor": "target",
+          "on_fail": [
+            {
+              "dist": 5,
+              "op": "forced_move",
+              "target": "target",
+              "toward": "attacker"
+            },
+            {
+              "cond": {
+                "op": "not",
+                "pred": {
+                  "op": "or",
+                  "preds": [
+                    {
+                      "op": "collided",
+                      "who": "target",
+                      "with": "obstruction"
+                    },
+                    {
+                      "op": "collided",
+                      "who": "target",
+                      "with": "character"
+                    }
+                  ]
+                }
+              },
+              "op": "if",
+              "then": [
+                {
+                  "op": "add_status",
+                  "partner": "attacker",
+                  "status": "Grappled",
+                  "target": "target",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "partner": "target",
+                  "status": "Grappled",
+                  "target": "attacker",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "status": "Engaged",
+                  "target": "target",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                },
+                {
+                  "op": "add_status",
+                  "status": "Engaged",
+                  "target": "attacker",
+                  "until": {
+                    "kind": "until_removed"
+                  }
+                }
+              ]
+            }
+          ],
+          "op": "force_save",
+          "stat": "hull"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_boarding_leash_pirate"
+}

@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Lock On",
+          "target": "target",
+          "until": {
+            "kind": "until_removed"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Marker Rifle Mark",
+          "target": "target",
+          "until": {
+            "kind": "while_status",
+            "status": "Lock On"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_marker_rifle_scout"
+}

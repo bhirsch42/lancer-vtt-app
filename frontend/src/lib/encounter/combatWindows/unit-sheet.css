@@ -1,0 +1,1427 @@
+/*
+ * The unit sheet's read parts (`UnitSheet.tsx`, `unitVitals.tsx`, `unitStats.tsx`, `UnitLoadout.tsx`):
+ * one vocabulary for the combat sheet (WEAR) and the PILOT / MECH / SQUAD pages (BUILD,
+ * `decisions/0206`). Scoped under `.unit-sheet-host`, which `.combat-app` and those rail pages
+ * carry, so every selector keeps the specificity it had under `.combat-app` and still beats that
+ * root's element resets. The combat-only parts (the GM strip, rulings, the advisor, the object
+ * sheet) stay in `combat-windows.css`.
+ */
+
+/* ---- The unit sheet (`UnitSheet.tsx`, `unit-sheet-redesign`, direction A "Card") ----
+ * One column for every mech, NPC and pilot sheet: header, state line, banners, then the body. The
+ * root is a size container, so sections reflow on the WINDOW's width (a 500px single-column default, down to
+ * the lane's 360px floor at 1280, `decisions/0191`), never on the viewport's. The root also carries
+ * the old body's class (`npc-ctl`) while later phases replace those sections. */
+.unit-sheet-host .unit-sheet {
+  --cw-ink: var(--brutalist-ink);
+  --cw-accent: var(--brutalist-accent);
+  --cw-muted: #6a675f;
+  --cw-line: #d8d4cc;
+  /* The pc side's tag, the one colour the sheet adds to the paper palette. */
+  --unit-sheet-ally: #2f6fd6;
+  container: unit-sheet / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  color: var(--cw-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+/* Header: the name in the display face, the kind line and badges under it, the side tag right. */
+.unit-sheet-host .unit-sheet-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 10px 14px 8px;
+}
+.unit-sheet-host .unit-sheet-head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.unit-sheet-host .unit-sheet-name {
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 0.95;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.unit-sheet-host .unit-sheet-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-level,
+.unit-sheet-host .unit-sheet-tier,
+.unit-sheet-host .unit-sheet-tmpl {
+  flex: none;
+  padding: 0 5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.unit-sheet-host .unit-sheet-level {
+  border: 1.5px solid var(--cw-ink);
+  color: var(--cw-ink);
+}
+.unit-sheet-host .unit-sheet-tier {
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-tmpl {
+  border: 1.5px solid var(--cw-ink);
+  color: var(--cw-ink);
+}
+/* The class's terse line: public at every disclosure tier (RAW p.283). */
+.unit-sheet-host .unit-sheet-terse {
+  font-size: 12px;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--cw-ink) 78%, var(--brutalist-paper));
+}
+.unit-sheet-host .unit-sheet-head-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.unit-sheet-host .unit-sheet-side {
+  margin-top: 3px;
+  padding: 2px 7px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-side.is-pc {
+  background: var(--unit-sheet-ally);
+}
+.unit-sheet-host .unit-sheet-side.is-npc {
+  background: var(--cw-accent);
+}
+
+/* The state line: the state chip, the turn buttons right beside it, then the HIDDEN chip pushed
+   right. `TurnControls` renders its chip and buttons as one fragment, so `order` places the HIDDEN
+   chip after them. Light rules: it is a strip between the header and the vitals, not a section. */
+.unit-sheet-host .unit-sheet-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-top: 1px solid var(--cw-line);
+  border-bottom: 1px solid var(--cw-line);
+}
+.unit-sheet-host .unit-sheet-state > * {
+  order: 1;
+}
+.unit-sheet-host .unit-sheet-state > .unit-sheet-turnstate {
+  order: 0;
+  margin-right: 4px;
+}
+.unit-sheet-host .unit-sheet-hidden {
+  order: 3;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  white-space: nowrap;
+}
+.unit-sheet-host .unit-sheet-state > .unit-sheet-state-gap {
+  order: 2;
+  flex: 1;
+  min-width: 0;
+}
+/* The granted-turn fold (`GrantedTurnStrip`): its note and ACTIVATE / END TURN sit inline. */
+.unit-sheet-host .unit-sheet-granted {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* The rejection line, one line under the header. */
+.unit-sheet-host .unit-sheet-error {
+  margin: 8px 14px 0;
+  padding: 5px 8px;
+  border: 2px solid var(--cw-accent);
+  color: var(--cw-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.6px;
+}
+
+/* The PREPARED hold banner (`PreparedHoldPanel`): the badge, what is held and its trigger for every
+   client; RELEASE NOW / DROP for the owner and the GM. */
+.unit-sheet-host .unit-sheet-hold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 14px 0;
+  padding: 6px 8px;
+  border: 2px solid var(--cw-ink);
+  background: color-mix(in srgb, var(--cw-ink) 5%, var(--brutalist-paper));
+  font-size: 12px;
+}
+.unit-sheet-host .unit-sheet-hold-badge {
+  flex: none;
+  padding: 1px 6px;
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+/* The readied verb (and, for a Skirmish hold, its weapon) — tracker D9. `flex: none` so the
+   trigger is the part that ellipsizes. */
+.unit-sheet-host .unit-sheet-hold-verb {
+  flex: none;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.unit-sheet-host .unit-sheet-hold-trigger {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: italic;
+}
+.unit-sheet-host .unit-sheet-hold-actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+.unit-sheet-host .unit-sheet-hold-btn {
+  flex: none;
+  padding: 3px 10px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.unit-sheet-host .unit-sheet-hold-btn:hover:not(:disabled) {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+/* A hold the browser can't release (a granted capped action armed from the CLI) — the button stays
+   visible and says why in its title rather than vanishing. See `PreparedHoldPanel`'s `releasable`. */
+.unit-sheet-host .unit-sheet-hold-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.unit-sheet-host .unit-sheet-hold-btn.is-release {
+  border-color: var(--cw-accent);
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-hold-btn.is-release:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cw-accent) 85%, var(--brutalist-ink));
+}
+
+/* The old sections that still render under the shell: the first one no longer follows the old
+   identity row's divider, so it keeps its own spacing from the banners. */
+.unit-sheet-host .unit-sheet > .unit-sheet-hold + *,
+.unit-sheet-host .unit-sheet > .unit-sheet-error + * {
+  margin-top: 8px;
+}
+
+/* Vitals (`UnitSheetVitals`, 3.1): HP and HEAT bars, then one pips row. Side by side from 560px,
+   stacked below (the container query at the end of this section). */
+.unit-sheet-host .unit-sheet-vitals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 16px;
+  padding: 10px 14px;
+}
+.unit-sheet-host .unit-sheet-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-vital-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+/* the label plus its optional (i) (`SheetVital`'s `info`), kept apart so the label's own text stays just the label */
+.unit-sheet-host .unit-sheet-vital-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.unit-sheet-host .unit-sheet-vital-num {
+  font-weight: 800;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.unit-sheet-host .unit-sheet-vital-num small,
+.unit-sheet-host .unit-sheet-repair small {
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-vital-ctl {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+/* The 18px −/+ correction steppers (Decision 8), for the unit's controller and the GM only. */
+.unit-sheet-host .unit-sheet-step {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.unit-sheet-host .unit-sheet-step:hover:not(:disabled) {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-step:disabled {
+  cursor: not-allowed;
+  border-color: var(--cw-line);
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-bar {
+  flex: 1;
+  height: 11px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+}
+/* A value the viewer may not see (`?? / max`): hatched, the token draws no bar either. */
+.unit-sheet-host .unit-sheet-bar.is-hatched {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--cw-ink) 20%, var(--brutalist-paper)) 0 4px, var(--brutalist-paper) 4px 8px);
+}
+.unit-sheet-host .unit-sheet-bar-fill {
+  height: 100%;
+}
+.unit-sheet-host .unit-sheet-bar-fill.is-ink {
+  background: var(--cw-ink);
+}
+.unit-sheet-host .unit-sheet-bar-fill.is-accent {
+  background: var(--cw-accent);
+}
+.unit-sheet-host .unit-sheet-bar-fill.is-heat {
+  background: var(--color-warn);
+}
+.unit-sheet-host .unit-sheet-pips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.unit-sheet-host .unit-sheet-pip-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.unit-sheet-host .unit-sheet-pip-list {
+  display: flex;
+  gap: 4px;
+}
+.unit-sheet-host .unit-sheet-pip {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--cw-ink);
+}
+.unit-sheet-host .unit-sheet-pip.is-on {
+  background: var(--cw-ink);
+}
+.unit-sheet-host .unit-sheet-repair {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* OVERSHIELD and BURN: display-only chips, absent at 0. Burn is a mark with no max, so it is never a
+   bar and never sits beside HEAT (`unitVitals.tsx`'s `PipsRow`). */
+.unit-sheet-host .unit-sheet-chip {
+  padding: 1px 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-chip.is-shield {
+  background: var(--unit-sheet-ally);
+}
+.unit-sheet-host .unit-sheet-chip.is-burn {
+  background: var(--cw-accent);
+}
+/* A talent pool (Blademaster dice): count over cap, `unitVitals.tsx`'s `resourcePools`. */
+.unit-sheet-host .unit-sheet-chip.is-pool {
+  background: var(--brutalist-ink);
+}
+
+/* Stats (`StatStrip`, 3.2): hairline cells, 4 across, or the cell count across from 560px. The HASE
+   row stays 4 across as one slim line. */
+.unit-sheet-host .unit-sheet-stats {
+  display: grid;
+  /* `minmax(0, 1fr)`, not `1fr`: a `nowrap` label's min-content width must not blow the track out. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--cw-line);
+}
+.unit-sheet-host .unit-sheet-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 0 5px;
+  border-right: 1px solid var(--cw-line);
+  border-bottom: 1px solid var(--cw-line);
+}
+.unit-sheet-host .unit-sheet-stat-value {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.unit-sheet-host .unit-sheet-stat-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--cw-muted);
+  white-space: nowrap;
+}
+/* The roll glyph (`StatRollButton`): the same gesture PILOT.app's credential teaches, a small dice
+   button beside the number rather than a clickable cell. On the grid it is a 14px corner glyph, so
+   it costs the cell neither height nor width. */
+.unit-sheet-host .unit-sheet-stat-roll {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1.5px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  cursor: pointer;
+}
+.unit-sheet-host .unit-sheet-stat-roll:hover,
+.unit-sheet-host .unit-sheet-stat-roll:focus-visible {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+  outline: none;
+}
+.unit-sheet-host .unit-sheet-stats.is-hase {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 0;
+}
+/* A cell wraps its roll glyph onto a second line rather than overflow: at 4 across in a 380px
+   sheet, ENGINEERING, its value and the glyph don't fit a quarter of the row. */
+.unit-sheet-host .unit-sheet-stats.is-hase .unit-sheet-stat {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 7px;
+  padding: 5px 2px;
+  min-width: 0;
+}
+.unit-sheet-host .unit-sheet-stats.is-hase .unit-sheet-stat-value {
+  order: 1;
+  font-size: 14px;
+}
+.unit-sheet-host .unit-sheet-stats.is-hase .unit-sheet-stat-roll {
+  order: 2;
+  position: static;
+}
+
+/* Statuses (`UnitSheetStatuses`, 3.3): the chips, then for the GM the shared add form under them.
+   A player's row is absent when there are none. A GM ruling is outlined so it reads apart from a
+   rules condition. */
+.unit-sheet-host .unit-sheet-statuses {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 14px;
+}
+.unit-sheet-host .unit-sheet-status-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.unit-sheet-host .unit-sheet-statuses .cw-status-form {
+  flex-wrap: wrap;
+}
+/* The chip's `−` / `×` icons sit on the ink chip, so it takes the chip's paper ink rather than the muted grey. */
+.unit-sheet-host .unit-sheet-status .cw-status-x {
+  margin-left: 6px;
+  color: inherit;
+  font-size: 11px;
+}
+/* A status chip is a glossary `<Term>` (`StatusChip.tsx`); the chip box is its affordance, so no dotted underline. */
+.unit-sheet-host .unit-sheet-status.term {
+  text-decoration: none;
+}
+.unit-sheet-host .unit-sheet-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1.5px solid var(--cw-ink);
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+.unit-sheet-host .unit-sheet-status.is-ruling {
+  border-color: var(--cw-accent);
+  background: var(--brutalist-paper);
+  color: var(--cw-accent);
+}
+
+/* Loadout (`UnitLoadout.tsx`, 4.x): groups of rows under an ink rule, each row a name and kind tag
+   with its meta line right, then its tags and state pills, then its rule text when opened. From 600px
+   the REACTIONS group takes a second column, only when the sheet has reactions. */
+.unit-sheet-host .unit-sheet-loadout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 18px;
+  padding: 4px 14px 10px;
+}
+.unit-sheet-host .unit-sheet-lgroup-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 0 3px;
+  border-bottom: 2px solid var(--cw-ink);
+}
+.unit-sheet-host .unit-sheet-lgroup-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.unit-sheet-host .unit-sheet-lgroup-hint {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.8px;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-lrows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.unit-sheet-host .unit-sheet-lrow {
+  border-bottom: 1px solid var(--cw-line);
+}
+/* Flex, not a two-track grid: a long meta line (`Range 10, Blast 1 · +2 · 6 EXP`) drops under the
+   name in a narrow column rather than squeezing the name into a sliver. */
+.unit-sheet-host .unit-sheet-lrow-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  width: 100%;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.unit-sheet-host button.unit-sheet-lrow-head {
+  cursor: pointer;
+}
+.unit-sheet-host button.unit-sheet-lrow-head:hover .unit-sheet-lrow-label,
+.unit-sheet-host button.unit-sheet-lrow-head:focus-visible .unit-sheet-lrow-label {
+  text-decoration: underline;
+}
+.unit-sheet-host .unit-sheet-lrow-name {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+.unit-sheet-host .unit-sheet-lrow-caret {
+  display: inline-block;
+  width: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-lrow-meta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #3d3b36;
+  margin-left: auto;
+  text-align: right;
+}
+.unit-sheet-host .unit-sheet-lrow-chips {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-left: 14px;
+}
+.unit-sheet-host .unit-sheet-lrow-text {
+  padding: 0 0 6px 14px;
+  font-size: 12px;
+  color: #34322e;
+}
+.unit-sheet-host .unit-sheet-lrow.is-destroyed .unit-sheet-lrow-label {
+  text-decoration: line-through;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-kind {
+  padding: 0 4px;
+  background: #4a4843;
+  color: var(--brutalist-paper);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+.unit-sheet-host .unit-sheet-kind.is-wpn {
+  background: var(--cw-ink);
+}
+.unit-sheet-host .unit-sheet-kind.is-sys {
+  background: #6b5a2e;
+}
+.unit-sheet-host .unit-sheet-kind.is-rct {
+  background: var(--unit-sheet-ally);
+}
+.unit-sheet-host .unit-sheet-kind.is-core,
+.unit-sheet-host .unit-sheet-kind.is-tech,
+.unit-sheet-host .unit-sheet-kind.is-about {
+  background: #7a1a8c;
+}
+.unit-sheet-host .unit-sheet-ltag,
+.unit-sheet-host .unit-sheet-pill {
+  padding: 0 4px;
+  border: 1px solid #8f8b82;
+  color: #4a4843;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.unit-sheet-host .unit-sheet-pill.is-on {
+  border-color: var(--cw-ink);
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-pill.is-off {
+  border-style: dashed;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-pill.is-warn {
+  border-color: var(--cw-accent);
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+/* "Fiction-only in this client" (BUILD): advisory, never a gate, so the amber note rather than the warn red. */
+.unit-sheet-host .unit-sheet-pill.is-fiction {
+  border-color: #e0c56b;
+  background: #fff3cd;
+  color: #8a6a00;
+}
+/* A feature the engine does not carry out: the GM rules it (`isNpcFeatureGmRuled`). */
+.unit-sheet-host .unit-sheet-lrow-gm {
+  padding: 0 5px;
+  border: 1px solid var(--color-warn);
+  color: var(--color-warn);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+/* The REACTIONS group: the clickable REACTION column (until the reactions-in-menu follow-up) and the
+   read-only reaction features under it. The column's header reads as a group header. */
+.unit-sheet-host .unit-sheet-loadout-side .unit-sheet-col {
+  border-right: none;
+}
+.unit-sheet-host .unit-sheet-loadout-side .unit-sheet-col-head {
+  margin-top: 6px;
+}
+
+/* The masked hostile (`PlayerNpcInspectorBody`, 5.1). STRUCT and STRESS are one hatched `??` box
+   each, never pips: a pip count would state the max the projection withholds. */
+.unit-sheet-host .unit-sheet-pip-hidden {
+  padding: 0 6px;
+  border: 2px solid var(--cw-ink);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--cw-ink) 20%, var(--brutalist-paper)) 0 2px, var(--brutalist-paper) 2px 4px);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 11px;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-stats.is-masked .unit-sheet-stat-value {
+  color: color-mix(in srgb, var(--cw-ink) 40%, var(--brutalist-paper));
+}
+/* The locked row: the loadout's rows the viewer has not seen, as a count, on a faint redaction stripe. */
+.unit-sheet-host .unit-sheet-lrow-locked {
+  padding: 6px;
+  border-bottom: 1px solid var(--cw-line);
+  background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--cw-ink) 5%, transparent) 5px 6px);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--cw-muted);
+}
+/* The reveal beat: one accent flash on the block a section just unlocked into (the GM's disclosure
+   change, or a Scan). The class lives for one render; the keyframe runs once. */
+@keyframes unit-sheet-reveal-flash {
+  from {
+    background-color: color-mix(in srgb, var(--cw-accent) 16%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.unit-sheet-host .unit-sheet-reveal {
+  animation: unit-sheet-reveal-flash 360ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .unit-sheet-host .unit-sheet-reveal {
+    animation: none;
+  }
+}
+
+@container unit-sheet (min-width: 560px) {
+  .unit-sheet-host .unit-sheet-vitals {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .unit-sheet-host .unit-sheet-vitals.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .unit-sheet-host .unit-sheet-pips {
+    grid-column: 1 / -1;
+  }
+  .unit-sheet-host .unit-sheet-stats {
+    grid-template-columns: repeat(var(--unit-sheet-stat-cols, 8), minmax(0, 1fr));
+  }
+}
+
+@container unit-sheet (min-width: 600px) {
+  .unit-sheet-host .unit-sheet-loadout.has-reactions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@container unit-sheet (max-width: 420px) {
+  .unit-sheet-host .unit-sheet-name {
+    font-size: 21px;
+  }
+}
+
+/* ---- BUILD posture (`decisions/0206`: the PILOT, MECH and SQUAD pages) ----
+ * The same parts on a page, not in a window: no scroller of its own, the header gains the art slot
+ * and the page's actions, and the body splits into the card (vitals, stats, notes) and the loadout
+ * once the page is wide enough (`.unit-sheet-cols`). */
+.unit-sheet-host .unit-sheet.is-build {
+  background: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-head.has-art {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 16px;
+}
+.unit-sheet-host .unit-sheet-art {
+  width: 132px;
+  height: 96px;
+  border: 2px solid var(--cw-ink);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(135deg, #f1eee7 0 6px, #e2ded4 6px 7px);
+}
+.unit-sheet-host .unit-sheet-art:has(.unit-sheet-art-portrait) {
+  width: 96px;
+}
+.unit-sheet-host .unit-sheet-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.unit-sheet-host .unit-sheet-art-empty {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--cw-muted);
+  text-align: center;
+}
+.unit-sheet-host .unit-sheet.is-build .unit-sheet-name {
+  font-size: 34px;
+}
+.unit-sheet-host .unit-sheet-badge {
+  flex: none;
+  padding: 0 5px;
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.unit-sheet-host .unit-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* The card (left) and the loadout (right) side by side on a wide page, stacked below. */
+.unit-sheet-host .unit-sheet-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  border-top: 2px solid var(--cw-ink);
+}
+.unit-sheet-host .unit-sheet-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* The card takes ~45% and the loadout the rest: a fixed 400px card read cramped beside a loadout
+   that ran 1100px wide on a 1920 screen, with each row's name a long way from its numbers. */
+@container unit-sheet (min-width: 860px) {
+  .unit-sheet-host .unit-sheet-cols {
+    grid-template-columns: minmax(360px, 4fr) minmax(0, 5fr);
+  }
+  .unit-sheet-host .unit-sheet-cols > .unit-sheet-col:first-child {
+    border-right: 1px solid var(--cw-line);
+  }
+}
+
+/* A build-only section (ACTIVE MECH, BACKGROUND, NOTES, the loadout-violation band): the loadout
+   group's ink-ruled head over its own body. */
+.unit-sheet-host .unit-sheet-section {
+  padding: 4px 14px 10px;
+}
+.unit-sheet-host .unit-sheet-section-body {
+  padding-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* NOTES, edited or printed: the sheet's body type (Archivo) on the paper, ruled like the rest of the
+   card rather than a white form box, and growing with the text so long notes read without a scroller. */
+.unit-sheet-host .unit-sheet-notes {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--cw-ink);
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+.unit-sheet-host textarea.unit-sheet-notes {
+  max-width: none;
+  min-height: calc(6lh + 18px);
+  max-height: 60vh;
+  field-sizing: content;
+  padding: 8px 10px;
+  border: 1px solid var(--cw-line);
+  border-left: 3px solid var(--cw-ink);
+  background: transparent;
+}
+.unit-sheet-host textarea.unit-sheet-notes:focus {
+  border-color: var(--cw-ink);
+  background: #fff;
+}
+.unit-sheet-host textarea.unit-sheet-notes::placeholder {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-section-empty,
+.unit-sheet-host .unit-sheet-lgroup-empty {
+  padding: 8px 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-hazard {
+  margin: 8px 14px 0;
+  padding: 6px 8px;
+  border: 2px solid var(--cw-accent);
+  color: var(--cw-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.6px;
+}
+
+/* The mount label over a mount's slots, and the BUILD-only row variants. */
+.unit-sheet-host .unit-sheet-lsection {
+  padding: 8px 0 2px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: var(--cw-muted);
+  list-style: none;
+}
+.unit-sheet-host .unit-sheet-lrow.is-empty .unit-sheet-lrow-label,
+.unit-sheet-host .unit-sheet-lrow.is-locked .unit-sheet-lrow-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-lrow.is-empty,
+.unit-sheet-host .unit-sheet-lrow.is-locked {
+  border-bottom-style: dashed;
+}
+.unit-sheet-host .unit-sheet-lrow.is-empty .unit-sheet-kind,
+.unit-sheet-host .unit-sheet-lrow.is-locked .unit-sheet-kind {
+  background: transparent;
+  color: var(--cw-muted);
+  outline: 1px dashed var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-lrow.is-sub {
+  padding-left: 18px;
+}
+.unit-sheet-host .unit-sheet-lrow.has-roll {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.unit-sheet-host .unit-sheet-lrow.has-roll > .unit-sheet-lrow-head {
+  flex: 1;
+  min-width: 0;
+}
+.unit-sheet-host .unit-sheet-lrow.has-roll > .unit-sheet-stat-roll {
+  position: static;
+  flex: none;
+  margin-top: 7px;
+}
+.unit-sheet-host .unit-sheet-lrow.has-roll > .unit-sheet-lrow-body {
+  flex-basis: 100%;
+}
+.unit-sheet-host .unit-sheet-lrow.has-roll {
+  flex-wrap: wrap;
+}
+.unit-sheet-host .unit-sheet-lrow-ref {
+  margin: 0 0 8px 20px;
+  padding: 2px 8px;
+  border: 1.5px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.unit-sheet-host .unit-sheet-lrow-ref:hover,
+.unit-sheet-host .unit-sheet-lrow-ref:focus-visible {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+
+/* The SP meter in SYSTEMS' head. */
+.unit-sheet-host .unit-sheet-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.unit-sheet-host .unit-sheet-meter-num small {
+  font-weight: 600;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-meter-bar {
+  width: 96px;
+  height: 8px;
+  border: 1.5px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--cw-ink);
+}
+.unit-sheet-host .unit-sheet-meter.is-over {
+  color: var(--cw-accent);
+}
+.unit-sheet-host .unit-sheet-meter.is-over .unit-sheet-meter-fill {
+  background: var(--cw-accent);
+}
+
+/* PILOT's ACTIVE MECH card and BACKGROUND. */
+.unit-sheet-host .unit-sheet-mechcard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font: inherit;
+  text-align: left;
+}
+.unit-sheet-host button.unit-sheet-mechcard {
+  cursor: pointer;
+}
+.unit-sheet-host button.unit-sheet-mechcard:hover,
+.unit-sheet-host button.unit-sheet-mechcard:focus-visible {
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--cw-accent) 35%, transparent);
+}
+.unit-sheet-host .unit-sheet-mechcard-art {
+  flex: none;
+  width: 56px;
+  height: 40px;
+  overflow: hidden;
+  border: 1.5px solid var(--cw-ink);
+  background: repeating-linear-gradient(135deg, #f1eee7 0 4px, #e2ded4 4px 5px);
+}
+.unit-sheet-host .unit-sheet-mechcard-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.unit-sheet-host .unit-sheet-mechcard-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.unit-sheet-host .unit-sheet-mechcard-text b {
+  text-transform: uppercase;
+}
+.unit-sheet-host .unit-sheet-mechcard-text span,
+.unit-sheet-host .unit-sheet-mechcard-go {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 1px;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-mechcard-go {
+  font-weight: 700;
+  color: var(--cw-ink);
+}
+.unit-sheet-host .unit-sheet-bg-name {
+  font-weight: 800;
+}
+.unit-sheet-host .unit-sheet-bg-prose {
+  margin-top: 4px;
+  font-size: 12.5px;
+}
+.unit-sheet-host .unit-sheet-bg-skills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.unit-sheet-host .unit-sheet-bg-skills .unit-sheet-lrow-ref {
+  margin: 0;
+}
+
+/* A page control in the sheet's head (EDIT): the design's outlined mono button. */
+.unit-sheet-host .unit-sheet-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.unit-sheet-host .unit-sheet-action:hover,
+.unit-sheet-host .unit-sheet-action:focus-visible {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+
+/* MECH's band on a mech that is not the pilot's active one: NOT YOUR ACTIVE MECH · MAKE ACTIVE. */
+.unit-sheet-host .unit-sheet-notactive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-bottom: 2px solid var(--cw-ink);
+  background: color-mix(in srgb, var(--cw-ink) 6%, var(--brutalist-paper));
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.unit-sheet-host .unit-sheet-notactive .unit-sheet-action {
+  height: 26px;
+}
+/* The prototype's re-roll prompt (`PrototypeRerollBand`): the same band in the accent, since a roll is owed. */
+.unit-sheet-host .unit-sheet-reroll {
+  border-bottom-color: var(--cw-accent);
+  background: color-mix(in srgb, var(--cw-accent) 10%, var(--brutalist-paper));
+  color: var(--cw-accent);
+}
+
+/* EDIT mode on the MECH sheet (`MechSheetEdit.tsx`): row controls at a row's right end, the mount
+   label's RETROFIT, a group's ＋ row, the name input and the red EDITING bar. */
+.unit-sheet-host .unit-sheet-lrow.has-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+.unit-sheet-host .unit-sheet-lrow.has-edit > .unit-sheet-lrow-head {
+  flex: 1;
+  min-width: 0;
+}
+.unit-sheet-host .unit-sheet-lrow.has-edit > .unit-sheet-lrow-body {
+  flex-basis: 100%;
+}
+.unit-sheet-host .unit-sheet-lrow-edit,
+.unit-sheet-host .unit-sheet-lsection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.unit-sheet-host .unit-sheet-lrow-edit {
+  flex: none;
+  margin-top: 4px;
+}
+.unit-sheet-host .unit-sheet-lsection {
+  gap: 8px;
+}
+.unit-sheet-host .unit-sheet-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1.5px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.unit-sheet-host .unit-sheet-mini:hover:not(:disabled),
+.unit-sheet-host .unit-sheet-mini:focus-visible {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-mini:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.unit-sheet-host .unit-sheet-mini.is-reserved {
+  border-style: dashed;
+  color: var(--cw-muted);
+  cursor: help;
+}
+.unit-sheet-host .unit-sheet-lgroup-foot {
+  padding: 8px 0 2px;
+  border-top: 1px dashed var(--cw-line);
+}
+.unit-sheet-host .unit-sheet-name-input {
+  width: min(420px, 100%);
+  padding: 2px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font: inherit;
+  font-weight: 900;
+  font-size: 26px;
+  text-transform: uppercase;
+}
+.unit-sheet-host .unit-sheet-action.is-on {
+  background: var(--cw-accent);
+  border-color: var(--cw-accent);
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-editbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 8px;
+  padding: 6px 10px;
+  border: 2px solid var(--cw-accent);
+  background: color-mix(in srgb, var(--cw-accent) 6%, var(--brutalist-paper));
+}
+.unit-sheet-host .unit-sheet-editbar-label {
+  flex: 1;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--cw-accent);
+}
+.unit-sheet-host .unit-sheet-art-upload input {
+  display: none;
+}
+
+/* PILOT's and MECH's EDIT (`PilotSheetEdit.tsx`, `MechSheetEdit.tsx`): a section head carrying outstanding build work, painted
+   with no layout (an inset rule and a glyph in the head's own box), so a flag clearing mid-edit
+   moves nothing; the build line's chips; the level-up diff; the HASE and level steppers. */
+.unit-sheet-host .unit-sheet-lgroup-head.is-flag-todo,
+.unit-sheet-host .unit-sheet-lgroup-head.is-flag-warn {
+  position: relative;
+  box-shadow: inset 0 -4px 0 var(--flag-ink);
+  cursor: help;
+}
+.unit-sheet-host .unit-sheet-lgroup-head.is-flag-todo {
+  --flag-ink: #2f6fd6;
+}
+.unit-sheet-host .unit-sheet-lgroup-head.is-flag-warn {
+  --flag-ink: var(--cw-accent);
+}
+.unit-sheet-host .unit-sheet-lgroup-head.is-flag-todo::before,
+.unit-sheet-host .unit-sheet-lgroup-head.is-flag-warn::before {
+  position: absolute;
+  left: -12px;
+  top: 9px;
+  font-size: 9px;
+  color: var(--flag-ink);
+  content: "▲";
+}
+.unit-sheet-host .unit-sheet-lgroup-head.is-flag-warn::before {
+  content: "⚠";
+}
+/* MECH's EDIT: the frame control carries the Loadout's "no chassis" flag the same way. */
+.unit-sheet-host .unit-sheet-frame-ctl {
+  display: inline-flex;
+}
+.unit-sheet-host .unit-sheet-frame-ctl.is-flag-todo,
+.unit-sheet-host .unit-sheet-frame-ctl.is-flag-warn {
+  box-shadow: 0 4px 0 var(--flag-ink);
+  cursor: help;
+}
+.unit-sheet-host .unit-sheet-frame-ctl.is-flag-todo {
+  --flag-ink: #2f6fd6;
+}
+.unit-sheet-host .unit-sheet-frame-ctl.is-flag-warn {
+  --flag-ink: var(--cw-accent);
+}
+.unit-sheet-host .unit-sheet-buildbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 14px 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.unit-sheet-host .unit-sheet-buildchip {
+  padding: 2px 7px;
+  border: 1.5px solid #2f6fd6;
+  color: #2f6fd6;
+}
+.unit-sheet-host .unit-sheet-buildchip.is-warn {
+  border-color: var(--cw-accent);
+  color: var(--cw-accent);
+}
+.unit-sheet-host .unit-sheet-buildchip.is-ok {
+  border-color: var(--cw-ink);
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-lrow.is-gained,
+.unit-sheet-host .unit-sheet-hase-cell.is-gained {
+  outline: 2px solid var(--cw-accent);
+  outline-offset: -2px;
+}
+.unit-sheet-host .unit-sheet-hase-edit {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+}
+/* The PILOT sheet's damage-type pick on a Set Damage Type weapon row in EDIT (`PilotSheetEdit.tsx`). */
+.unit-sheet-host select.unit-sheet-damage-pick {
+  text-transform: uppercase;
+}
+/* The MECH sheet's PROTOTYPE WEAPON block in EDIT (`MechPrototypeEdit.tsx`): LIMITED's stepper and
+   ROLL, then the Revision chips; a held pick is inked, a lone draft pick dashed. */
+.unit-sheet-host .unit-sheet-prototype {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.unit-sheet-host .unit-sheet-prototype-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.unit-sheet-host .unit-sheet-prototype-row > .unit-sheet-field-label {
+  flex-basis: 100%;
+}
+.unit-sheet-host .unit-sheet-prototype-row > .unit-sheet-btnrow {
+  margin-top: 0;
+}
+.unit-sheet-host .unit-sheet-prototype-note {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-prototype-note.is-warn {
+  color: var(--cw-accent);
+}
+.unit-sheet-host .unit-sheet-mini.is-picked {
+  background: var(--cw-ink);
+  color: var(--brutalist-paper);
+}
+.unit-sheet-host .unit-sheet-mini.is-draft {
+  border-style: dashed;
+  border-color: var(--cw-accent);
+  color: var(--cw-accent);
+}
+.unit-sheet-host .unit-sheet-hase-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 4px;
+}
+.unit-sheet-host .unit-sheet-hase-cell .unit-sheet-label,
+.unit-sheet-host .unit-sheet-field-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--cw-muted);
+}
+.unit-sheet-host .unit-sheet-level-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+.unit-sheet-host .unit-sheet-name-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.unit-sheet-host .unit-sheet-name-edit .unit-sheet-name-input.is-small {
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: none;
+}
+.unit-sheet-host .unit-sheet-field {
+  width: 100%;
+  padding: 4px 8px;
+  border: 2px solid var(--cw-ink);
+  background: var(--brutalist-paper);
+  color: var(--cw-ink);
+  font: inherit;
+}
+.unit-sheet-host .unit-sheet-btnrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.unit-sheet-host .unit-sheet-gear-grants {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  color: var(--cw-muted);
+}
+
+/* The GM's RELOAD on a spent Loading weapon's row (`gmReload.tsx`, `decisions/0209`): the WEAR
+   sheet's only row control, so the row gains the BUILD sheet's has-edit layout here too. */
+.gms-content.unit-sheet .unit-sheet-lrow.has-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+.gms-content.unit-sheet .unit-sheet-lrow.has-edit > .unit-sheet-lrow-head {
+  flex: 1;
+  min-width: 0;
+}
+.gms-content.unit-sheet .unit-sheet-lrow.has-edit > .unit-sheet-lrow-body {
+  flex-basis: 100%;
+}
+.gms-content.unit-sheet .unit-sheet-lrow-edit {
+  flex: none;
+  margin-top: 2px;
+}
+.unit-sheet-gm-reload {
+  height: 22px;
+  padding: 0 8px;
+  border: 1.5px solid var(--cw-ink);
+  background: var(--cw-accent);
+  color: var(--brutalist-paper);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.unit-sheet-gm-reload:hover,
+.unit-sheet-gm-reload:focus-visible {
+  background: var(--cw-ink);
+}

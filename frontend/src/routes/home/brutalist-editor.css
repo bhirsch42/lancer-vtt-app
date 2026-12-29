@@ -1,0 +1,481 @@
+/*
+ * The brutalist form vocabulary (`.be-*`), scoped under `.be-doc`: label-cell rows, inputs,
+ * the square stepper, buttons, the footer, the rejection banner and the CompendiumExplorer picker
+ * (`.be-exp*`). It began as the desktop pilot editor's sheet; the editors are retired
+ * (`decisions/0206`, the unit sheet's EDIT mode replaced them), and DICE, GM USERS, the GM
+ * directive panel, NEW ENCOUNTER, the explorer and the PILOT sheet's steppers and textareas
+ * still use it.
+ *
+ * Fonts (Archivo + JetBrains Mono) are self-hosted app-wide — see `frontend/src/fonts.css`,
+ * imported once from `main.tsx`.
+ */
+
+.be-doc {
+  --be-ink: var(--brutalist-ink);
+  --be-paper: var(--brutalist-paper);
+  --be-accent: var(--brutalist-accent);
+  --be-mute: var(--brutalist-mute);
+  --be-faint: var(--brutalist-faint);
+
+  background: var(--be-paper);
+  color: var(--be-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+/* ---- rows (label cell + content) ---- */
+.be-row {
+  display: flex;
+  border-bottom: 2px solid var(--be-ink);
+}
+.be-celllabel {
+  flex: none;
+  width: 130px;
+  border-right: 2px solid var(--be-ink);
+  padding: 18px 16px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--be-mute);
+}
+.be-cellbody {
+  flex: 1;
+  min-width: 0;
+  padding: 18px;
+}
+.be-caption {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--be-mute);
+  margin-bottom: 6px;
+}
+
+/* ---- inputs ---- */
+.be-input,
+.be-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--be-ink);
+  background: #fff;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--be-ink);
+  outline: none;
+}
+.be-input:focus,
+.be-textarea:focus {
+  border-color: var(--be-accent);
+}
+.be-input-callsign {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 10px 12px;
+}
+.be-textarea {
+  line-height: 1.55;
+  resize: vertical;
+}
+
+/* a read-only name box (compendium-owned skill/talent names aren't editable) */
+.be-namebox {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--be-ink);
+  background: #faf8f3;
+  padding: 8px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--be-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- stepper (square −/value/+ ) ---- */
+.be-stepper {
+  display: inline-flex;
+  border: 2px solid var(--be-ink);
+  flex: none;
+}
+.be-stepper.accent {
+  border-color: var(--be-accent);
+}
+.be-step {
+  width: 30px;
+  height: 34px;
+  border: none;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--be-ink);
+}
+.be-step:first-child {
+  border-right: 2px solid var(--be-ink);
+}
+.be-step:last-child {
+  border-left: 2px solid var(--be-ink);
+}
+.be-stepper.accent .be-step {
+  color: var(--be-accent);
+}
+.be-stepper.accent .be-step:first-child {
+  border-right-color: var(--be-accent);
+}
+.be-stepper.accent .be-step:last-child {
+  border-left-color: var(--be-accent);
+}
+.be-step:hover:enabled {
+  background: var(--be-ink);
+  color: #fff;
+}
+.be-stepper.accent .be-step:hover:enabled {
+  background: var(--be-accent);
+  color: #fff;
+}
+.be-step:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+.be-stepval {
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--be-ink);
+}
+.be-stepper.accent .be-stepval {
+  color: var(--be-accent);
+}
+
+/* ---- allocation rows (name + control + remove) ---- */
+.be-allocrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.be-empty {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--be-faint);
+  margin-bottom: 9px;
+}
+
+/* ---- footer ---- */
+.be-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  gap: 16px;
+}
+.be-btn {
+  border: 2px solid var(--be-ink);
+  background: #fff;
+  color: var(--be-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+.be-btn:hover:enabled {
+  background: #f0ede5;
+}
+.be-btn-primary {
+  background: var(--be-ink);
+  color: #fff;
+}
+.be-btn-primary:hover:enabled {
+  background: #000;
+}
+.be-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.be-btn-danger {
+  border-color: var(--color-err);
+  color: var(--color-err);
+}
+.be-btn-danger:hover:enabled {
+  background: var(--color-err);
+  color: #fff;
+}
+
+/* ---- compendium explorer (the pop-out "＋ add" panel) ---- */
+/* A lighter floating card: fixed to the viewport, dragged by the header, resized from the
+   corner grip. Scoped tokens are inherited from the surrounding .be-doc. */
+.be-exp {
+  position: fixed;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  background: var(--be-paper);
+  color: var(--be-ink);
+  border: 2px solid var(--be-ink);
+  box-shadow: var(--brutalist-shadow-lg);
+  font-family: "Archivo", system-ui, sans-serif;
+  overflow: hidden;
+}
+.be-exp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: 9px 12px;
+  background: var(--be-ink);
+  color: #fff;
+  cursor: move;
+  user-select: none;
+}
+.be-exp-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.be-exp-close {
+  border: none;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+.be-exp-close:hover {
+  color: var(--be-accent);
+}
+.be-exp-search {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid var(--be-ink);
+  background: #faf8f3;
+  padding: 10px 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--be-ink);
+  outline: none;
+}
+.be-exp-search:focus {
+  background: #fff;
+}
+.be-exp-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.be-exp-list {
+  flex: none;
+  width: 38%;
+  min-width: 150px;
+  border-right: 2px solid var(--be-ink);
+  overflow-y: auto;
+}
+.be-exp-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid #e7e4dc;
+  background: #fff;
+  cursor: pointer;
+  padding: 8px 11px;
+  font: inherit;
+}
+.be-exp-item:hover {
+  background: #f3f0e8;
+}
+.be-exp-item.active {
+  background: var(--be-ink);
+}
+.be-exp-item.active .be-exp-itemname {
+  color: #fff;
+}
+.be-exp-item.active .be-exp-itemmeta {
+  color: #c9c4b8;
+}
+.be-exp-itemname {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--be-ink);
+}
+.be-exp-itemmeta {
+  display: block;
+  margin-top: 2px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--be-faint);
+}
+/* a locked (e.g. license-locked) entry — greyed, still readable + selectable for its detail,
+   but the ADD action is disabled (the explorer footer shows the unlock reason). */
+.be-exp-item.locked {
+  background: #f5f3ee;
+}
+.be-exp-item.locked .be-exp-itemname {
+  color: var(--be-faint);
+}
+.be-exp-item.locked .be-exp-itemmeta {
+  color: var(--be-accent);
+}
+.be-exp-item.locked.active {
+  background: #6f6c64;
+}
+.be-exp-item.locked.active .be-exp-itemname,
+.be-exp-item.locked.active .be-exp-itemmeta {
+  color: #fff;
+}
+.be-exp-lock {
+  font-size: 10px;
+}
+.be-exp-read {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 14px 16px;
+}
+/* A host-supplied rich detail (the COMPENDIUM record sheet) bleeds its own full-width headers and
+   borders to the pane edge — drop the built-in read-pane padding so it sits flush. */
+.be-exp-read.rich {
+  padding: 0;
+}
+.be-exp-readhead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border-bottom: 2px solid var(--be-ink);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+.be-exp-readname {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+.be-exp-readmeta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--be-faint);
+}
+.be-exp-terse {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--be-mute);
+  line-height: 1.5;
+}
+.be-exp-section {
+  margin-bottom: 12px;
+}
+.be-exp-sechead {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--be-accent);
+  margin-bottom: 4px;
+}
+.be-exp-prose {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--be-ink);
+}
+.be-exp-prose ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.be-exp-prose li {
+  margin: 3px 0;
+}
+.be-exp-footer {
+  flex: none;
+  border-top: 2px solid var(--be-ink);
+  padding: 12px 14px;
+}
+.be-exp-footer .be-btn {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.be-exp-add-accent {
+  background: var(--be-accent);
+}
+.be-exp-add-accent:hover:enabled {
+  background: #a01e0c;
+}
+/* the bottom-right resize grip (diagonal corner ticks, like the desktop window) */
+.be-exp-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  background: linear-gradient(
+    135deg,
+    transparent 0 50%,
+    var(--be-ink) 50% 60%,
+    transparent 60% 72%,
+    var(--be-ink) 72% 82%,
+    transparent 82%
+  );
+}
+
+/* inline rejection banner */
+.be-error {
+  border: 2px solid var(--be-accent);
+  background: #fdecea;
+  color: var(--be-accent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  padding: 10px 16px;
+}
+
+/* ---- new-encounter form (name + grid mode picker) ---- */
+.be-enc-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.be-enc-mode {
+  border: 2px solid var(--be-ink);
+  background: #fff;
+  color: var(--be-ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.be-enc-mode:hover:enabled {
+  border-color: var(--be-accent);
+}
+.be-enc-mode.active {
+  background: var(--be-ink);
+  color: #fff;
+}
+.be-enc-mode:disabled {
+  border-color: #d8d4ca;
+  color: var(--be-faint);
+  cursor: not-allowed;
+}

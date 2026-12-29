@@ -1,0 +1,17 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "is_closest_hostile",
+        "relativeTo": "self",
+        "unique": true,
+        "who": "attacker"
+      },
+      "kind": "modifier",
+      "mod": {
+        "resistance": "all"
+      }
+    }
+  ],
+  "id": "npcf_point_defense_shield_cataphract"
+}

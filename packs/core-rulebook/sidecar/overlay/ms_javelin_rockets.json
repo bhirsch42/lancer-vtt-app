@@ -1,0 +1,27 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "arm_now": true,
+          "burstRadius": 1,
+          "count": 3,
+          "damage": 3,
+          "damageType": "kinetic",
+          "expires": "deployer_turn_start",
+          "groupId": "javelin_rocket",
+          "name": "Javelin Rocket",
+          "op": "deploy_mine",
+          "placement": {
+            "within": 15
+          },
+          "reach": "over",
+          "visible": true
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_javelin_rockets"
+}

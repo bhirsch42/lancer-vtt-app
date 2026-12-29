@@ -1,0 +1,21 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "immunity": [
+          {
+            "from": "smaller_character",
+            "kind": "forced_move"
+          },
+          {
+            "from": "smaller_character",
+            "kind": "status",
+            "name": "Prone"
+          }
+        ]
+      }
+    }
+  ],
+  "id": "npcf_heavy_frame_demolisher"
+}

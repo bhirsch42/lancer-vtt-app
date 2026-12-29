@@ -1,0 +1,119 @@
+/*
+ * PromptModal — the body of THE ACTION ASKS, the card docked at the map's bottom centre
+ * (`.combat-asks`, `combatApp/ActionAsksDock.tsx`). It wears the brutalist PAPER palette
+ * (near-black ink + GMS-red accent on white), like COMBAT's windows. The dock owns positioning and
+ * the heading; this file styles only the inner content: the prompt sentence, the
+ * option buttons, and the Cancel. `pm-` = prompt-modal content.
+ */
+.pm-body {
+  --pm-ink: var(--brutalist-ink, #111);
+  --pm-accent: var(--brutalist-accent, #c0240f);
+  --pm-mute: #6a675f;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  background: var(--brutalist-paper, #fff);
+  color: var(--pm-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+/* The decider line — "For <mech name>" — sits directly above the prompt sentence it qualifies, as a
+   quiet mono eyebrow rather than a second headline: it answers "who is this asking about", which the
+   generic authored sentence below never does. The negative margin pulls it inside `.pm-body`'s 14px
+   column gap so the pair reads as one block. DELIBERATELY NOT `text-transform: uppercase` like the
+   other mono chrome here (`.pm-cancel`, `.pm-direction-hint`): the line prints a player-chosen mech
+   name, which reads better in its own case — and `innerText` returns the TRANSFORMED text, so
+   uppercasing would silently break any assertion matching the name as written. */
+.pm-for {
+  margin-bottom: -8px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--pm-mute);
+}
+
+.pm-prompt {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* A damage reaction's question headline ("Brace against Ronin's hit?"), shown in place of the
+   authored sentence. The tiles and summary under it (`.rs*`) live in `ReactionStakes.css`, shared
+   with COMMS's `DecisionCard`. */
+.pm-question {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* The direction-prompt instruction: stands in for `pm-opts` when `answerKind === "direction"` —
+   there is no option list, the answer comes from clicking the board, so this reads as an
+   instruction, not a choice. Reuses the same accent border idiom as `pm-incoming` (a left rule +
+   tinted fill) rather than inventing a new callout style. */
+.pm-direction-hint {
+  padding: 8px 10px;
+  border-left: 3px solid var(--pm-accent);
+  background: color-mix(in srgb, var(--pm-accent) 7%, transparent);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--pm-accent);
+}
+
+.pm-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pm-opt {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid var(--pm-accent);
+  background: transparent;
+  color: var(--pm-accent);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 90ms ease-out,
+    color 90ms ease-out;
+}
+
+.pm-opt:hover,
+.pm-opt:focus-visible {
+  background: var(--pm-accent);
+  color: var(--brutalist-paper, #fff);
+  outline: none;
+}
+
+.pm-cancel {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--pm-mute);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pm-cancel:hover,
+.pm-cancel:focus-visible {
+  color: var(--pm-accent);
+  outline: none;
+}

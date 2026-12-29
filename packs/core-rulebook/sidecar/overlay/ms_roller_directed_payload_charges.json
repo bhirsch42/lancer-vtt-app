@@ -1,0 +1,97 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "actor": "target",
+              "on_fail": [
+                {
+                  "amount": 3,
+                  "dice": {
+                    "count": 1,
+                    "sides": 6
+                  },
+                  "dtype": "explosive",
+                  "op": "extra_damage",
+                  "target": "target"
+                },
+                {
+                  "away_from": "self",
+                  "dist": 3,
+                  "op": "forced_move",
+                  "target": "target"
+                }
+              ],
+              "on_pass": [
+                {
+                  "amount": 3,
+                  "dice": {
+                    "count": 1,
+                    "sides": 6
+                  },
+                  "dtype": "explosive",
+                  "half": true,
+                  "op": "extra_damage",
+                  "target": "target"
+                }
+              ],
+              "op": "force_save",
+              "stat": "agility"
+            }
+          ],
+          "in": {
+            "exclude_origin": true,
+            "first_reached": true,
+            "origin": "self",
+            "select": "character",
+            "shape": "line",
+            "size": 10
+          },
+          "op": "for_each"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "burstRadius": 1,
+          "damage": {
+            "count": 2,
+            "sides": 6
+          },
+          "damageType": "explosive",
+          "groupId": "bouncing_mine",
+          "name": "Bouncing Mine",
+          "on_fail": [
+            {
+              "op": "remove_status",
+              "status": "Flying",
+              "target": "target"
+            },
+            {
+              "op": "add_status",
+              "status": "Grounded",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ],
+          "op": "deploy_mine",
+          "saveAxis": "systems",
+          "trigger": "flying"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_roller_directed_payload_charges"
+}

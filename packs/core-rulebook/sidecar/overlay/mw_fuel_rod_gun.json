@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "amount": -4,
+          "op": "add_heat",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "phase": "declared"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "mw_fuel_rod_gun"
+}

@@ -1,0 +1,45 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "effect": [
+        {
+          "message": "CHARGED STAKE: only one character can be impaled by the stake at a time — if another character is still impaled (Immobilized by this stake, not yet freed by their full-action Hull save), this activation is illegal; refuse it (GM-enforced: no existential predicate can gate it).",
+          "op": "advisory"
+        },
+        {
+          "actor": "target",
+          "cause": "impale",
+          "on_fail": [
+            {
+              "ap": true,
+              "dice": {
+                "count": 1,
+                "sides": 6
+              },
+              "dtype": "energy",
+              "op": "extra_damage",
+              "target": "target"
+            },
+            {
+              "op": "add_status",
+              "status": "Immobilized",
+              "target": "target",
+              "until": {
+                "kind": "until_removed"
+              }
+            },
+            {
+              "message": "CHARGED STAKE: the target is IMPALED — (1) at the END of each of THEIR turns they take 1d6 AP energy damage (apply by hand — not automated); (2) they may repeat the Hull save as a FULL ACTION; on a success remove the stake: remove Immobilized by hand — that is the ONLY way the immobilization ends (it never expires on its own).",
+              "op": "advisory"
+            }
+          ],
+          "op": "force_save",
+          "stat": "hull"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_charged_stake"
+}

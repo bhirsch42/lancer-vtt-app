@@ -1,0 +1,27 @@
+{
+  "effects": [
+    {
+      "consumeResourceOnApply": {
+        "key": "t_hunter:1",
+        "max": 1
+      },
+      "effect": [
+        {
+          "as": "flying",
+          "dist": 3,
+          "op": "move_self_toward_target",
+          "upTo": true
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "mount": "Auxiliary",
+        "phase": "declared",
+        "weaponType": "Melee"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_hunter:1"
+}

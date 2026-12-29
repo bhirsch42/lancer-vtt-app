@@ -1,0 +1,15 @@
+{
+  "effects": [
+    {
+      "check": "save_check",
+      "instead": {
+        "op": "reroll",
+        "perRound": true
+      },
+      "kind": "replacement",
+      "name": "Student-Class NHP",
+      "on": "check"
+    }
+  ],
+  "id": "ms_technophile_2"
+}

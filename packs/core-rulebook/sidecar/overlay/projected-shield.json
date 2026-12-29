@@ -1,0 +1,33 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "target_is",
+        "who": "partner"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": false
+      },
+      "mod": {
+        "attackerAccuracy": -2
+      }
+    },
+    {
+      "condition": {
+        "op": "attacker_is",
+        "who": "partner"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": false
+      },
+      "mod": {
+        "targetAccuracy": -2
+      }
+    }
+  ],
+  "id": "Projected Shield"
+}

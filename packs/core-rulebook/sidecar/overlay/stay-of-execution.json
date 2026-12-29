@@ -1,0 +1,36 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "immunity": [
+          {
+            "kind": "damage_and_effects"
+          }
+        ]
+      }
+    },
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Stunned",
+          "target": "self",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "target"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "change": "lost",
+        "family": "status",
+        "reason": "expired"
+      },
+      "on": "status"
+    }
+  ],
+  "id": "Stay of Execution"
+}

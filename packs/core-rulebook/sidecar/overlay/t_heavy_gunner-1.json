@@ -1,0 +1,54 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Covering Fire Mark",
+          "target": "target"
+        },
+        {
+          "op": "remove_status_from_source",
+          "status": "Covering Fire Mark"
+        },
+        {
+          "op": "remove_status_from_source",
+          "status": "Covering Fire Watcher"
+        },
+        {
+          "op": "add_status",
+          "status": "Impaired",
+          "target": "target",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Covering Fire Mark",
+          "target": "target",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        },
+        {
+          "op": "add_status",
+          "status": "Covering Fire Watcher",
+          "target": "self",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "t_heavy_gunner:1"
+}

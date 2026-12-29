@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>lancer-vtt</title>
+    <!--
+      Font preloads. A `@font-face` is discoverable only after the bundle parses and React paints
+      text in the face's unicode-range — the preload scanner never sees these URLs, because nothing
+      else in the HTML mentions them. These tags move both fetches into the scanner's first batch,
+      alongside the JS and CSS.
+
+      `crossorigin` IS REQUIRED even though the files are same-origin. Fonts are always fetched in
+      CORS-anonymous mode, so a preload lacking it does not match the request the CSS later makes:
+      you get two downloads and a "preloaded but not used" console warning — strictly worse than
+      no tag at all. Do not drop it.
+
+      Keep this set EXACTLY equal to the faces `src/fonts.css` declares: a preload for a face the
+      page never requests wastes a request and warns; a missing one silently gives up the win.
+      `src/fontPreload.pin.test.ts` pins both directions, and that the files really ship.
+    -->
+    <link rel="preload" href="/fonts/archivo-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

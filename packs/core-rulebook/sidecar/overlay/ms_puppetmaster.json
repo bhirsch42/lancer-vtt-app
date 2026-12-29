@@ -1,0 +1,61 @@
+{
+  "effects": [
+    {
+      "activation": "quick_tech",
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "dist": 4,
+              "op": "move_up_to",
+              "target": "target"
+            }
+          ],
+          "in": {
+            "origin": "self",
+            "select": "drone",
+            "shape": "disk",
+            "size": 0,
+            "size_from": "sensors"
+          },
+          "op": "for_each"
+        }
+      ],
+      "kind": "action"
+    },
+    {
+      "activation": "quick_tech",
+      "effect": [
+        {
+          "as": "target",
+          "count": "any",
+          "effect": [
+            {
+              "amount": 2,
+              "dtype": "energy",
+              "op": "damage",
+              "target": "target"
+            }
+          ],
+          "in": {
+            "origin": "self",
+            "select": "character",
+            "shape": "disk",
+            "size": 0,
+            "size_from": "sensors",
+            "where": {
+              "op": "adjacent_to_deployed",
+              "who": "target"
+            }
+          },
+          "include_self": true,
+          "op": "choose_from_area",
+          "prompt": "ms_puppetmaster#electropulse"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_puppetmaster"
+}

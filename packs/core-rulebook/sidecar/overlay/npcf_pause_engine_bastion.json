@@ -1,0 +1,21 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Pause Engine Shield",
+          "target": "self",
+          "until": {
+            "edge": "start",
+            "kind": "turn",
+            "who": "source"
+          }
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_pause_engine_bastion"
+}

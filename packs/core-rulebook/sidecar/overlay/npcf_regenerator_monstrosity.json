@@ -1,0 +1,67 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "cmp": ">",
+            "op": "stat",
+            "stat": "hp",
+            "value": 0,
+            "who": "self"
+          },
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Destroyed",
+              "who": "self"
+            }
+          },
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Regenerator Suppressed",
+              "who": "self"
+            }
+          }
+        ]
+      },
+      "effect": [
+        {
+          "amount": {
+            "mult": 0.25,
+            "stat": "maxHp",
+            "who": "self"
+          },
+          "op": "heal",
+          "target": "self"
+        }
+      ],
+      "kind": "triggered",
+      "on": "end_turn"
+    },
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Regenerator Suppressed",
+          "target": "self",
+          "until": {
+            "kind": "end_of_round"
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "dealt": true,
+        "dtype": "energy",
+        "family": "damage"
+      },
+      "on": "damage"
+    }
+  ],
+  "id": "npcf_regenerator_monstrosity"
+}

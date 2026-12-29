@@ -1,0 +1,693 @@
+/*
+ * The website shell (`decisions/0203`): a thin always-visible icon strip, a rail panel showing one
+ * page, the stage, and COMMS as a fixed right column. The GMS console skin the developer picked
+ * (prototype board A): ink-on-paper pages with the GMS red accent, monospace `NAME.app` labels,
+ * hard shadows, the dithered desk behind the stage. Palette from `brutalist-tokens.css`.
+ *
+ * The root also carries `.gms-os` (gms-desktop.css), so the app pages' `.gms-*` content classes
+ * resolve exactly as they did inside a desktop window.
+ */
+
+.shell {
+  --shell-strip-ink: #e9e6df;
+  --shell-strip-mute: #8d8a83;
+  --shell-strip-line: #2f2d29;
+  display: flex;
+  color: var(--brutalist-ink);
+}
+
+/* ---- the app strip ----
+   Collapsed (68px, icons) whenever a page is open or the stage shows a map; expanded (240px, icon +
+   name + subtitle) when nothing needs the screen. The width snaps: easing it slid the pane and the
+   stage's backdrop along with it. */
+.shell-strip {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 10px 6px;
+  background: var(--brutalist-ink);
+  color: var(--shell-strip-ink);
+}
+.shell-strip--expanded {
+  width: 240px;
+}
+/* The brand lockup, left-aligned on the app icons' column. */
+/* One fixed height in both widths, so the apps under it never move when the strip collapses. */
+.shell-brand {
+  height: 55px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 0 10px 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--shell-strip-line);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.shell-brand-mark {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.shell-strip:not(.shell-strip--expanded) .shell-brand-mark {
+  font-size: 16px;
+}
+.shell-brand-mark b {
+  color: var(--brutalist-accent);
+}
+.shell-brand-game {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--shell-strip-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shell-apps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* The one selection block: it slides to the selected app rather than each button painting its own. */
+.shell-apps-hl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--brutalist-accent);
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+.shell-apps-hl--slide {
+  transition:
+    transform 200ms ease-out,
+    height 200ms ease-out,
+    opacity 150ms ease-out;
+}
+/* The line over the strip's REFERENCE group; its label shows only in the expanded strip. */
+.shell-apps-divider {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  margin: 2px 10px;
+  border-top: 1px solid var(--shell-strip-line);
+}
+.shell-apps-divider-label {
+  padding-top: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--shell-strip-mute);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+}
+/* It fades in with the expanded strip and snaps out on collapse: a fade-out would paint the label
+   past the 68px strip, over the page that just opened. */
+.shell-strip--expanded .shell-apps-divider-label {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 150ms ease-out;
+}
+.shell-app {
+  position: relative;
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--shell-strip-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.shell-app:hover:not(:disabled):not([aria-current="page"]) {
+  background: rgba(255, 255, 255, 0.06);
+}
+.shell-app:focus-visible {
+  outline: 2px solid var(--shell-strip-ink);
+  outline-offset: -2px;
+}
+.shell-app:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.shell-app[aria-current="page"] {
+  color: #fff;
+}
+.shell-app-icon {
+  position: relative;
+  flex: none;
+  width: 56px;
+  display: flex;
+  justify-content: center;
+  font-size: 18px;
+}
+.shell-app-text {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.shell-strip--expanded .shell-app-text {
+  opacity: 1;
+}
+.shell-app-name {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+/* Subtitles are written to fit the expanded strip (24 characters at most); a long pilot name in
+   the footer ends in an ellipsis rather than a hard cut. */
+.shell-app-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: var(--shell-strip-mute);
+}
+.shell-app[aria-current="page"] .shell-app-sub {
+  color: #fff;
+  opacity: 0.85;
+}
+/* FORGE's outstanding-build count — a small accent tab on the icon's corner. */
+.shell-app-badge {
+  position: absolute;
+  top: -8px;
+  right: 6px;
+  min-width: 14px;
+  padding: 0 3px;
+  background: var(--brutalist-accent);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+.shell-app[aria-current="page"] .shell-app-badge {
+  background: #fff;
+  color: var(--brutalist-accent);
+}
+/* The collapsed strip's tooltip: name and subtitle to the RIGHT of the icon, shown at once on hover
+   or keyboard focus, never while the strip is expanded. The open page's own button shows it on
+   keyboard focus only: a click on the expanded strip opens the page and collapses the strip under
+   the pointer, and a hover tip there would sit over the page it just opened (its header names it). */
+.shell-tip {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 10px);
+  z-index: 10;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 11px;
+  transform: translateY(-50%);
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+  border: 2px solid var(--brutalist-ink);
+  box-shadow: var(--brutalist-shadow-md);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.shell-tip .shell-app-sub {
+  color: #555;
+}
+.shell-strip:not(.shell-strip--expanded) .shell-app:not([aria-current="page"]):hover .shell-tip,
+.shell-strip:not(.shell-strip--expanded) .shell-app:focus-visible .shell-tip {
+  display: flex;
+}
+.shell-strip-gap {
+  flex: 1;
+}
+/* The session block: identity, status, actions — all left-aligned on the app icons' column. */
+.shell-strip-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--shell-strip-line);
+  white-space: nowrap;
+}
+/* The GM's Settings row is a page like the apps above, but outside their sliding highlight: it
+   paints its own when its page is open. */
+.shell-settings[aria-current="page"] {
+  background: var(--brutalist-accent);
+}
+.shell-identity {
+  cursor: default;
+}
+button.shell-identity {
+  cursor: pointer;
+}
+.shell-identity .gms-roster-avatar {
+  width: 32px;
+  height: 36px;
+  font-size: 14px;
+}
+.shell-identity .gms-roster-avatar {
+  background: #2c2a25;
+}
+.shell-gm-avatar {
+  color: var(--shell-strip-ink);
+  background: #2c2a25;
+}
+.shell-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* The collapsed strip's height (dot over clock) in both widths, dot at the same y, so the rows
+     around it hold still when the strip collapses. */
+  height: 32px;
+  box-sizing: border-box;
+  align-items: flex-start;
+  padding: 4px 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7fd17f;
+}
+.shell-live {
+  display: flex;
+  align-items: center;
+  height: 12px;
+  gap: 8px;
+}
+/* The dot sits on the icon column's centre line (56px icon column). */
+.shell-live::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 12px 0 24px;
+  border-radius: 50%;
+  background: #59c25a;
+}
+.shell-strip:not(.shell-strip--expanded) .shell-live {
+  font-size: 0;
+}
+/* Collapsed, the clock sits under the live dot, centred on the icon column. */
+.shell-strip:not(.shell-strip--expanded) .shell-status {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.shell-strip:not(.shell-strip--expanded) .shell-clock {
+  width: 56px;
+  text-align: center;
+  font-size: 9px;
+}
+.shell-status--down {
+  color: #e0a43a;
+}
+.shell-status--down .shell-live::before {
+  background: #e0a43a;
+}
+.shell-clock {
+  color: var(--shell-strip-mute);
+}
+/* Stacked on the icon column in both widths: side by side when expanded moved every footer row
+   above them when the strip collapsed. */
+.shell-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.shell-icon-btn {
+  position: relative;
+  width: 56px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--shell-strip-mute);
+  cursor: pointer;
+  font-size: 16px;
+}
+.shell-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--shell-strip-ink);
+}
+.shell-icon-btn:focus-visible {
+  outline: 2px solid var(--shell-strip-ink);
+  outline-offset: -2px;
+}
+/* The GM's strip holds twelve apps; on a short viewport the rows tighten so the footer stays on
+   screen (at 1280×800 too, with COMBAT's UNITS and Map setup in the strip). */
+@media (max-height: 920px) {
+  .shell-apps {
+    gap: 2px;
+  }
+  .shell-app {
+    height: 44px;
+  }
+}
+@media (max-height: 860px) {
+  .shell-app {
+    height: 40px;
+  }
+  .shell-icon-btn {
+    height: 36px;
+  }
+}
+/* Icon-only controls carry their tooltip in both strip states. */
+.shell-icon-btn:is(:hover, :focus-visible) .shell-tip--always {
+  display: flex;
+}
+
+/* ---- main: the rail panel beside (narrow) or over (medium, wide) the stage ----
+   The panel floats over the main area; the stage gives a narrow page room with its left margin, a
+   medium page covers its left side, and a wide page covers all of it. A narrow ↔ wide swap switches width instantly: easing it fights the
+   page swap and reflows the content mid-transition. */
+.shell-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.shell-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  width: 384px;
+  max-width: 100%;
+  background: var(--brutalist-paper);
+  border-right: 2px solid var(--brutalist-ink);
+  box-shadow: 6px 0 0 rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+/* The GM's open page sits above the directive overlay (`index.css`, z 55–56): a transmission or a cue
+   the GM fires shows over the stage, never over the Director or another page (developer ruling,
+   2026-10-05). A player's page stays under it, so a player reading a sheet still gets the banner. */
+.shell--gm .shell-panel {
+  z-index: 57;
+}
+.shell-panel--wide {
+  width: 100%;
+  box-shadow: none;
+}
+/* The cheatsheet's 168px index, its pane's 26px gutters and a 640px reading column. */
+.shell-panel--medium {
+  width: 864px;
+}
+/* DICE's roll sheet: two HASE tiles across with their hints, at the 560px it was designed to. */
+.shell-panel--medium[data-app="dice"] {
+  width: 560px;
+}
+/* One page inside the panel; during a swap the outgoing and incoming pages overlap here. */
+.shell-panel-page {
+  position: absolute;
+  inset: 0;
+}
+.shell-panel-frame {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--brutalist-paper);
+}
+.shell-panel-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px 6px 16px;
+  background: var(--brutalist-ink);
+  color: #fff;
+}
+.shell-panel-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.shell-panel-file::before {
+  content: "■ ";
+  color: var(--brutalist-accent);
+}
+.shell-panel-fill {
+  flex: 1;
+}
+.shell-panel-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.shell-panel-close:hover {
+  background: var(--brutalist-accent);
+  border-color: var(--brutalist-accent);
+}
+/* The page body: a flex column so a page's chrome rows (`.gms-tabs`, the mech bay) keep their
+   height and its scrolling host (`.gms-content`, or `.shell-fill`) takes the rest. */
+.shell-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.shell-panel-body > * {
+  flex: 0 0 auto;
+}
+.shell-panel-body > .gms-content,
+.shell-panel-body > .shell-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.shell-fill {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.shell-fill > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.shell-note {
+  padding: 28px 24px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #777;
+}
+.shell-note button {
+  margin-top: 14px;
+  display: block;
+}
+/* A PILOT, MECH or SQUAD sheet (the unit sheet's BUILD posture) on a white page. */
+.shell-sheet-page {
+  background: var(--brutalist-paper);
+}
+/* A narrow page is too tight for the cheatsheet's side rail: stack it as a strip. */
+.shell-panel--narrow .gms-cheatsheet {
+  flex-direction: column;
+}
+.shell-panel--narrow .gms-cheatsheet-rail {
+  width: auto;
+  max-height: 132px;
+  border-right: 0;
+  border-bottom: 2px solid var(--brutalist-ink);
+}
+
+/* ---- the stage ---- */
+.shell-stage {
+  position: relative;
+  /* Its own stacking context, so the desk's vignette (z 5 in gms-desktop.css) stays under the panel. */
+  isolation: isolate;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  /* Clips the viewport-anchored desk below to the stage (overflow alone never clips a fixed box). */
+  clip-path: inset(0);
+  background: var(--brutalist-stage);
+  background-image: var(--brutalist-stage-mat);
+  background-size: 5px 5px;
+  /* The mat and the desk hold still while the strip changes width or a narrow page pushes the stage. */
+  background-attachment: fixed;
+}
+/* A narrow page sits beside the stage, so the stage gives it room: the combat HUD and its dialogs
+   centre in the open part. Over a map only the board's canvas reaches back under the page
+   (`.combat-stage-wrap` below), so the canvas keeps its size and place and the map never moves
+   when a page opens or closes (developer's call: resizing it shoved the map aside). */
+.shell--narrow .shell-stage {
+  margin-left: 384px;
+}
+.shell--narrow.shell--map .shell-stage {
+  overflow: visible;
+  clip-path: none;
+}
+.shell--narrow.shell--map .combat-stage-wrap {
+  margin-left: -384px;
+}
+.shell-stage-desk {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+/* An encounter on the stage: COMBAT.app fills it, under the GM's preview bar when there is one. */
+.shell-stage-combat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.shell-stage-combat > .combat-app {
+  flex: 1 1 auto;
+  height: auto;
+}
+/* The GM's preview bar (`decisions/0203` point 7; prototype board A's `.prev`). */
+.shell-preview {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 16px;
+  background: repeating-linear-gradient(135deg, #f2b134 0 10px, #e3a224 10px 20px);
+  color: #111;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.shell-preview-fill {
+  flex: 1;
+}
+.shell-preview-btn {
+  min-height: 30px;
+  padding: 6px 10px;
+  border: 0;
+  background: #111;
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.shell-preview-btn:hover,
+.shell-preview-btn:focus-visible {
+  background: var(--brutalist-accent);
+}
+
+/* ---- COMMS: the fixed right column ---- */
+.shell-comms {
+  flex: none;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--brutalist-paper);
+  border-left: 2px solid var(--brutalist-ink);
+  z-index: 4;
+}
+.shell-comms-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 4px 4px 14px;
+  background: var(--brutalist-ink);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+.shell-comms-sub {
+  font-size: 10px;
+  font-weight: 400;
+  color: #aaa;
+  letter-spacing: 0.08em;
+}
+.shell-comms-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* COMBAT.app's portal target: its COMMS lays out as the column body's own child. */
+.shell-comms-slot {
+  display: contents;
+}
+
+/* Reduced motion: every swap is instant. */
+@media (prefers-reduced-motion: reduce) {
+  .shell-apps-hl,
+  .shell-apps-hl--slide,
+  .shell-app-text,
+  .shell-panel {
+    transition: none;
+  }
+}
+
+/* ---- over a pinned world (`shell--scenic`): the strip and COMMS blend into the scene ----
+   A narrative stage with a backdrop runs the planet under the whole viewport; the strip and COMMS
+   drop their slabs for a light dark wash, so their light type still reads on the planet's dark
+   sky. Every other scene keeps the solid columns. Rail pages stay opaque. */
+.shell--scenic .shell-stage {
+  clip-path: none;
+}
+.shell--scenic .shell-strip {
+  background: linear-gradient(to right, rgba(2, 5, 5, 0.6), rgba(2, 5, 5, 0));
+}
+.shell--scenic .shell-comms {
+  background: linear-gradient(to left, rgba(2, 5, 5, 0.6), rgba(2, 5, 5, 0)) border-box;
+  border-left-color: transparent;
+}
+.shell--scenic .shell-comms-head {
+  background: transparent;
+}
+.shell--scenic .comms {
+  background: transparent;
+}
+.shell--scenic .comms-input {
+  border-top: 1px solid rgba(238, 243, 238, 0.14);
+  background: rgba(2, 5, 5, 0.45);
+}
+.shell--scenic .comms-dice-toggle,
+.shell--scenic .comms-send {
+  border-left-color: rgba(238, 243, 238, 0.14);
+}
+.shell--scenic .comms-send:disabled {
+  background: transparent;
+}
+

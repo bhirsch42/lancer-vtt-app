@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "amount": {
+            "mult": {
+              "tier": [
+                2,
+                3,
+                4
+              ]
+            },
+            "targetCount": "beyond_first"
+          },
+          "dtype": "explosive",
+          "op": "extra_damage",
+          "target": "target"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_cluster_munitions_bombard"
+}

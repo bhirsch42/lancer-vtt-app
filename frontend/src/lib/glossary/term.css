@@ -1,0 +1,123 @@
+/*
+ * term.css — the `term-` class family: `<Term>` (`Term.tsx`), a combat-surface word that opens its
+ * plain-language rule. Nothing here belongs to one host surface: the command menu, the forecast
+ * panel, the mech sheet and `unit-inspect-card` all render the same term. The popover is portalled to
+ * document.body, so it reads the brutalist tokens from :root and positions with `position: fixed`
+ * (left/top set inline by the component).
+ */
+.term {
+  cursor: help;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-color: currentColor;
+  outline: none;
+}
+.term:focus-visible,
+.term.is-open {
+  text-decoration-color: var(--brutalist-accent);
+  text-decoration-style: solid;
+}
+.term:focus-visible {
+  outline: 1px dashed var(--brutalist-accent);
+  outline-offset: 1px;
+}
+
+/* `InfoTerm`'s (i): the command menu's `.tcm-info` circle, off that surface's tokens. */
+.term.term-info {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  align-self: center;
+  vertical-align: -2px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  text-decoration: none;
+  opacity: 0.7;
+}
+.term.term-info:hover,
+.term.term-info:focus-visible,
+.term.term-info.is-open {
+  opacity: 1;
+  color: var(--brutalist-accent);
+}
+.term-info-glyph {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.term-pop {
+  position: fixed;
+  z-index: 1000;
+  width: 300px;
+  max-width: calc(100vw - 16px);
+  max-height: 60vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 2px solid var(--brutalist-ink);
+  background: var(--brutalist-paper, #fff);
+  box-shadow: var(--brutalist-shadow-soft);
+  padding: 9px 12px 10px;
+  font-family: "Archivo", system-ui, sans-serif;
+  color: var(--brutalist-ink);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  white-space: normal;
+  pointer-events: none;
+}
+/* A `card:` explainer runs several paragraphs; the popover cannot scroll (pointer-events: none), so it
+   widens to fit the whole card inside the 60vh cap instead. */
+.term-pop[data-term-pop^="card:"] {
+  width: 440px;
+}
+.term-pop-kind {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--brutalist-accent);
+}
+.term-pop-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 2px solid var(--brutalist-ink);
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+}
+.term-pop-title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+.term-pop-badge {
+  flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--brutalist-accent);
+  border: 1px solid var(--brutalist-accent);
+  padding: 1px 6px;
+}
+.term-pop-note {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+.term-pop-text {
+  font-size: 12px;
+  line-height: 1.5;
+}

@@ -1,0 +1,963 @@
+{
+  "wave-berserker": {
+    "id": "wave-berserker",
+    "kind": "npc",
+    "name": "Berserker",
+    "base": {
+      "maxHp": 12,
+      "armor": 1,
+      "evasion": 8,
+      "edef": 6,
+      "speed": 5,
+      "size": 1,
+      "saveTarget": 10,
+      "maxStructure": 1,
+      "maxStress": 1,
+      "attackBonus": 0,
+      "hull": 3,
+      "agility": 2,
+      "systems": -2,
+      "engineering": -1,
+      "noCrits": true,
+      "allegiance": "npc",
+      "maxHeat": 6,
+      "sensors": 5,
+      "weapons": [
+        {
+          "id": "npcf_chain_axe_berserker",
+          "name": "Chain Axe",
+          "damage": {
+            "count": 0,
+            "sides": 0,
+            "bonus": 7,
+            "type": "kinetic"
+          },
+          "ap": false,
+          "overkill": false,
+          "reliable": 0,
+          "instanceId": "npc:0",
+          "range": [
+            {
+              "kind": "threat",
+              "val": 1
+            }
+          ],
+          "attackBonus": 1
+        }
+      ],
+      "npcFeatures": [
+        {
+          "name": "Stampede Defense",
+          "type": "Trait",
+          "effect": "[rules text omitted]."
+        },
+        {
+          "name": "Aggression",
+          "type": "Trait",
+          "effect": "[rules text omitted]."
+        },
+        {
+          "name": "Avalanche Charge",
+          "type": "Trait",
+          "effect": "[rules text omitted].",
+          "tags": [
+            {
+              "id": "tg_recharge",
+              "val": 5
+            }
+          ]
+        }
+      ],
+      "npcFeatureEffectIds": [
+        "npcf_stampede_defense_berserker",
+        "npcf_aggression_berserker",
+        "npcf_avalanche_charge_berserker"
+      ],
+      "mounts": [
+        {
+          "type": "npc",
+          "slots": [
+            {
+              "weaponInstanceId": "npc:0"
+            }
+          ]
+        }
+      ],
+      "affordances": [
+        {
+          "key": "npcf_avalanche_charge_berserker:0",
+          "source": {
+            "kind": "granted",
+            "itemId": "npcf_avalanche_charge_berserker",
+            "index": 0
+          },
+          "recharge": 5
+        }
+      ],
+      "destructionOutcome": "wreck",
+      "coreActionIds": [
+        "npc:skirmish",
+        "npc:boost",
+        "npc:grapple",
+        "npc:ram",
+        "npc:hide",
+        "npc:search",
+        "npc:quick_tech",
+        "npc:prepare",
+        "npc:barrage",
+        "npc:improvised_attack",
+        "npc:disengage",
+        "npc:full_tech",
+        "npc:stabilize",
+        "npc:overwatch"
+      ]
+    },
+    "current": {
+      "hp": 5,
+      "heat": 0,
+      "structure": 1,
+      "stress": 1,
+      "resources": {
+        "attack_ordinal_this_turn": 2
+      }
+    },
+    "statuses": [
+      {
+        "name": "Engaged",
+        "expiry": {
+          "kind": "until_removed"
+        }
+      }
+    ],
+    "sourceRef": "npcc_berserker",
+    "tier": 1,
+    "pos": {
+      "grid": "square",
+      "x": 8,
+      "y": 20
+    },
+    "controllerSlotId": null,
+    "coControllerSlotIds": [
+      "9bae0cf3-9425-484d-8d46-ed04384b592b"
+    ],
+    "visibilityGrantSlotIds": [
+      "9bae0cf3-9425-484d-8d46-ed04384b592b"
+    ],
+    "tokenImage": "/api/uploads/token-images/landing-zone--wave-berserker--vmuopq7rxbgsnky.png?v=1790809482671"
+  },
+  "boss-prince": {
+    "id": "boss-prince",
+    "kind": "npc",
+    "name": "Elite Cataphract",
+    "base": {
+      "maxHp": 15,
+      "armor": 0,
+      "evasion": 10,
+      "edef": 8,
+      "speed": 8,
+      "size": 1,
+      "saveTarget": 12,
+      "maxStructure": 2,
+      "maxStress": 2,
+      "attackBonus": 0,
+      "hull": 1,
+      "agility": 1,
+      "systems": 0,
+      "engineering": 0,
+      "noCrits": true,
+      "allegiance": "npc",
+      "maxHeat": 6,
+      "sensors": 5,
+      "extraActivations": 1,
+      "weapons": [
+        {
+          "id": "npcf_ram_cannon_cataphract",
+          "name": "Ram Cannon",
+          "damage": {
+            "count": 0,
+            "sides": 0,
+            "bonus": 5,
+            "type": "kinetic"
+          },
+          "ap": false,
+          "overkill": false,
+          "reliable": 0,
+          "instanceId": "npc:0",
+          "range": [
+            {
+              "kind": "range",
+              "val": 5
+            },
+            {
+              "kind": "threat",
+              "val": 2
+            }
+          ],
+          "attackBonus": 0,
+          "accuracy": 1,
+          "effect": "[rules text omitted]."
+        }
+      ],
+      "npcFeatures": [
+        {
+          "name": "Trample",
+          "type": "Trait",
+          "effect": "[rules text omitted]."
+        },
+        {
+          "name": "Impale",
+          "type": "System",
+          "effect": "[rules text omitted].",
+          "tags": [
+            {
+              "id": "tg_recharge",
+              "val": 6
+            }
+          ],
+          "instanceId": "system:0"
+        },
+        {
+          "name": "Point-Defense Shield",
+          "type": "System",
+          "effect": "[rules text omitted].",
+          "tags": [
+            {
+              "id": "tg_shield"
+            }
+          ],
+          "instanceId": "system:1"
+        },
+        {
+          "name": "Reinforced",
+          "type": "Trait",
+          "effect": "The Elite gains +1 Structure and +1 Stress."
+        },
+        {
+          "name": "Ready And Waiting",
+          "type": "Trait",
+          "effect": "The Elite takes two separate turns each round."
+        },
+        {
+          "id": "npcf_charge_cataphract",
+          "name": "Charge",
+          "type": "Trait",
+          "effect": "[rules text omitted].",
+          "tags": [
+            {
+              "id": "tg_recharge",
+              "val": 5
+            }
+          ]
+        }
+      ],
+      "equippedSystems": [
+        {
+          "id": "npcf_impale_cataphract",
+          "instanceId": "system:0",
+          "name": "Impale",
+          "tags": [
+            {
+              "id": "tg_recharge",
+              "val": 6
+            }
+          ]
+        },
+        {
+          "id": "npcf_point_defense_shield_cataphract",
+          "instanceId": "system:1",
+          "name": "Point-Defense Shield",
+          "tags": [
+            {
+              "id": "tg_shield"
+            }
+          ]
+        }
+      ],
+      "npcFeatureEffectIds": [
+        "npcf_trample_cataphract",
+        "npcf_reinforced_elite",
+        "npcf_ready_and_waiting_elite",
+        "npcf_charge_cataphract"
+      ],
+      "mounts": [
+        {
+          "type": "npc",
+          "slots": [
+            {
+              "weaponInstanceId": "npc:0"
+            }
+          ]
+        }
+      ],
+      "affordances": [
+        {
+          "key": "npcf_impale_cataphract:0",
+          "source": {
+            "kind": "granted",
+            "itemId": "npcf_impale_cataphract",
+            "index": 0
+          },
+          "recharge": 6
+        },
+        {
+          "key": "npcf_charge_cataphract:0",
+          "source": {
+            "kind": "granted",
+            "itemId": "npcf_charge_cataphract",
+            "index": 0
+          },
+          "recharge": 5
+        }
+      ],
+      "destructionOutcome": "wreck",
+      "coreActionIds": [
+        "npc:skirmish",
+        "npc:boost",
+        "npc:grapple",
+        "npc:ram",
+        "npc:hide",
+        "npc:search",
+        "npc:quick_tech",
+        "npc:prepare",
+        "npc:barrage",
+        "npc:improvised_attack",
+        "npc:disengage",
+        "npc:full_tech",
+        "npc:stabilize",
+        "npc:overwatch"
+      ]
+    },
+    "current": {
+      "hp": 0,
+      "heat": 0,
+      "structure": 1,
+      "stress": 2,
+      "resources": {
+        "trample_swept_this_turn": 0,
+        "attack_ordinal_this_turn": 1
+      }
+    },
+    "statuses": [
+      {
+        "name": "Trampling",
+        "expiry": {
+          "kind": "until_removed"
+        },
+        "source": "boss-prince"
+      },
+      {
+        "name": "Destroyed",
+        "expiry": {
+          "kind": "scene"
+        }
+      }
+    ],
+    "sourceRef": "npcc_cataphract",
+    "tier": 1,
+    "templateIds": [
+      "npct_elite"
+    ],
+    "pos": null,
+    "controllerSlotId": null,
+    "coControllerSlotIds": [
+      "9bae0cf3-9425-484d-8d46-ed04384b592b"
+    ],
+    "visibilityGrantSlotIds": [
+      "9bae0cf3-9425-484d-8d46-ed04384b592b"
+    ],
+    "disclosure": "full",
+    "tokenImage": "/api/uploads/token-images/landing-zone--boss-prince--vmuoppq50e2cc5i.png?v=1790809459739"
+  },
+  "fd03cdba-beec-427d-bf9a-6ec52509c25e": {
+    "id": "fd03cdba-beec-427d-bf9a-6ec52509c25e",
+    "kind": "mech",
+    "name": "Little Red Bus",
+    "base": {
+      "maxHp": 10,
+      "maxHeat": 6,
+      "armor": 0,
+      "evasion": 10,
+      "edef": 8,
+      "speed": 5,
+      "size": 1,
+      "saveTarget": 10,
+      "attackBonus": 0,
+      "sensors": 10,
+      "agility": 2,
+      "systems": 0,
+      "hull": 0,
+      "engineering": 0,
+      "maxStructure": 4,
+      "maxStress": 4,
+      "destructionOutcome": "wreck",
+      "allegiance": "pc",
+      "repairCapMax": 5,
+      "weapons": [
+        {
+          "id": "mw_shotgun",
+          "name": "Shotgun",
+          "damage": {
+            "count": 1,
+            "sides": 6,
+            "bonus": 0,
+            "type": "kinetic"
+          },
+          "ap": false,
+          "overkill": false,
+          "reliable": 0,
+          "instanceId": "0:0",
+          "range": [
+            {
+              "kind": "range",
+              "val": 5
+            },
+            {
+              "kind": "threat",
+              "val": 3
+            }
+          ],
+          "mount": "Main",
+          "type": "CQB"
+        },
+        {
+          "id": "mw_charged_blade",
+          "name": "Charged Blade",
+          "damage": {
+            "count": 1,
+            "sides": 3,
+            "bonus": 3,
+            "type": "energy"
+          },
+          "ap": true,
+          "overkill": false,
+          "reliable": 0,
+          "instanceId": "1:0",
+          "range": [
+            {
+              "kind": "threat",
+              "val": 1
+            }
+          ],
+          "tags": [
+            {
+              "id": "tg_ap"
+            }
+          ],
+          "mount": "Main",
+          "type": "Melee"
+        },
+        {
+          "id": "mw_anti_materiel_rifle",
+          "name": "Anti-Materiel Rifle",
+          "damage": {
+            "count": 2,
+            "sides": 6,
+            "bonus": 0,
+            "type": "kinetic"
+          },
+          "ap": true,
+          "overkill": false,
+          "reliable": 0,
+          "instanceId": "2:0",
+          "range": [
+            {
+              "kind": "range",
+              "val": 20
+            }
+          ],
+          "tags": [
+            {
+              "id": "tg_accurate"
+            },
+            {
+              "id": "tg_ap"
+            },
+            {
+              "id": "tg_loading"
+            },
+            {
+              "id": "tg_ordnance"
+            }
+          ],
+          "loading": true,
+          "ordnance": true,
+          "mount": "Heavy",
+          "type": "Rifle"
+        }
+      ],
+      "pilotEffectIds": [
+        "t_ace:1",
+        "t_bonded:1",
+        "t_duelist:1"
+      ],
+      "frameEffectIds": [
+        "everest_initiative",
+        "everest_replaceable_parts",
+        "everest_hyperspec_fuel_injector",
+        "everest_hyperspec_fuel_injector_boost"
+      ],
+      "mounts": [
+        {
+          "type": "Main",
+          "slots": [
+            {
+              "weaponInstanceId": "0:0"
+            }
+          ]
+        },
+        {
+          "type": "Flex",
+          "slots": [
+            {
+              "weaponInstanceId": "1:0"
+            }
+          ]
+        },
+        {
+          "type": "Heavy",
+          "slots": [
+            {
+              "weaponInstanceId": "2:0"
+            }
+          ]
+        }
+      ],
+      "equippedSystems": [
+        {
+          "id": "ms_comp_con_class_assistant_unit",
+          "instanceId": "system:0",
+          "name": "COMP/CON-Class Assistant Unit",
+          "tags": [
+            {
+              "id": "tg_ai"
+            },
+            {
+              "id": "tg_no_cascade"
+            },
+            {
+              "id": "tg_unique"
+            }
+          ]
+        },
+        {
+          "id": "ms_eva_module",
+          "instanceId": "system:1",
+          "name": "EVA Module",
+          "tags": [
+            {
+              "id": "tg_unique"
+            }
+          ]
+        },
+        {
+          "id": "ms_type_3_projected_shield",
+          "instanceId": "system:2",
+          "name": "Type-3 Projected Shield",
+          "tags": [
+            {
+              "id": "tg_shield"
+            },
+            {
+              "id": "tg_unique"
+            },
+            {
+              "id": "tg_heat_self",
+              "val": 1
+            }
+          ]
+        },
+        {
+          "id": "ms_custom_paint_job",
+          "instanceId": "system:3",
+          "name": "Custom Paint Job",
+          "tags": [
+            {
+              "id": "tg_unique"
+            },
+            {
+              "id": "tg_indestructible"
+            }
+          ]
+        }
+      ],
+      "affordances": [
+        {
+          "key": "ms_comp_con_class_assistant_unit:0",
+          "source": {
+            "kind": "granted",
+            "itemId": "ms_comp_con_class_assistant_unit",
+            "index": 0
+          }
+        },
+        {
+          "key": "ms_type_3_projected_shield:0",
+          "source": {
+            "kind": "granted",
+            "itemId": "ms_type_3_projected_shield",
+            "index": 0
+          }
+        },
+        {
+          "key": "everest_initiative",
+          "source": {
+            "kind": "effect",
+            "entityId": "everest_initiative"
+          },
+          "cap": {
+            "grain": "scene",
+            "max": 1
+          }
+        },
+        {
+          "key": "everest_hyperspec_fuel_injector",
+          "source": {
+            "kind": "effect",
+            "entityId": "everest_hyperspec_fuel_injector"
+          },
+          "cap": {
+            "grain": "scene",
+            "max": 1
+          }
+        },
+        {
+          "key": "everest_hyperspec_fuel_injector_boost",
+          "source": {
+            "kind": "effect",
+            "entityId": "everest_hyperspec_fuel_injector_boost"
+          },
+          "cap": {
+            "grain": "turn",
+            "max": 1
+          }
+        }
+      ],
+      "coreActionIds": [
+        "mech:skirmish",
+        "mech:boost",
+        "mech:grapple",
+        "mech:ram",
+        "mech:improvised_attack",
+        "mech:hide",
+        "mech:search",
+        "mech:quick_tech",
+        "mech:barrage",
+        "mech:full_tech",
+        "mech:stabilize",
+        "mech:shut_down",
+        "mech:boot_up",
+        "mech:self_destruct",
+        "mech:disengage",
+        "mech:dismount",
+        "mech:eject",
+        "mech:overcharge",
+        "mech:engage_compcon",
+        "mech:overwatch",
+        "mech:brace"
+      ],
+      "pilotBlock": {
+        "callsign": "Fire Horse",
+        "name": "Amelia Earhart (AE-57)",
+        "size": 0.5,
+        "hp": 6,
+        "armor": 0,
+        "evasion": 10,
+        "edef": 10,
+        "speed": 5,
+        "sensorRange": 5,
+        "save": 10,
+        "attackBonus": 0,
+        "weapons": [
+          {
+            "id": "pg_medium_a_c",
+            "name": "Medium A/C",
+            "damage": {
+              "count": 0,
+              "sides": 0,
+              "bonus": 2,
+              "type": "kinetic"
+            },
+            "ap": false,
+            "overkill": false,
+            "reliable": 0,
+            "instanceId": "pilotgear:0",
+            "range": [
+              {
+                "kind": "threat",
+                "val": 1
+              }
+            ],
+            "tags": [
+              {
+                "id": "tg_pilot_weapon"
+              }
+            ]
+          },
+          {
+            "id": "pg_light_signature",
+            "name": "Light Signature",
+            "damage": {
+              "count": 0,
+              "sides": 0,
+              "bonus": 1,
+              "type": "variable"
+            },
+            "ap": false,
+            "overkill": false,
+            "reliable": 0,
+            "instanceId": "pilotgear:1",
+            "range": [
+              {
+                "kind": "range",
+                "val": 3
+              }
+            ],
+            "tags": [
+              {
+                "id": "tg_sidearm"
+              },
+              {
+                "id": "tg_set_damage_type"
+              },
+              {
+                "id": "tg_pilot_weapon"
+              }
+            ],
+            "sidearm": true
+          }
+        ],
+        "pilotGearEffectIds": [
+          "pg_medium_a_c",
+          "pg_light_signature",
+          "pg_mobility_hardsuit",
+          "pg_sleeping_bag",
+          "pg_corrective",
+          "pg_patch"
+        ],
+        "affordances": [
+          {
+            "key": "pg_corrective:0",
+            "source": {
+              "kind": "granted",
+              "itemId": "pg_corrective",
+              "index": 0
+            },
+            "cap": {
+              "grain": "scene",
+              "max": 1
+            }
+          },
+          {
+            "key": "pg_patch:0",
+            "source": {
+              "kind": "granted",
+              "itemId": "pg_patch",
+              "index": 0
+            },
+            "cap": {
+              "grain": "scene",
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    "current": {
+      "hp": 5,
+      "heat": 3,
+      "structure": 4,
+      "stress": 4,
+      "resources": {
+        "repair_cap": 3,
+        "loaded:2:0": 0,
+        "attack_ordinal_this_turn": 2,
+        "overcharge_count": 1,
+        "consume_cap:own_turn:t_duelist:1": 1
+      }
+    },
+    "statuses": [
+      {
+        "name": "Engaged",
+        "expiry": {
+          "kind": "until_removed"
+        }
+      },
+      {
+        "name": "Braced",
+        "expiry": {
+          "kind": "until_removed"
+        }
+      }
+    ],
+    "sourceRef": "mf_standard_pattern_i_everest",
+    "sourcePrintedMechId": "18960edc-a100-4262-8a5b-3e5c4899db96",
+    "pilotId": "0f746daa-8e9d-4663-a936-96d2b6691caf",
+    "pos": {
+      "grid": "square",
+      "x": 11,
+      "y": 20
+    },
+    "controllerSlotId": "e77cd805-3375-4d76-bbc4-1a209d7cf2dc",
+    "tokenImage": "/api/uploads/token-images/landing-zone--fd03cdba-beec-427d-bf9a-6ec52509c25e--vmuoppt7yujbjvm.png?v=1790809463473"
+  },
+  "wave-assault": {
+    "id": "wave-assault",
+    "kind": "npc",
+    "name": "Assault",
+    "base": {
+      "maxHp": 15,
+      "armor": 1,
+      "evasion": 8,
+      "edef": 8,
+      "speed": 4,
+      "size": 1,
+      "saveTarget": 10,
+      "maxStructure": 1,
+      "maxStress": 1,
+      "attackBonus": 0,
+      "hull": 1,
+      "agility": 1,
+      "systems": 1,
+      "engineering": 1,
+      "noCrits": true,
+      "allegiance": "npc",
+      "maxHeat": 8,
+      "sensors": 8,
+      "weapons": [
+        {
+          "id": "npcf_heavy_assault_rifle_assault",
+          "name": "Heavy Assault Rifle",
+          "damage": {
+            "count": 0,
+            "sides": 0,
+            "bonus": 6,
+            "type": "kinetic"
+          },
+          "ap": false,
+          "overkill": false,
+          "reliable": 2,
+          "instanceId": "npc:0",
+          "range": [
+            {
+              "kind": "range",
+              "val": 10
+            }
+          ],
+          "tags": [
+            {
+              "id": "tg_reliable",
+              "val": 2
+            }
+          ],
+          "attackBonus": 1
+        },
+        {
+          "id": "npcf_combat_knife_assault",
+          "name": "Combat Knife",
+          "damage": {
+            "count": 0,
+            "sides": 0,
+            "bonus": 4,
+            "type": "kinetic"
+          },
+          "ap": false,
+          "overkill": false,
+          "reliable": 0,
+          "instanceId": "npc:1",
+          "range": [
+            {
+              "kind": "threat",
+              "val": 1
+            }
+          ],
+          "attackBonus": 1
+        }
+      ],
+      "npcFeatures": [
+        {
+          "name": "Hunker Down",
+          "type": "Reaction",
+          "effect": "Gain Resistance to all damage from the attack."
+        }
+      ],
+      "npcFeatureEffectIds": [
+        "npcf_hunker_down_assault"
+      ],
+      "mounts": [
+        {
+          "type": "npc",
+          "slots": [
+            {
+              "weaponInstanceId": "npc:0"
+            }
+          ]
+        },
+        {
+          "type": "npc",
+          "slots": [
+            {
+              "weaponInstanceId": "npc:1"
+            }
+          ]
+        }
+      ],
+      "affordances": [
+        {
+          "key": "npcf_hunker_down_assault:0",
+          "source": {
+            "kind": "granted",
+            "itemId": "npcf_hunker_down_assault",
+            "index": 0
+          }
+        }
+      ],
+      "destructionOutcome": "wreck",
+      "coreActionIds": [
+        "npc:skirmish",
+        "npc:boost",
+        "npc:grapple",
+        "npc:ram",
+        "npc:hide",
+        "npc:search",
+        "npc:quick_tech",
+        "npc:prepare",
+        "npc:barrage",
+        "npc:improvised_attack",
+        "npc:disengage",
+        "npc:full_tech",
+        "npc:stabilize",
+        "npc:overwatch"
+      ]
+    },
+    "current": {
+      "hp": 9,
+      "heat": 0,
+      "structure": 1,
+      "stress": 1,
+      "resources": {
+        "attack_ordinal_this_turn": 2
+      }
+    },
+    "statuses": [
+      {
+        "name": "Engaged",
+        "expiry": {
+          "kind": "until_removed"
+        }
+      }
+    ],
+    "sourceRef": "npcc_assault",
+    "tier": 1,
+    "pos": {
+      "x": 11,
+      "y": 19
+    },
+    "controllerSlotId": null,
+    "coControllerSlotIds": [
+      "9bae0cf3-9425-484d-8d46-ed04384b592b"
+    ],
+    "visibilityGrantSlotIds": [
+      "9bae0cf3-9425-484d-8d46-ed04384b592b"
+    ],
+    "tokenImage": "/api/uploads/token-images/landing-zone--wave-assault--vmuopq4wshkzx9p.png?v=1790809478632"
+  }
+}

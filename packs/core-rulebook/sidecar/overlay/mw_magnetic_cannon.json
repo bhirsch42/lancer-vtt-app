@@ -1,0 +1,61 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "areaOnHit": {
+          "effect": [
+            {
+              "actor": "target",
+              "on_fail": [
+                {
+                  "cmp": "==",
+                  "count": 1,
+                  "on_hit": [
+                    {
+                      "dist": 4,
+                      "op": "forced_move",
+                      "target": "target",
+                      "toward": "attacker"
+                    }
+                  ],
+                  "on_miss": [
+                    {
+                      "cmp": "==",
+                      "count": 1,
+                      "on_hit": [
+                        {
+                          "dist": 3,
+                          "op": "forced_move",
+                          "target": "target",
+                          "toward": "attacker"
+                        }
+                      ],
+                      "on_miss": [
+                        {
+                          "dist": 2,
+                          "op": "forced_move",
+                          "target": "target",
+                          "toward": "attacker"
+                        }
+                      ],
+                      "op": "roll",
+                      "sides": 2,
+                      "threshold": 2
+                    }
+                  ],
+                  "op": "roll",
+                  "sides": 3,
+                  "threshold": 3
+                }
+              ],
+              "op": "force_save",
+              "stat": "hull"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "id": "mw_magnetic_cannon"
+}

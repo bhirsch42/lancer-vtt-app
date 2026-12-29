@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+# pre-push gate — blocks a push if lint or typecheck fails.
+# Enforces CODE_STYLE.md's gated rules — oxlint's consistent-type-definitions and
+# max-params, plus the try/catch gate (`scripts/try-gate.ts`) and the `as Combatant`
+# gate (`scripts/cast-gate.ts`), both riding the same `bun run lint` script — and a
+# full typecheck across all workspaces.
+#
+# Mechanism: this script lives in version control under .githooks/ and is wired
+# via `core.hooksPath` (set by the `prepare` script in package.json on bun install).
+# Because the repo is a bare repo (worktrees/.bare) shared by multiple worktrees,
+# a relative core.hooksPath resolves against each worktree's own root, so the same
+# committed hook fires from every worktree's `git push`.
+#
+# Emergency bypass (use sparingly, needs a real reason): git push --no-verify
+set -e
+
+# A fresh worktree has no node_modules: without this, `bun run lint` fails with a bare
+# "oxlint: command not found" that doesn't name the fix.
+if [ ! -d node_modules ]; then echo "[pre-push] node_modules missing in this worktree; run 'bun install' first" >&2; exit 1; fi
+
+echo "[pre-push] running lint gate (oxlint: consistent-type-definitions + max-params; try-gate: allowlisted try/catch; cast-gate: no bare as Combatant)…"
+bun run lint
+
+echo "[pre-push] running typecheck gate (tsc across all workspaces)…"
+bun run typecheck
+
+echo "[pre-push] gate passed — pushing."

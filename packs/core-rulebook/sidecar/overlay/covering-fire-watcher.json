@@ -1,0 +1,25 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "source": "carrier",
+        "status": "Covering Fire Mark",
+        "who": "attacker"
+      },
+      "effect": [
+        {
+          "op": "remove_status_from_source",
+          "status": "Covering Fire Mark"
+        },
+        {
+          "op": "remove_status_from_source",
+          "status": "Covering Fire Watcher"
+        }
+      ],
+      "kind": "triggered",
+      "on": "damage"
+    }
+  ],
+  "id": "Covering Fire Watcher"
+}

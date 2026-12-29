@@ -1,0 +1,24 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "has_status",
+        "status": "Power Up",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "grant_free_action_use",
+          "verb": "boost"
+        },
+        {
+          "actionId": "boost",
+          "op": "grant_action_allowance"
+        }
+      ],
+      "kind": "triggered",
+      "on": "start_turn"
+    }
+  ],
+  "id": "everest_hyperspec_fuel_injector_boost"
+}

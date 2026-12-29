@@ -1,0 +1,48 @@
+{
+  "effects": [
+    {
+      "consumeResourceOnApply": {
+        "key": "t_executioner:2",
+        "max": 1
+      },
+      "effect": [
+        {
+          "as": "target",
+          "effect": [
+            {
+              "amount": 3,
+              "dtype": "kinetic",
+              "op": "damage",
+              "target": "target"
+            }
+          ],
+          "in": {
+            "exclude_target": true,
+            "origin": "self",
+            "select": "enemy",
+            "shape": "disk",
+            "size": 1,
+            "size_from": "weapon_threat"
+          },
+          "op": "for_each"
+        },
+        {
+          "message": "WIDE ARC CLEAVE (Executioner 2): hostile characters in this weapon's Threat took 3 Kinetic. OBJECTS of your choice in Threat take 3 Kinetic too; apply that by hand.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "crit": true,
+        "family": "attack",
+        "mount": [
+          "Heavy",
+          "Superheavy"
+        ],
+        "weaponType": "Melee"
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "t_executioner:2"
+}

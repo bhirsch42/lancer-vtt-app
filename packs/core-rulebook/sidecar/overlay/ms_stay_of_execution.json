@@ -1,0 +1,50 @@
+{
+  "effects": [
+    {
+      "activation": "quick",
+      "effect": [
+        {
+          "cond": {
+            "op": "hostile_to",
+            "relativeTo": "self",
+            "who": "target"
+          },
+          "else": [
+            {
+              "op": "add_status",
+              "status": "Stay of Execution",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ],
+          "op": "if",
+          "then": [
+            {
+              "actor": "target",
+              "on_fail": [
+                {
+                  "op": "add_status",
+                  "status": "Stay of Execution",
+                  "target": "target",
+                  "until": {
+                    "edge": "end",
+                    "kind": "turn",
+                    "who": "target"
+                  }
+                }
+              ],
+              "op": "force_save",
+              "stat": "systems"
+            }
+          ]
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "ms_stay_of_execution"
+}

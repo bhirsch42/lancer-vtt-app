@@ -1,0 +1,108 @@
+/*
+ * brutalist-radio.css — the GMS//OS brutalist segmented radio-switcher (`BrutalistRadioGroup`).
+ *
+ * A "pick one" control drawn as a strip of JOINED segments (a button-switcher), not a stack of form
+ * radio dots: each segment is a hard 2px-bordered cell, and the chosen one inverts to ink-on-paper —
+ * the same selected-treatment as the firing-profile switcher (`.skirmish-hud-prof.is-sel`). It reads
+ * the global `--brutalist-*` tokens (brutalist-tokens.css), with literal fallbacks, so it renders the
+ * GMS look on any brutalist surface without depending on a host scope.
+ */
+
+.brutalist-rgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0; /* let the segment strip shrink inside a narrow panel instead of overflowing */
+}
+
+.brutalist-rgroup-legend {
+  padding: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--brutalist-mute, #777);
+}
+
+/* The joined strip: segments overlap their 2px borders (-2px margins) into one shared hairline. */
+.brutalist-rgroup-seg {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.brutalist-rgroup-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  margin: 0 -2px -2px 0;
+  padding: 5px 10px;
+  border: 2px solid var(--brutalist-ink, #111);
+  background: var(--brutalist-paper, #fff);
+  color: var(--brutalist-ink, #111);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.brutalist-rgroup-opt:hover:not(.is-sel):not(.is-disabled) {
+  background: color-mix(in srgb, var(--brutalist-accent, #c0240f) 9%, var(--brutalist-paper, #fff));
+  z-index: 1;
+}
+
+.brutalist-rgroup-opt.is-sel {
+  background: var(--brutalist-ink, #111);
+  color: var(--brutalist-paper, #fff);
+  z-index: 1; /* keep the inverted segment's full border crisp over its neighbours */
+}
+
+.brutalist-rgroup-opt.is-disabled {
+  color: var(--brutalist-faint, #999);
+  border-color: var(--brutalist-faint, #999);
+  background: var(--brutalist-paper, #fff);
+  cursor: not-allowed;
+}
+
+/* The real radio: visually hidden but kept in flow + focusable (native roving focus + form semantics). */
+.brutalist-rgroup-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Keyboard focus ring on the owning segment (mouse clicks stay ring-free via :focus-visible). */
+.brutalist-rgroup-opt:has(.brutalist-rgroup-input:focus-visible) {
+  outline: 2px solid var(--brutalist-accent, #c0240f);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.brutalist-rgroup-face {
+  display: inline-block;
+}
+
+.brutalist-rgroup-caption {
+  margin: 0;
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--brutalist-mute, #777);
+}

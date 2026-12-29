@@ -1,0 +1,589 @@
+{
+  "entries": [
+    {
+      "id": "union",
+      "kind": "faction",
+      "name": "Union",
+      "aliases": [
+        "The Third Committee"
+      ],
+      "role": "Colonial administrative authority, Ring 10 // Cascade Line",
+      "affiliation": "Union",
+      "facts": [
+        {
+          "id": "presence",
+          "text": "STANDING: administrative authority of record, Ring 10 // Cascade Line. Gate infrastructure, colonial charters, and escort taskings across the region originate under this seal."
+        },
+        {
+          "id": "escort-desk",
+          "text": "BUREAU OF RECORD, THIS FILE: Colonial Escort Desk — the office that contracts lances to accompany chartered colonial transit. Offices: Rainier Station."
+        }
+      ],
+      "links": [
+        "beltran",
+        "rainier"
+      ]
+    },
+    {
+      "id": "beltran",
+      "kind": "person",
+      "name": "Dispatch Officer Miko Beltran",
+      "aliases": [
+        "M. Beltran"
+      ],
+      "role": "Junior dispatch officer, Colonial Escort Desk",
+      "affiliation": "Union",
+      "location": "rainier",
+      "facts": [
+        {
+          "id": "posting",
+          "text": "PERSONNEL FILE — GRADE: junior dispatch officer. POSTING: Colonial Escort Desk, Union administrative offices, Rainier Station, Ring 10 // Cascade Line."
+        },
+        {
+          "id": "tasking",
+          "text": "ISSUING OFFICER OF RECORD — COLONIAL ESCORT TASKING: assemble and dispatch a lance to accompany the settler transport EARLY HARVEST from Aubade to landfall. Calls placed individually to each pilot; script departed from at approximately sentence two."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — M. BELTRAN: \"Sorry about the hour. And do NOT drink the water at the St. Helens transfer — that's not official guidance, that's from me.\""
+        }
+      ],
+      "links": [
+        "union",
+        "early-harvest",
+        "rainier"
+      ]
+    },
+    {
+      "id": "aubade",
+      "kind": "place",
+      "name": "Aubade",
+      "aliases": [],
+      "role": "Colonial world, evacuation in progress",
+      "affiliation": "Union",
+      "chart": {
+        "x": -40,
+        "y": -21,
+        "node": "world",
+        "transits": [
+          {
+            "to": "st-helens",
+            "subjective": "11 d",
+            "realtime": "11 d"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "status",
+          "text": "NAVIGATIONAL RECORD — STATUS: EVACUATION IN PROGRESS. World feature on file: INERT CORE. Planetary magnetosphere non-functional; surface radiation exposure hazardous without shielding. Compass navigation unreliable."
+        },
+        {
+          "id": "surface",
+          "text": "SURFACE CONDITIONS: breathable atmosphere, potable water, civil infrastructure intact and in good repair. Covered walkways connect all major structures — unshielded time under open sky is not advised. Vegetation shows progressive bleaching. Locals record the event as THE FADING."
+        },
+        {
+          "id": "authority",
+          "text": "CIVIL AUTHORITY: Premier Pilar Estrella, presiding, in support of Union colonial administration. Population-carrier rotation running continuously to the evacuation destination of record: C-621c, charter file AC-2 (colloquial \"Verdigris\" — unratified)."
+        },
+        {
+          "id": "gate",
+          "text": "NEAREST BLINK GATE: St. Helens Station. Departure point for all outbound colonial transit. Sterilization and customs are processed planetside before boarding."
+        }
+      ],
+      "links": [
+        "early-harvest",
+        "estrella",
+        "st-helens",
+        "verdigris"
+      ]
+    },
+    {
+      "id": "early-harvest",
+      "kind": "ship",
+      "name": "Early Harvest",
+      "aliases": [],
+      "role": "Colonial settler transport, charter AC-2",
+      "affiliation": "Civilian",
+      "location": "aubade",
+      "facts": [
+        {
+          "id": "registry",
+          "text": "VESSEL REGISTRY: colonial settler transport, first wave. Charter file AC-2 — Accelerated Colonization, C-621c. Complement: initial-colonization crew plus settler passage."
+        },
+        {
+          "id": "command",
+          "text": "MISSION LEAD: Shai Anand, pilot and mission commander. Administrative NHP of record: PEETY — holds legal governance of the colony until the charter matures. Chief ecologist of record: Dr. Maren Oyelaran, steward of the Greenfall package."
+        },
+        {
+          "id": "manifest",
+          "text": "MANIFEST, MISSION-CRITICAL: two terraforming rigs, crew-designated ROCKET and SANS PAREIL. Landfall engineer of record: Foreman T. Brandt, who will explain the naming to anyone who stands still."
+        },
+        {
+          "id": "route",
+          "text": "ROUTE OF RECORD: Aubade — St. Helens Station — Three Sisters Station — C-621c. Three Sisters is a system-local gate, newly operational and still under scaffold; it is the only way to and from the destination."
+        }
+      ],
+      "links": [
+        "aubade",
+        "beltran",
+        "shai",
+        "peety",
+        "oyelaran",
+        "brandt",
+        "rocket-sans-pareil",
+        "three-sisters",
+        "verdigris"
+      ]
+    },
+    {
+      "id": "estrella",
+      "kind": "person",
+      "name": "Premier Pilar Estrella",
+      "aliases": [],
+      "role": "Premier of Aubade, presiding",
+      "affiliation": "Union",
+      "location": "aubade",
+      "facts": [
+        {
+          "id": "office",
+          "text": "OFFICE OF RECORD: Premier of Aubade, presiding. Currently directing the planetary evacuation in support of Union colonial administration. Union liaison reporting describes the planetary government as calm, orderly, and fully cooperative, and has twice queried whether those reports were transcribed correctly."
+        },
+        {
+          "id": "escort-review",
+          "text": "COLONIAL ESCORT TASKING, RELATION TO: reviewing authority. The Premier personally read the service file of every pilot contracted to the EARLY HARVEST escort before the order was signed. The signature on the order is hers."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — M. BELTRAN: \"She thanks people by name, once, and does not waste a word after it. The transcript of my first call with her office runs eleven words. Four of them are mine.\""
+        }
+      ],
+      "links": [
+        "aubade",
+        "early-harvest"
+      ]
+    },
+    {
+      "id": "shai",
+      "kind": "person",
+      "name": "Shai Anand",
+      "aliases": [],
+      "role": "Pilot and mission commander, EARLY HARVEST",
+      "affiliation": "Civilian",
+      "location": "aubade",
+      "facts": [
+        {
+          "id": "command",
+          "text": "MISSION COMMAND: pilot and commanding officer, colonial settler transport EARLY HARVEST, charter file AC-2, first wave. Ratings on file for every airframe class the charter carries. Age at certification has been independently re-verified; the record stands."
+        },
+        {
+          "id": "conduct",
+          "text": "COMMAND STYLE, AS OBSERVED: checklists, not speeches. Reported to have committed the settler manifest to memory — names, not berth numbers."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — FILED BY PEETY, ADMINISTRATIVE NHP: \"Commander Anand is the only member of this mission who does not slow down when I ask him to hurry. Retain him.\""
+        }
+      ],
+      "links": [
+        "early-harvest"
+      ]
+    },
+    {
+      "id": "peety",
+      "kind": "person",
+      "name": "Peety",
+      "aliases": [],
+      "role": "Administrative NHP, charter AC-2",
+      "affiliation": "Civilian",
+      "location": "aubade",
+      "facts": [
+        {
+          "id": "mandate",
+          "text": "GOVERNANCE OF RECORD: administrative NHP, assigned under charter AC-2. Holds legal government of the colony until the charter matures — logistics, rationing, scheduling, and the authority to make all three stick."
+        },
+        {
+          "id": "estimates",
+          "text": "OPERATIONAL NOTE: every estimate this NHP issues has already been rounded down, and every departure window it announces is \"closing.\" Audit finds the estimates correct with uncomfortable regularity."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — M. BELTRAN: \"He opens every call with THE SUN IS DYING. WE HAVE TO GO. It is technically the magnetosphere. I have stopped correcting him. So has everyone else.\""
+        }
+      ],
+      "links": [
+        "early-harvest",
+        "verdigris"
+      ]
+    },
+    {
+      "id": "oyelaran",
+      "kind": "person",
+      "name": "Dr. Maren Oyelaran",
+      "aliases": [],
+      "role": "Chief ecologist, EARLY HARVEST",
+      "affiliation": "Civilian",
+      "location": "aubade",
+      "facts": [
+        {
+          "id": "posting",
+          "text": "SCIENTIFIC POSTING: chief ecologist, charter AC-2, steward of the Greenfall terraforming package. Signatory on the release order for roughly half the species the destination biosphere now contains."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — CREW REMARK, LOGGED UNATTRIBUTED: \"She talks about the moss the way other people talk about their children. Crew consensus is that this is because they are.\""
+        }
+      ],
+      "links": [
+        "early-harvest",
+        "verdigris"
+      ]
+    },
+    {
+      "id": "brandt",
+      "kind": "person",
+      "name": "Foreman Tobias Brandt",
+      "aliases": [
+        "Toby"
+      ],
+      "role": "Landfall engineer, EARLY HARVEST",
+      "affiliation": "Civilian",
+      "location": "aubade",
+      "facts": [
+        {
+          "id": "posting",
+          "text": "ENGINEERING POSTING: landfall engineer, charter AC-2. Operator of record for both terraforming rigs; responsible for site clearance and heavy works at landfall."
+        },
+        {
+          "id": "register",
+          "text": "EQUIPMENT REGISTER, AMENDMENT HISTORY: the rig designations ROCKET and SANS PAREIL were applied by the foreman personally, in paint, after two racing locomotives of pre-spaceflight Old Earth. The register was amended to match, on the grounds that he was not going to repaint them."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — M. BELTRAN: \"Asked him one question about the rigs and missed my next two calls. On the subject of mech escorts, unmoved: 'Mine's bigger, and it plants crops.'\""
+        }
+      ],
+      "links": [
+        "early-harvest",
+        "rocket-sans-pareil"
+      ]
+    },
+    {
+      "id": "marie-curie",
+      "kind": "person",
+      "name": "Marie Curie",
+      "aliases": [
+        "MC-88"
+      ],
+      "role": "Radiation-containment consultant, Aubade evacuation",
+      "affiliation": "Civilian",
+      "location": "aubade",
+      "facts": [
+        {
+          "id": "contract",
+          "text": "CONTRACT OF RECORD: radiation-containment and shielding consultant to the Aubade evacuation authority. Field specialty: radiation, in every professional sense the word will bear."
+        },
+        {
+          "id": "identity",
+          "text": "IDENTITY NOTE: designation MC-88, continuity clone of the pre-spaceflight scientist Marie Curie. The register is instructed to note that this is a statement of origin, not an homage, and that she signs \"Marie Curie.\""
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — SPACEPORT SAFETY DESK: \"Extensively augmented; coolant lines glow radium-green; carries a dosimeter calibrated to read her, not the room. Greets old friends with a full-body tackle. This advisory has been filed once, and needed filing once.\""
+        },
+        {
+          "id": "callsign",
+          "text": "CALLSIGN ON FILE: RADIUM. The register notes the callsign is not decorative."
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "rocket-sans-pareil",
+      "kind": "ship",
+      "name": "Rocket & Sans Pareil",
+      "aliases": [],
+      "role": "Terraforming rigs, EARLY HARVEST manifest",
+      "affiliation": "Civilian",
+      "location": "aubade",
+      "facts": [
+        {
+          "id": "registry",
+          "text": "EQUIPMENT REGISTRY: two heavy terraforming rigs, mission-critical, manifested to the settler transport EARLY HARVEST under charter file AC-2. Tasked with landfall site clearance and first-season ground works. The charter's schedule assumes both."
+        },
+        {
+          "id": "designations",
+          "text": "DESIGNATION HISTORY: named by the landfall engineer for the two front-runners of a pre-spaceflight locomotive trial — one of which won, and one of which was named \"without equal\" and lost. He has opinions on which rig is which. Names applied in paint, without authorization; ratified retroactively."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — T. BRANDT, FOREMAN: \"They are not interchangeable. Whatever anyone tells you, they are not interchangeable.\""
+        }
+      ],
+      "links": [
+        "early-harvest",
+        "brandt"
+      ]
+    },
+    {
+      "id": "verdigris",
+      "kind": "place",
+      "name": "Verdigris",
+      "aliases": [
+        "C-621c",
+        "AC-2"
+      ],
+      "role": "Charter world, first-wave colonization inbound",
+      "affiliation": "Union",
+      "chart": {
+        "x": 247,
+        "y": 4,
+        "node": "world",
+        "designation": "C-621c · CHARTER AC-2",
+        "ratified": false
+      },
+      "facts": [
+        {
+          "id": "charter",
+          "text": "COLONIAL CHARTER: file AC-2 — Accelerated Colonization, world C-621c, star C-621, Ring 10 // Cascade Line. Granted for immediate settlement as the evacuation destination of record for Aubade. First-wave transport: EARLY HARVEST, inbound."
+        },
+        {
+          "id": "designation",
+          "text": "DESIGNATION RECORD: star C-621, unnamed. Planet C-621c, unnamed. Colloquial usage VERDIGRIS is general among the charter population and appears in this file as annotation only — no ratifying authority has endorsed it. Clerks are reminded that writing a name down does not make it official, regardless of how many forms it now appears on."
+        },
+        {
+          "id": "survey",
+          "text": "SURVEY STATUS: goldilocks-band world, no native biosphere. Terraformed under the GREENFALL package on the charter's accelerated schedule. Milestone certified this cycle: BREATHABLE ATMOSPHERE (marginal). Biosecurity in force — all inbound persons and cargo are sterilized prior to transit."
+        },
+        {
+          "id": "landfall",
+          "text": "LANDFALL RECORD: settlement classification NEW. Ground infrastructure on file: drone-prepared pads, prefabricated shelter, advance team at skeleton complement. Sole approach: Three Sisters Station, system-local gate — the only way to or from the planet."
+        }
+      ],
+      "links": [
+        "three-sisters",
+        "early-harvest",
+        "aubade",
+        "union"
+      ]
+    },
+    {
+      "id": "rainier",
+      "kind": "place",
+      "name": "Rainier Station",
+      "aliases": [],
+      "role": "Blink station — regional trunk gate",
+      "affiliation": "Union",
+      "chart": {
+        "x": -135,
+        "y": -78,
+        "node": "station",
+        "transits": [
+          {
+            "to": "cordillera",
+            "subjective": "2 wk",
+            "realtime": "2 wk"
+          },
+          {
+            "to": "st-helens",
+            "subjective": "~5 mo",
+            "realtime": "~4 yr"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "station-record",
+          "text": "STATION RECORD: principal blink gate of Ring 10 // Cascade Line, first in the region by tonnage cleared. Union-appointed gate governor presiding; Union security detachment at full standing. Freight on the Long Rim – Dawnline Shore lane clears this gate, or answers for why it didn't."
+        },
+        {
+          "id": "offices",
+          "text": "REGIONAL POSITION: gateway of record for Cordillera, the regional administrative seat. Union colonial offices maintain premises on-station, the Colonial Escort Desk among them."
+        },
+        {
+          "id": "nomenclature",
+          "text": "NOMENCLATURE NOTE: Cascade Line stations are named for peaks of the Cascade range of Old Earth's Cradle, per Union cartographic convention. The convention is officially described as shorthand. The register will keep using it until the peaks run out, at which point, per standing guidance, the cartographers will make something up."
+        }
+      ],
+      "links": [
+        "union",
+        "beltran",
+        "cordillera",
+        "long-rim"
+      ]
+    },
+    {
+      "id": "st-helens",
+      "kind": "place",
+      "name": "St. Helens Station",
+      "aliases": [],
+      "role": "Blink station — gate of record, Aubade",
+      "affiliation": "Union",
+      "chart": {
+        "x": 36,
+        "y": -55,
+        "node": "station",
+        "transits": [
+          {
+            "to": "three-sisters",
+            "subjective": "~8 mo",
+            "realtime": "~7 yr"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "station-record",
+          "text": "STATION RECORD: blink gate of record for Aubade and approaches. Union-appointed gate governor presiding. Departure point for all outbound colonial transit off Aubade; sterilization and customs are processed planetside, and the station would like to keep it that way."
+        },
+        {
+          "id": "evacuation-traffic",
+          "text": "TRAFFIC ADVISORY: the Aubade population-carrier rotation holds standing priority at every berth, and will for the duration. Transfer concourse operating above rated capacity. Freight is asked to be patient. Freight has been asked before."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — M. BELTRAN: \"The water advisory stands.\""
+        }
+      ],
+      "links": [
+        "aubade",
+        "union"
+      ]
+    },
+    {
+      "id": "three-sisters",
+      "kind": "place",
+      "name": "Three Sisters Station",
+      "aliases": [],
+      "role": "Blink station — system-local gate, C-621",
+      "affiliation": "Union",
+      "chart": {
+        "x": 143,
+        "y": -13,
+        "node": "station-incomplete",
+        "transits": [
+          {
+            "to": "verdigris",
+            "subjective": "3 wk",
+            "realtime": "3 wk"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "id": "station-record",
+          "text": "STATION RECORD: system-local blink gate, star C-621. Purpose-built under charter file AC-2 to serve the Aubade evacuation; newly operational. Sole transit point to and from C-621c."
+        },
+        {
+          "id": "commissioning",
+          "text": "COMMISSIONING STATUS: gate certified and in service. Station fit-out incomplete — scaffold remains on the outer works, half the berths are load-rated, and the construction crews have not left so much as moved aboard. Certification proceeded on the evacuation's schedule, which asked whether the gate worked, not whether the station was finished."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — M. BELTRAN: \"Newest gate in the ring. Everything still smells of sealant. Yours will be the first escort contract it has ever cleared — try to make that fact boring.\""
+        }
+      ],
+      "links": [
+        "verdigris",
+        "early-harvest"
+      ]
+    },
+    {
+      "id": "cordillera",
+      "kind": "place",
+      "name": "Cordillera",
+      "aliases": [],
+      "role": "Regional administrative seat",
+      "affiliation": "Union",
+      "chart": {
+        "x": -216,
+        "y": -2,
+        "node": "world"
+      },
+      "facts": [
+        {
+          "id": "seat",
+          "text": "ADMINISTRATIVE RECORD: seat of Union regional administration, Ring 10 // Cascade Line. Regional charter registry, courts of record, and the administrator's offices reside here. The most developed world in the region, and aware of it."
+        }
+      ],
+      "links": [
+        "rainier",
+        "chao"
+      ]
+    },
+    {
+      "id": "long-rim",
+      "kind": "faction",
+      "name": "The Long Rim",
+      "aliases": [],
+      "role": "Rim civilization, one ring out",
+      "affiliation": "Long Rim",
+      "facts": [
+        {
+          "id": "standing",
+          "text": "REGIONAL RECORD: rim civilization one ring beyond the Cascade Line, outside Union administration. The freight lane to the Dawnline Shore colonies runs the length of its border, which is why the region has customs posts, escort contracts, and opinions."
+        },
+        {
+          "id": "posture",
+          "text": "ASSESSMENT OF RECORD: military expenditure prioritized over civil expenditure; population centers dense, low-built, and under-provisioned. The assessment is Union's own, and the file is required by policy to say so."
+        },
+        {
+          "id": "claim",
+          "text": "CLAIM RECORD: a competing extraction claim over star C-621 is on file. Not sustained. The objection is preserved in the record, per procedure. The record does not expect the matter to rest there."
+        }
+      ],
+      "links": [
+        "verdigris"
+      ]
+    },
+    {
+      "id": "ktb",
+      "kind": "faction",
+      "name": "Karrakin Trade Baronies",
+      "aliases": [
+        "The Baronies",
+        "KTB"
+      ],
+      "role": "Union member state",
+      "affiliation": "KTB",
+      "facts": [
+        {
+          "id": "standing",
+          "text": "MEMBER-STATE RECORD: Union member state; seat, Karrakis; foundation predating the Fall. Relations conducted at every level with a fierce cultural independence. Friction between Union and Baronic counterparts is routine, documented, and mutual."
+        },
+        {
+          "id": "industry",
+          "text": "INDUSTRIAL RECORD: operator of the largest single-party mining and resource endeavors on record, up to and including the cracking of newly formed worlds for their minerals. Where the Baronies do a thing, they do it at a scale the forms were not printed for."
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "chao",
+      "kind": "person",
+      "name": "Administrator Verity Chao",
+      "aliases": [],
+      "role": "Union regional administrator, Ring 10 // Cascade Line",
+      "affiliation": "Union",
+      "location": "cordillera",
+      "facts": [
+        {
+          "id": "office",
+          "text": "OFFICE OF RECORD: Union regional administrator, Ring 10 // Cascade Line; seat, Cordillera. Administrative authority over the region's chartered worlds — several dozen at last census, Aubade and C-621c among them."
+        },
+        {
+          "id": "audience",
+          "text": "AUDIENCE PROTOCOL: petitions are heard on Cordillera, by appointment, in order of receipt. Most worlds in the region record one administrator's visit a decade. The queue is long, the order is kept, and no exception is on file."
+        },
+        {
+          "id": "annotations",
+          "text": "ANNOTATIONS — CLERK OF THE REGIONAL COURT: \"She answers the question asked and not a clause more. Petitioners learn to ask better questions. Standing advice from her own office: bring something a court can hold.\""
+        }
+      ],
+      "links": [
+        "cordillera",
+        "union"
+      ]
+    }
+  ]
+}

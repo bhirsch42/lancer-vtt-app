@@ -1,0 +1,24 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "sparesAllies": {
+          "effect": [
+            {
+              "op": "add_status",
+              "status": "Soft Cover",
+              "target": "target",
+              "until": {
+                "edge": "end",
+                "kind": "turn",
+                "who": "target"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "id": "mw_veil_rifle"
+}

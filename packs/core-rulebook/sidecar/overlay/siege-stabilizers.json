@@ -1,0 +1,13 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "cannotMelee": true,
+        "minimumRange": 5,
+        "rangeBonus": 5
+      }
+    }
+  ],
+  "id": "Siege Stabilizers"
+}

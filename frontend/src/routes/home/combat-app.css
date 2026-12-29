@@ -1,0 +1,1414 @@
+/*
+ * COMBAT.app — the combat surface (title bar + 2D combat map). Dark "tactical" skin to set it apart
+ * from the white pilot/encounter editors; brutalist hard rules, single accent. Scoped under
+ * `.combat-app` so nothing leaks. The map is a single PixiJS WebGL canvas — see
+ * `CombatStage.tsx`/`pixiCombatBoard.ts`; this file owns only the chrome around it, not the board itself.
+ */
+.combat-app {
+  --combat-ink: #e9e6df;
+  --combat-bg: #0d0d0f;
+  --combat-line: #2a2a30;
+  --combat-accent: var(--brutalist-accent);
+  /* The turn's side colours, for the round header's lit wing and the turn-start banner
+   * (`turn-presence`): blue from the friendly token accent (`combatCells.ts` FRIEND_ACCENT), red
+   * from the ACTIVE frame's accent, each into a deep shade. */
+  --turn-pc-bright: #5fe3ff;
+  --turn-pc-mid: #1f6fd1;
+  --turn-pc-deep: #081f52;
+  --turn-npc-bright: #e8452a;
+  --turn-npc-mid: #c0240f;
+  --turn-npc-deep: #3d0703;
+
+  position: relative; /* the positioning context for this file's absolute chrome layers */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--combat-bg);
+  color: var(--combat-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+}
+
+/* the connect interstitial — flashes briefly on every join/reconnect, so it must wear the same
+   dark laminate + mono-caption chrome as the rest of COMBAT.app, or it reads as an unstyled
+   screen. */
+.combat-app-loading {
+  flex: 1;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--combat-bg);
+}
+.combat-app-loading-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid var(--combat-line);
+  padding: 13px 22px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #8a877f;
+}
+.combat-app-loading-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--combat-accent);
+  animation: combat-loading-pulse 1.2s ease-in-out infinite;
+}
+@keyframes combat-loading-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .combat-app-loading-dot {
+    animation: none;
+  }
+}
+
+/* THE ACTION ASKS (`website-shell` 4.2, prototype board A's `.ask`): the engine's question to this
+ * client, docked at the stage's bottom centre in the stage overlay rather than floating. It stacks
+ * over the unit column (z 20) and the board, under the round header (35); a tall prompt scrolls
+ * inside the card. The body is `PromptModal`'s own `.pm-body`. */
+.combat-asks {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100% - 96px);
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--combat-accent);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--combat-accent) 35%, transparent);
+  background: var(--brutalist-paper, #fff);
+  pointer-events: auto;
+}
+.combat-asks-head {
+  flex: none;
+  padding: 6px 12px;
+  background: var(--brutalist-ink, #111);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.combat-asks > .pm-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The BOARD TOOL RAIL (`BoardToolRail.tsx`, `decisions/0191`): a column of tools on the stage's
+ * right edge, an overlay inside `.combat-stage-wrap` (like the command menu, z 20), so it costs the
+ * board no width and the camera can pan the board out from under it. The armed tool's options strip
+ * opens leftward, level with the tool. `windowLane.ts` measures both (`.combat-tool-rail`,
+ * `.combat-tool-strip`) as the lane's right column. */
+.combat-tool-rail {
+  position: absolute;
+  top: 16px;
+  right: 8px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  background: #111114;
+  border: 1px solid var(--combat-line);
+}
+.combat-tool-slot {
+  position: relative;
+}
+.combat-tool-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--combat-accent);
+  border: 1px solid var(--combat-accent);
+  background: transparent;
+  cursor: pointer;
+}
+.combat-tool-btn:hover:not(:disabled):not(.is-armed) {
+  background: color-mix(in srgb, var(--combat-accent) 18%, transparent);
+}
+.combat-tool-btn.is-armed {
+  background: var(--combat-accent);
+  color: #fff;
+}
+.combat-tool-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* The tool's icon (`lib/Icon.tsx`), nudged up-left so the key letter in the corner stays clear. */
+.combat-tool-glyph {
+  font-size: 17px;
+  margin: -3px 3px 0 0;
+}
+/* The tool's key, in the button's corner. */
+.combat-tool-key {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0;
+  opacity: 0.85;
+}
+.combat-tool-strip {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 9px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 8px;
+  background: #111114;
+  border: 1px solid var(--combat-line);
+}
+/* The non-tool sections (TABLE, VIEW, GM; `website-shell` 4.3): the retired top bar's controls, stacked in
+ * the rail's column like its tools. */
+.combat-tool-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* END COMBAT: a word, not a glyph, at the rail's foot. */
+.combat-tool-end {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.combat-tool-end:hover {
+  background: var(--combat-accent);
+  color: #fff;
+}
+/* On a short viewport the rail's buttons shrink so every section fits the stage (1280×800 in EDIT). */
+@media (max-height: 860px) {
+  .combat-tool-btn {
+    height: 30px;
+  }
+  .combat-tool-strip {
+    height: 30px;
+  }
+}
+/* A section's label, above its first control. The rail's first label needs no rule above it. */
+.combat-tool-section-label {
+  margin: 4px 0 2px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-align: center;
+  color: var(--combat-accent);
+  border-top: 1px solid var(--combat-line);
+  padding-top: 4px;
+}
+.combat-tool-rail > :first-child > .combat-tool-section-label:first-child {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+/* A BUILD tool's options panel (Phase 5): too tall for a strip, so it hangs from the rail's top, left
+ * of it, in the window paper voice its rehosted bodies were written for. It stacks over the Map key
+ * (both share the column) because the armed tool is what the GM is using. */
+.combat-tool-panel {
+  top: 16px;
+  right: 62px;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 320px;
+  height: auto;
+  max-height: calc(100% - 32px);
+  padding: 0;
+  background: var(--brutalist-paper, #f5f3ee);
+  color: var(--brutalist-ink, #111);
+  border: 2px solid var(--brutalist-ink, #111);
+}
+.combat-tool-panel-head {
+  flex: none;
+  padding: 4px 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  border-bottom: 2px solid var(--brutalist-ink, #111);
+}
+.combat-tool-panel-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+}
+/* A SCENE panel (UNITS, Map setup): the BUILD panel's spot, as wide as the rail page it was.
+   It opens in PLAY too, so it starts under the round header (z 35, about 62px tall) rather than
+   behind it. Its body is a `cw-` window body, which scrolls itself (`.gms-content`). */
+.combat-scene-panel {
+  top: 72px;
+  width: 360px;
+  max-height: calc(100% - 88px);
+}
+.combat-scene-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.combat-scene-panel-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--brutalist-ink, #111);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.combat-scene-panel-close:hover {
+  background: var(--brutalist-accent);
+  border-color: var(--brutalist-accent);
+  color: #fff;
+}
+.combat-scene-panel-body {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.combat-scene-panel-body > .gms-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* The MAP KEY (`MapKeyPanel.tsx`, `decisions/0191` Ruling 3): a docked panel at the stage's bottom
+ * right, left of the tool rail (8px + 46px + 8px), in the window paper voice because it rehosts the
+ * LEGEND and TILE window bodies unchanged. It scrolls inside a height cap so it never covers the
+ * whole stage. `windowLane.ts` counts it in the lane's right column. */
+.combat-map-key {
+  position: absolute;
+  right: 62px;
+  bottom: 16px;
+  z-index: 20;
+  width: 340px;
+  max-height: min(560px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  background: var(--brutalist-paper, #f5f3ee);
+  color: var(--brutalist-ink, #111);
+  border: 2px solid var(--brutalist-ink, #111);
+}
+.combat-map-key-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  border-bottom: 2px solid var(--brutalist-ink, #111);
+}
+.combat-map-key-close {
+  border: none;
+  background: none;
+  padding: 0 2px;
+  font: inherit;
+  cursor: pointer;
+}
+.combat-map-key-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+.combat-map-key-tile {
+  border-bottom: 2px solid var(--brutalist-ink, #111);
+}
+/* Stroke swatches: shared with the annotation inspector's recolor row. Hexes mirror
+ * `CombatStage.tsx`'s `ANNOTATION_STROKE` map (cyan = walls, pink = hostiles, amber = the dangerous
+ * hazard stripe, green = `--color-ok`), so the picker speaks the board's four hues. */
+.combat-draw-swatch {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+.combat-draw-swatch-cyan {
+  background: #5fe3ff;
+}
+.combat-draw-swatch-amber {
+  background: #f0c14b;
+}
+.combat-draw-swatch-pink {
+  background: #ff6cae;
+}
+.combat-draw-swatch-green {
+  background: #3ad29f;
+}
+.combat-draw-swatch-on {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--combat-bg), 0 0 0 3px #fff;
+}
+/* The Pen strip's mode pair (Freehand / Polygon), in the rail buttons' red-outline voice, then a rule
+ * before the swatches. */
+.combat-pen-modes {
+  display: flex;
+  gap: 4px;
+}
+.combat-pen-mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--combat-accent);
+  border: 1px solid var(--combat-accent);
+  background: transparent;
+  cursor: pointer;
+}
+.combat-pen-mode:hover {
+  background: color-mix(in srgb, var(--combat-accent) 18%, transparent);
+}
+.combat-pen-mode.is-armed {
+  background: var(--combat-accent);
+  color: #fff;
+}
+.combat-tool-strip-rule {
+  align-self: stretch;
+  width: 1px;
+  margin: 6px 2px;
+  background: var(--combat-line);
+}
+
+/* The select gesture's TINY INSPECTOR: a
+ * small HTML panel anchored over a double-clicked stroke's first point (`CombatStage`'s
+ * `AnnotationInspector`, `left`/`top` set inline from the live view transform). Reuses the tool
+ * rail strip's `.combat-draw-swatch*` classes for the recolor row so a color reads identically in
+ * both places — only the panel chrome + the delete control are new here. `transform` centers it
+ * horizontally on the anchor and floats it just above, mirroring `.combat-skip-anim`'s brutalist
+ * bordered-panel voice. */
+.combat-annot-inspector {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--combat-bg);
+  border: 1px solid var(--combat-accent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+/* The PLAY drag-ghost's callout (off-turn-planning 2.4/3.2): whose turn it is on a planning drag,
+   and what the move would provoke. Positioned by CombatStage at the ghost's top-centre; never
+   takes a pointer event, so it can't eat the drag's own mouseup. */
+.combat-ghost-callout {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 8px));
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+  max-width: 280px;
+  background: var(--combat-bg);
+  border: 1px solid var(--combat-accent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--combat-ink);
+  white-space: nowrap;
+}
+.combat-ghost-callout-heading {
+  letter-spacing: 0.5px;
+  color: var(--combat-accent);
+}
+.combat-ghost-callout-rows {
+  /* The advisory's rows can outrun max-width ("Brute, Watcher could reach you here next turn"), so
+     they wrap inside the box instead of spilling past it. */
+  white-space: normal;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.combat-ghost-callout-row.is-reaction,
+.combat-ghost-callout-row.is-stops,
+.combat-ghost-callout-row.is-boost_refused {
+  color: var(--color-warn);
+}
+.combat-ghost-callout-row.is-moves_left {
+  color: var(--combat-accent);
+}
+/* A dragged Boost's opt-in hint, in the Boost ring's blue (`BOOST_RANGE_BAND`). */
+.combat-ghost-callout-row.is-boost_riders {
+  color: #6aa6ff;
+  font-weight: 700;
+}
+.combat-ghost-callout-row.is-reachable_by {
+  color: var(--color-muted);
+}
+/* A Trampler's trail crossing someone (the drop damages them): the attack family's red. */
+.combat-ghost-callout-row.is-trample {
+  color: var(--color-err);
+  font-weight: 700;
+}
+/* The Inspect readout (`InspectReadoutFrame`): beside the inspected cell, never over it, placed by
+   CombatStage. It takes no pointer events, so the board under it keeps its hover and presses. */
+.combat-inspect-readout {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  width: max-content;
+  max-width: 300px;
+  background: var(--combat-bg);
+  border: 1px solid var(--combat-accent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--combat-ink);
+}
+/* A dragged Boost's drop card (`BoostDropCard`): placed beside the drop cell like the Inspect
+   readout, but it takes presses. Its body is the `.skirmish-hud` Boost card. */
+.combat-app .combat-boost-drop.skirmish-hud {
+  position: absolute;
+  z-index: 7;
+  width: 240px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+.combat-inspect-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.combat-inspect-name {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--combat-accent);
+  text-transform: uppercase;
+}
+.combat-inspect-coord {
+  color: var(--color-muted);
+}
+.combat-inspect-section {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.combat-inspect-section + .combat-inspect-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 4px;
+}
+.combat-inspect-label {
+  font-weight: 700;
+}
+.combat-inspect-hp {
+  margin-left: 6px;
+  color: var(--combat-accent);
+}
+.combat-inspect-detail {
+  display: block;
+  color: var(--color-muted);
+}
+.combat-inspect-region {
+  color: var(--color-muted);
+  letter-spacing: 0.5px;
+}
+.combat-annot-inspector-swatches {
+  display: flex;
+  gap: 4px;
+}
+.combat-annot-inspector-delete {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--color-err);
+  border: 1px solid var(--color-err);
+  background: transparent;
+  padding: 3px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.combat-annot-inspector-delete:hover {
+  background: var(--color-err);
+  color: #fff;
+}
+.combat-annot-inspector-readonly {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--combat-ink);
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+/* ---- body: map + COMMS sidebar ---- */
+.combat-body {
+  position: relative; /* anchors `.combat-roundheader` */
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+}
+
+/* COMMS.app as a fixed right sidebar — a flex sibling of `.combat-stage-wrap`,
+ * NOT a draggable GMS window. Fixed width, full body height (stretched by the row's default
+ * align-items); the map's flex:1 wrap reflows to the remaining width via its own ResizeObserver, so
+ * no extra plumbing is needed on the CombatStage side. `<CommsApp>`'s own root (`.comms`) is already
+ * a `height:100%` flex column, so it fills this exactly like it fills a GMS window body. */
+.combat-comms-sidebar {
+  flex: none;
+  width: 320px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-left: 1px solid var(--combat-line);
+}
+
+/* ---- map ---- */
+/* Fills the surface below the title bar; the ResizeObserver on this element drives both the initial
+ * board-centering math (`CombatStage.tsx`) and Pixi's own `resizeTo` (`pixiCombatBoard.ts`).
+ * overflow:hidden because pan/zoom lives inside the canvas transform, not the scroll container. */
+.combat-stage-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  /* the shell's empty stage, which the board canvas paints over in the same colour */
+  background: var(--brutalist-stage);
+}
+/* The Pixi mount's host div — fills `.combat-stage-wrap`;
+ * `mountCombatBoard` appends the WebGL `<canvas>` into this element and sizes it via `resizeTo`. */
+.combat-stage-pixi-host {
+  width: 100%;
+  height: 100%;
+}
+/* The grab cursor is tool-modal: the OPEN hand shows only when a
+ * left-drag would actually pan — the sticky Pan tool or a held space (`.combat-stage-pan` from
+ * CombatStage). The default select tool keeps the normal pointer so a left-drag reads as
+ * select/move, not pan. Middle- and right-drag pan in any tool and so get no open-hand hint (the
+ * board can't know the press is coming), but they do get the closed hand once the drag starts —
+ * see `.combat-stage-panning` below. */
+.combat-stage-pan {
+  cursor: grab;
+}
+.combat-stage-pan:active {
+  cursor: grabbing;
+}
+/* Per-tool authoring cursor: a precise crosshair while a tile
+ * box/brush, the wall vertex-snap, or the room box is armed — the surface reads as "draw here", not
+ * "select". The pan classes above win when a left-drag actually pans (set mutually exclusive in JSX). */
+.combat-stage-authoring {
+  cursor: crosshair;
+}
+/* Target-picking cursor (brutalist Barrage/Skirmish pickers): the same crosshair while a Skirmish or
+ * Barrage aim is live — the board reads as "click a target", not "select". The pan classes win when a
+ * left-drag actually pans (set mutually exclusive in JSX). */
+.combat-stage-targeting {
+  cursor: crosshair;
+}
+/* The Inspect tool (`useInspectTool`): the help cursor, since a press only reads the cell. The pan
+ * classes win when a left-drag actually pans. */
+.combat-stage-inspect {
+  cursor: help;
+}
+/* A pan-drag in flight, on any button (`panning` state in CombatStage) — the closed hand for the
+ * duration of the gesture. Deliberately LAST of the stage-cursor rules: all four are single classes
+ * of equal specificity, so source order is what makes the live drag beat an armed crosshair. This
+ * is what gives middle- and right-drag the cursor `.combat-stage-pan:active` can only give the left
+ * button (`:active` is primary-button-only). */
+.combat-stage-panning {
+  cursor: grabbing;
+}
+/* Skip-animations affordance: a transient overlay button that
+ * shows only while the Director is draining its beat queue. Bottom-centre so it never collides with
+ * the corner HUD windows; clicking it snaps the map to current. */
+.combat-skip-anim {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--combat-ink);
+  background: var(--combat-bg);
+  border: 1px solid var(--combat-line);
+  padding: 7px 13px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.combat-skip-anim:hover {
+  background: var(--combat-accent);
+  color: #fff;
+  opacity: 1;
+}
+
+/* ---- rejection toast ----
+ * The transient, categorized feedback for a server-refused command (RejectionToast.tsx): the safety
+ * net for an illegal action that slipped the affordances. A fixed bottom-centre banner over the board
+ * (clear of the menubar + the PLAY turn strip up top), tone-tinted by category, auto-dismissing. z 80
+ * sits above the GMS windows (kept in [40,60)) and the menubar (70). Dark tactical skin, mono voice. */
+.combat-rejection-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 11px 13px 11px 14px;
+  background: color-mix(in srgb, var(--combat-bg) 86%, #000);
+  border: 1px solid var(--combat-line);
+  /* the tone reads as a left spine, set per-category below */
+  border-left: 3px solid var(--rej-tone, var(--color-err));
+  border-radius: 6px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 10px 28px rgba(0, 0, 0, 0.55);
+  color: var(--combat-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  animation: combat-rejection-in 140ms ease-out;
+}
+.combat-rejection-toast.is-err {
+  --rej-tone: var(--color-err);
+}
+.combat-rejection-toast.is-warn {
+  --rej-tone: var(--color-warn);
+}
+
+@keyframes combat-rejection-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.combat-rejection-toast-glyph {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--rej-tone);
+}
+
+.combat-rejection-toast-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.combat-rejection-toast-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--rej-tone);
+}
+
+.combat-rejection-toast-reason {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--combat-ink);
+  /* the server reason can run long — wrap rather than clip */
+  overflow-wrap: anywhere;
+}
+
+.combat-rejection-toast-x {
+  flex: none;
+  align-self: flex-start;
+  margin-left: 2px;
+  padding: 0 2px;
+  background: none;
+  border: none;
+  color: #8a877f;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.combat-rejection-toast-x:hover {
+  color: var(--combat-ink);
+}
+
+/* The card honours reduced-motion — drop the slide-in, keep the toast. */
+@media (prefers-reduced-motion: reduce) {
+  .combat-rejection-toast {
+    animation: none;
+  }
+}
+
+/* The attacker REACTION-WAIT banner — a transient "waiting for {defender}"
+ * indication shown to the attacker while a defender (+ GM) decides whether to Brace the hit. Docked
+ * TOP-center (clear of the bottom rejection toast), accent-toned, persists until the awaited resolution
+ * lands (no auto-dismiss timer). z 80, like the rejection toast — above the GMS windows + menubar. */
+.combat-reactwait {
+  position: fixed;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 9px 15px 9px 13px;
+  background: color-mix(in srgb, var(--combat-bg) 86%, #000);
+  border: 1px solid var(--combat-line);
+  border-left: 3px solid var(--color-accent, #d8a23a);
+  border-radius: 6px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 10px 28px rgba(0, 0, 0, 0.55);
+  color: var(--combat-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  animation: combat-rejection-in 140ms ease-out;
+}
+
+.combat-reactwait-spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--color-accent, #d8a23a) 35%, transparent);
+  border-top-color: var(--color-accent, #d8a23a);
+  animation: combat-reactwait-spin 720ms linear infinite;
+}
+
+@keyframes combat-reactwait-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.combat-reactwait-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.combat-reactwait-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-accent, #d8a23a);
+}
+
+.combat-reactwait-reason {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--combat-ink);
+  overflow-wrap: anywhere;
+}
+
+/* Queue-depth line: only mounted when more than one
+ * matching decision is outstanding — see `ReactionWaitBanner`'s `wait.outstanding > 1` guard. */
+.combat-reactwait-queue {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.3px;
+  color: color-mix(in srgb, var(--combat-ink) 70%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-reactwait {
+    animation: none;
+  }
+  .combat-reactwait-spinner {
+    animation: none;
+  }
+}
+
+/* ── The round header ─────────────────────────────────────────────────────────────────────────────
+ * A trapezoid hanging from the board's top edge (`RoundHeader.tsx`, `decisions/0190` point 3; the top
+ * bar it hung from retired, `decisions/0203` point 9): the Wings row
+ * (LANCERS count · ROUND · HOSTILES count) in PLAY, the SITREP row under it when a sitrep is set, and
+ * the GM's NEXT ROUND as a smaller tab hanging below. Absolutely positioned at the top centre of
+ * `.combat-body`, so it takes no layout height. `.combat-roundheader`'s bottom edge is load-bearing:
+ * `board-tool-rail`'s window lane measures it, so keep the class name.
+ *
+ * Each trapezoid is a border layer (the element's own background, clipped) with a fill layer inset
+ * 1px inside it and clipped to the same slope, so the 1px edge follows the slanted sides.
+ *
+ * z-index 35: under the window band (`[40, 60)`, `lib/encounter/windows.ts`), so a window dragged
+ * over the header covers it; over the board canvas and the stage's overlays. */
+.combat-roundheader {
+  --rh-slant: 40px;
+  --rh-edge: #3a3a42;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  color: var(--combat-ink);
+  pointer-events: none;
+}
+.combat-roundheader > * {
+  pointer-events: auto;
+}
+.combat-roundheader-plate {
+  min-width: 560px;
+  padding: 0 calc(var(--rh-slant) + 16px) 1px;
+  background: var(--rh-edge);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--rh-slant)) 100%, var(--rh-slant) 100%);
+  position: relative;
+}
+.combat-roundheader-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0 1px 1px;
+  background: #000;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--rh-slant) + 0.4px) 100%, calc(var(--rh-slant) - 0.4px) 100%);
+}
+.combat-roundheader-plate > * {
+  position: relative;
+}
+.combat-roundheader-wings {
+  height: 38px;
+  /* The row spans the plate's full width (the negative margin cancels the plate's side padding) so
+   * each side's cell starts a known distance from the slanted edge; the lit layer below counts on it. */
+  margin: 0 calc(-1 * (var(--rh-slant) + 16px));
+  padding: 0 calc(var(--rh-slant) + 16px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+.combat-roundheader-round {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 2px;
+  color: #fff;
+}
+.combat-roundheader-round small {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  color: #8a877f;
+  margin-right: 6px;
+  vertical-align: 2px;
+}
+/* COMBAT OVER (`end_combat`): one centred readout in place of the two wings. */
+.combat-roundheader-wings.is-over {
+  grid-template-columns: auto;
+  justify-content: center;
+}
+.combat-roundheader-wings.is-over small {
+  margin: 0 0 0 10px;
+}
+.combat-roundheader-side {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8a877f;
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+}
+.combat-roundheader-side.is-pc {
+  justify-content: flex-end;
+}
+.combat-roundheader-side.is-pick {
+  color: #fff;
+}
+
+/* The lit wing (`turn-presence` Phase 1): the picking side's half of the Wings band, from the slanted
+ * edge to the ROUND readout, under a moving gradient. The layer hangs off the side's cell, reaches
+ * out 1px short of the plate's edge (inside the border) and in across the 16px gap, and is clipped
+ * to the plate's slope at the Wings band's depth: the full slant when the band is the whole plate,
+ * 38/60 of it when the SITREP row hangs below (the plate's fill is 60px tall then), so only the
+ * Wings band lights. */
+.combat-roundheader-plate {
+  --rh-wing-run: calc(var(--rh-slant) - 0.4px);
+}
+.combat-roundheader-plate.has-sitrep {
+  --rh-wing-run: calc((var(--rh-slant) - 0.4px) * 38 / 60);
+}
+.combat-roundheader-plate.is-lit-pc .combat-roundheader-side.is-pc::before,
+.combat-roundheader-plate.is-lit-npc .combat-roundheader-side.is-npc::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  background-size: 300% 100%;
+  animation: combat-roundheader-lit 6s linear infinite alternate;
+}
+/* Opaque at the plate's outer edge, fully transparent by the ROUND readout: no hard cutoff. */
+.combat-roundheader-plate.is-lit-pc .combat-roundheader-side.is-pc::before {
+  mask-image: linear-gradient(to right, #000, #000 15%, transparent);
+}
+.combat-roundheader-plate.is-lit-npc .combat-roundheader-side.is-npc::before {
+  mask-image: linear-gradient(to left, #000, #000 15%, transparent);
+}
+.combat-roundheader-plate.is-lit-pc .combat-roundheader-side.is-pc::before {
+  left: calc(1px - var(--rh-slant) - 16px);
+  right: -16px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--rh-wing-run) 100%);
+  background-image: linear-gradient(100deg, var(--turn-pc-deep), var(--turn-pc-mid) 22%, var(--turn-pc-bright) 34%, var(--turn-pc-mid) 46%, var(--turn-pc-deep) 60%, var(--turn-pc-mid) 80%, var(--turn-pc-deep));
+  /* Blue flows outward, toward the left edge. */
+  animation-direction: alternate-reverse;
+}
+.combat-roundheader-plate.is-lit-npc .combat-roundheader-side.is-npc::before {
+  left: -16px;
+  right: calc(1px - var(--rh-slant) - 16px);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--rh-wing-run)) 100%, 0 100%);
+  background-image: linear-gradient(80deg, var(--turn-npc-deep), var(--turn-npc-mid) 20%, var(--turn-npc-deep) 40%, var(--turn-npc-mid) 54%, var(--turn-npc-bright) 66%, var(--turn-npc-mid) 78%, var(--turn-npc-deep));
+}
+@keyframes combat-roundheader-lit {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .combat-roundheader-plate.is-lit-pc .combat-roundheader-side.is-pc::before,
+  .combat-roundheader-plate.is-lit-npc .combat-roundheader-side.is-npc::before {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
+.combat-roundheader-plate.is-lit-pc .combat-roundheader-side.is-pc,
+.combat-roundheader-plate.is-lit-npc .combat-roundheader-side.is-npc {
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.85);
+}
+.combat-roundheader-plate.is-lit-pc .combat-roundheader-side.is-pc .combat-roundheader-count,
+.combat-roundheader-plate.is-lit-npc .combat-roundheader-side.is-npc .combat-roundheader-count {
+  color: #fff;
+}
+/* The mid-turn unit's name in the lit wing: a click pans the camera to it. Truncated so a long name
+ * cannot widen the plate past the Wings row's room at 1280px. */
+.combat-roundheader-active {
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: inherit;
+  color: #fff;
+}
+button.combat-roundheader-active {
+  cursor: pointer;
+}
+button.combat-roundheader-active:hover,
+button.combat-roundheader-active:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+.combat-roundheader-plate.is-lit-pc .combat-roundheader-side.is-pc .combat-roundheader-pick,
+.combat-roundheader-plate.is-lit-npc .combat-roundheader-side.is-npc .combat-roundheader-pick {
+  background: #fff;
+  color: #000;
+  text-shadow: none;
+}
+.combat-roundheader-count {
+  color: var(--combat-ink);
+  font-variant-numeric: tabular-nums;
+}
+.combat-roundheader-pick {
+  background: var(--combat-accent);
+  color: #fff;
+  font-size: 9px;
+  padding: 1px 5px;
+  letter-spacing: 1px;
+}
+
+/* NEXT ROUND: a second, smaller trapezoid hanging below the plate's centre (GM only). */
+.combat-roundheader-tabwrap {
+  margin-top: -1px;
+  padding: 0 19px 1px;
+  background: var(--rh-edge);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 18px 100%);
+}
+.combat-roundheader-tabwrap.is-go {
+  background: var(--combat-accent);
+}
+.combat-roundheader-tab {
+  display: block;
+  min-width: 138px;
+  height: 25px;
+  padding: 0 12px;
+  border: 0;
+  background: #000;
+  color: #8a877f;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 18px 100%);
+}
+.combat-roundheader-tabwrap.is-go .combat-roundheader-tab {
+  background: var(--combat-accent);
+  color: #fff;
+  font-weight: 700;
+}
+.combat-roundheader-tab:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.combat-roundheader-tab:focus-visible {
+  outline: 2px solid var(--combat-ink);
+  outline-offset: -3px;
+}
+
+/* The GM's "to act" list, hanging below the tab. Absolutely positioned so opening it never moves
+ * `.combat-roundheader`'s bottom edge, which `board-tool-rail`'s window lane measures. */
+.combat-roundheader-toact {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 6px 0;
+  background: #0b0b0d;
+  border: 1px solid var(--rh-edge);
+  box-shadow: 4px 4px 0 #000;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+}
+.combat-roundheader-toact-head {
+  padding: 5px 12px 4px;
+  color: #6f6c66;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+.combat-roundheader-toact-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--combat-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.combat-roundheader-toact-row::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4fd1e8;
+}
+.combat-roundheader-toact-row.is-npc::before {
+  background: #e86aa8;
+}
+.combat-roundheader-toact-row:hover,
+.combat-roundheader-toact-row:focus-visible {
+  background: #1d0d0a;
+  box-shadow: inset 2px 0 0 var(--combat-accent);
+  outline: none;
+}
+.combat-roundheader-toact-state {
+  margin-left: auto;
+  font-size: 9px;
+  color: #8a877f;
+  letter-spacing: 1px;
+}
+
+/* The SITREP row (the old strip, folded in): violet, matching the board's sitrep-zone layer
+ * (`pixiCombatBoard.ts`'s ZONE_ACCENT), so the readout and the zone it describes read as one system. */
+.combat-roundheader-sitrep {
+  --sitrep-accent: #b38cff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 24px;
+  padding: 0 4px 2px;
+  border-top: 1px solid rgba(179, 140, 255, 0.35);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.combat-roundheader-wings + .combat-roundheader-sitrep {
+  margin-top: -2px;
+}
+.combat-roundheader-sitrep b {
+  color: var(--sitrep-accent);
+}
+.combat-roundheader-sitrep-type {
+  font-weight: 700;
+  color: var(--sitrep-accent);
+}
+/* The bar decorates the number beside it, never replaces it: a shared screen is read by its digits. */
+.combat-roundheader-sitrep-bar {
+  flex: none;
+  position: relative;
+  width: 110px;
+  height: 7px;
+  border: 1px solid rgba(179, 140, 255, 0.55);
+  background: rgba(179, 140, 255, 0.08);
+}
+.combat-roundheader-sitrep-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--sitrep-accent);
+  opacity: 0.75;
+}
+.combat-roundheader-sitrep .is-quiet {
+  opacity: 0.75;
+}
+.combat-roundheader-sitrep-lost {
+  color: #ff6cae;
+  font-weight: 700;
+}
+.combat-roundheader-sitrep-verdict {
+  font-weight: 700;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+}
+.combat-roundheader-sitrep.is-won .combat-roundheader-sitrep-verdict {
+  color: #18e6a8;
+}
+.combat-roundheader-sitrep.is-lost .combat-roundheader-sitrep-verdict {
+  color: #ff6cae;
+}
+/* Concealed-zone count: GM-only by construction (a player's frame has no `hidden` flag). Amber, a
+ * caution about information asymmetry rather than part of the objective read. */
+.combat-roundheader-sitrep-concealed {
+  color: #f0c14b;
+  opacity: 0.9;
+}
+.combat-roundheader-sitrep .combat-roundheader-sitrep-concealed b {
+  color: #f0c14b;
+}
+
+/* ── the auto-activation acknowledgement (pre-activation-affordances 4.1) ─────────────────
+   The transient "your mech just took its turn" card. Lives in the SAME bottom-centre lane as
+   `.combat-rejection-toast` but one slot above it (28px → 92px), so the two stack cleanly on the
+   rare occasion both are up rather than overlapping — and so this never collides with the
+   top-centre `.combat-reactwait` lane, which a Brace round-trip on the very shot that caused this
+   acknowledgement can genuinely occupy at the same moment.
+   Tinted with the accent (a turn OPENING is good news), not an error tone. Reuses
+   `combat-rejection-in` rather than minting a second identical keyframe. */
+.combat-autoactivate {
+  position: fixed;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 15px 10px 13px;
+  background: color-mix(in srgb, var(--combat-bg) 86%, #000);
+  border: 1px solid var(--combat-line);
+  border-left: 3px solid var(--color-accent, #d8a23a);
+  border-radius: 6px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 10px 28px rgba(0, 0, 0, 0.55);
+  color: var(--combat-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  animation: combat-rejection-in 140ms ease-out;
+}
+
+.combat-autoactivate-glyph {
+  flex: none;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--color-accent, #d8a23a);
+}
+
+.combat-autoactivate-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.combat-autoactivate-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--color-accent, #d8a23a);
+}
+
+.combat-autoactivate-reason {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--combat-ink);
+  overflow-wrap: anywhere;
+}
+
+/* ── Stale world content notice ────────────────────────────────────────────────────────────────────
+ * GM-only strip above the sitrep: a world sidecar copy differs from its authored pack
+ * (`StaleContentNotice.tsx`). Amber like the other GM cautions; the restage command is selectable. */
+.combat-stale-content {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 5px 12px;
+  border-bottom: 2px solid #f0c14b;
+  background: #1c170a;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--combat-ink);
+}
+.combat-stale-content-title {
+  font-weight: 700;
+  color: #f0c14b;
+}
+.combat-stale-content-command {
+  user-select: all;
+  padding: 1px 6px;
+  border: 1px solid rgba(240, 193, 75, 0.45);
+  color: #f0c14b;
+}
+/* The drag eraser's reach: a pale ring under the pointer at `ERASER_HIT_RADIUS` × the zoom
+ * (CombatStage sizes it and moves it with the pointer). Static, so reduced motion needs nothing. */
+.combat-eraser-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+  z-index: 5;
+}
+.combat-eraser-ring[hidden] {
+  display: none;
+}
+
+/* ── The turn-start banner (`TurnBanner.tsx`, `turn-presence` Decision 1 C) ──────────────────────
+ * "<UNIT> · <SIDE>' TURN" across the board for ~1.5 s when a turn opens, on the side's gradient,
+ * sliding in from the side's wing. Under the window band (`[40, 60)`) and over the round header
+ * (35); it takes no pointer. Not rendered at all under reduced motion (the component checks; this
+ * media rule is the backstop). */
+/* The side-change banner: the shared sweep (`.lvtt-sweep`, index.css) on the board, in its side's
+   colours, sliding in from that side. */
+.combat-turnbanner {
+  position: absolute;
+  top: 28%;
+  z-index: 38;
+  --sweep-ms: 1.5s;
+}
+.combat-turnbanner.is-pc {
+  --sweep-from: -80px;
+  --sweep-bg: linear-gradient(90deg, var(--turn-pc-deep), var(--turn-pc-mid) 30%, var(--turn-pc-bright) 50%, var(--turn-pc-mid) 70%, var(--turn-pc-deep));
+}
+.combat-turnbanner.is-npc {
+  --sweep-from: 80px;
+  --sweep-bg: linear-gradient(90deg, var(--turn-npc-deep), var(--turn-npc-mid) 30%, var(--turn-npc-bright) 50%, var(--turn-npc-mid) 70%, var(--turn-npc-deep));
+}
+/* Not shown under reduced motion (`TurnBanner` doesn't mount it either); two classes so it beats
+   `.lvtt-sweep`'s display whichever sheet loads last. */
+@media (prefers-reduced-motion: reduce) {
+  .lvtt-sweep.combat-turnbanner {
+    display: none;
+  }
+}
+
+/* ── GM OVERRIDE (`gmOverride.tsx`, `decisions/0209`) ────────────────────────────────────────────
+ * The rail switch reads as a hazard while it is on, and a banner holds the top of the board, under
+ * the round header and clear of the bottom-centre toasts and THE ACTION ASKS, for as long as the
+ * mode is: rules off is never something the GM forgets they left on. The banner sits under the
+ * window band (`[40, 60)`) and takes no pointer. */
+.combat-tool-btn.combat-tool-override {
+  color: var(--color-err);
+  border-color: var(--color-err);
+}
+.combat-tool-btn.combat-tool-override.is-armed {
+  background: var(--color-err);
+  color: #fff;
+  box-shadow: 0 0 0 2px #111114, 0 0 0 4px var(--color-err);
+}
+.combat-override-banner {
+  position: absolute;
+  left: 50%;
+  top: 84px;
+  z-index: 38;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  max-width: calc(100% - 32px);
+  padding: 8px 16px;
+  font-family: "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--color-err);
+  border: 3px solid #111114;
+  outline: 3px solid var(--color-err);
+  box-shadow: 6px 6px 0 #111114;
+  pointer-events: none;
+}
+.combat-override-banner::before {
+  content: "";
+  position: absolute;
+  inset: calc(100% + 3px) -3px auto -3px;
+  height: 8px;
+  background: repeating-linear-gradient(-45deg, #f2c200 0 10px, #111114 10px 20px);
+}
+.combat-override-banner-word {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+.combat-override-banner-line {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  opacity: 0.92;
+}

@@ -1,0 +1,35 @@
+{
+  "effects": [
+    {
+      "activation": "protocol",
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "not",
+            "pred": {
+              "op": "target_is",
+              "who": "self"
+            }
+          },
+          {
+            "max": "sensors",
+            "op": "range_to",
+            "relativeTo": "self",
+            "who": "target"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "dist": 4,
+          "op": "move_self_toward_target",
+          "toward": "chosen",
+          "who": "target"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "t_drone_commander:1"
+}

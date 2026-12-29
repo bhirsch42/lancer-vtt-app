@@ -1,0 +1,25 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": 1,
+        "saveScope": {
+          "roll": "save",
+          "stat": "systems"
+        }
+      }
+    },
+    {
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "tech": true
+      },
+      "mod": {
+        "targetAccuracy": -1
+      }
+    }
+  ],
+  "id": "npcf_hardened_target_veteran"
+}

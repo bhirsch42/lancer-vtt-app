@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "id": "t_bonded:2",
+        "op": "has_effect_id",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "redirect_pending_damage"
+        }
+      ],
+      "kind": "triggered",
+      "name": "intercede",
+      "on": "damage",
+      "optional": true,
+      "protector": true
+    }
+  ],
+  "id": "Bondmate"
+}

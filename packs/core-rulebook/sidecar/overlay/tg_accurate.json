@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "attackerAccuracy": 1
+      }
+    }
+  ],
+  "id": "tg_accurate"
+}

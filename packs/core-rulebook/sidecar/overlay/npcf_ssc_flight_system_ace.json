@@ -1,0 +1,71 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "not",
+        "pred": {
+          "op": "or",
+          "preds": [
+            {
+              "op": "has_status",
+              "status": "Immobilized",
+              "who": "self"
+            },
+            {
+              "op": "has_status",
+              "status": "Stunned",
+              "who": "self"
+            },
+            {
+              "op": "has_status",
+              "status": "Shut Down",
+              "who": "self"
+            },
+            {
+              "op": "has_status",
+              "status": "Down and Out",
+              "who": "self"
+            }
+          ]
+        }
+      },
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Flying",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        },
+        {
+          "message": "SSC FLIGHT SYSTEM — the Ace takes to the air at the start of its turn (automated: it passes over occupants and obstacles, and the engine lands it at turn end if it never moved). RAW lets it CHOOSE to fly per move; this grants flight for the whole turn, so use LAND (free) on the Ace to put it back on the ground, for instance to fight from the deck. Flight still cannot end on an occupied cell and is still stopped by engagement. Not automated: a structure or stress roll should force an AGILITY save or a fall, so call for it and remove Flying by hand on a failure. Before its first turn the Ace is on the ground.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "triggered",
+      "on": "start_turn"
+    },
+    {
+      "activation": "free",
+      "condition": {
+        "op": "has_status",
+        "status": "Flying",
+        "who": "self"
+      },
+      "effect": [
+        {
+          "op": "remove_status",
+          "status": "Flying",
+          "target": "self"
+        },
+        {
+          "message": "LANDED — Flying is off until the Ace's next turn start. Not a printed action: it only hands the GM back RAW's per-move election.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "npcf_ssc_flight_system_ace"
+}

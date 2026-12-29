@@ -1,0 +1,25 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "max": 3,
+        "op": "range_to",
+        "relativeTo": "self",
+        "who": "target"
+      },
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "weaponType": "CQB"
+      },
+      "mod": {
+        "attackerAccuracy": 1,
+        "consumeResourceOnApply": {
+          "key": "t_vanguard:1",
+          "max": 1
+        }
+      }
+    }
+  ],
+  "id": "t_vanguard:1"
+}

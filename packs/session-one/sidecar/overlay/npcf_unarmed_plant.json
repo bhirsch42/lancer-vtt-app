@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "cannotAttack": true
+      }
+    }
+  ],
+  "id": "npcf_unarmed_plant"
+}

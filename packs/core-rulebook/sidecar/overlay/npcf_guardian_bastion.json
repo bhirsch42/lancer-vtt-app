@@ -1,0 +1,11 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "coverToAllies": "hard"
+      }
+    }
+  ],
+  "id": "npcf_guardian_bastion"
+}

@@ -1,0 +1,45 @@
+{
+  "name": "@lancer-vtt/frontend",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "e2e": "bun ../scripts/e2e.ts"
+  },
+  "dependencies": {
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@lancer-vtt/ai": "workspace:*",
+    "@lancer-vtt/compendium": "workspace:*",
+    "@lancer-vtt/domain": "workspace:*",
+    "@lancer-vtt/rules": "workspace:*",
+    "@lancer-vtt/shared": "workspace:*",
+    "@lancer-vtt/space": "workspace:*",
+    "@radix-ui/react-menubar": "^1.1.18",
+    "@radix-ui/react-select": "^2.3.1",
+    "@radix-ui/react-tabs": "^1.1.15",
+    "@tanstack/react-query": "^5.62.7",
+    "@tanstack/react-router": "^1.87.0",
+    "cannon-es": "^0.20.0",
+    "motion": "^12.40.0",
+    "pixi.js": "^8.19.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.185.0"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "20.11.0",
+    "@tanstack/react-query-devtools": "^5.62.7",
+    "@tanstack/router-devtools": "^1.87.0",
+    "@types/react": "^19.0.1",
+    "@types/react-dom": "^19.0.1",
+    "@types/three": "^0.185.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "fake-indexeddb": "^6.2.5",
+    "hono": "^4.6.14",
+    "playwright-core": "1.49.1",
+    "vite": "^6.0.3"
+  }
+}

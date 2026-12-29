@@ -1,0 +1,32 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "amount": {
+            "tier": [
+              1,
+              2,
+              3
+            ]
+          },
+          "ap": true,
+          "dtype": "kinetic",
+          "op": "damage",
+          "target": "attacker"
+        },
+        {
+          "message": "SPINED: the riposte is AUTOMATIC — no GM roll, no reaction spent, no prompt. Two envelope facts, stated because a table can observe both. (1) ENCODING: RAW says \"from a melee weapon\", but `DamageMatch` carries exactly one backed fact — `ranged` — so this clause encodes the melee half as the complement `ranged: false`. Measured, not assumed: at THIS window that complement is nearly exact, because a tech attack never reaches it (`attack.ts`'s `skipWeaponDamage = intent.tech || isNoDamageMeleeAction(...)` bypasses `applyHitDamage` entirely, so the damage window never opens for one) — what it still admits beyond a melee weapon is a profile with NO range data at all and the built-in Improvised Attack, both melee-shaped. Demand: melee_weapon_fact_on_damage_match. (2) WINDOW: this is the attack-damage window — opened on a HIT once damage is ROLLED, and on a RELIABLE floor from a MISS, inside sequenced combat and BEFORE mitigation. So Spined DOES fire on a melee hit whose damage Armor fully absorbs (RAW: \"takes damage\") and on RELIABLE-floor damage from a melee MISS, and does NOT fire on burn, heat, hazard/dangerous terrain, mine detonation, bulldoze or save-based damage, or on any damage outside a turn. Demand: raw_damage_taken_window_vs_rolled_window.",
+          "op": "advisory"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "damage",
+        "ranged": false
+      },
+      "on": "damage"
+    }
+  ],
+  "id": "npcf_spined_monstrosity"
+}

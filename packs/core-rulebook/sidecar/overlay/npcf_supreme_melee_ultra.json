@@ -1,0 +1,16 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "match": {
+        "family": "attack",
+        "ranged": false,
+        "tech": false
+      },
+      "mod": {
+        "attackerAccuracy": 1
+      }
+    }
+  ],
+  "id": "npcf_supreme_melee_ultra"
+}

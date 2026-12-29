@@ -1,0 +1,103 @@
+/*
+ * unit-column.css — PLAY's left column (`UnitColumn.tsx`, `projects/unit-panel.md` Phase 1): the
+ * docked command menu pinned to the stage's top-left, the targeting slot under it, and the unit
+ * panel pinned to the bottom-left. The column is a flex column whose top `UnitColumn` sets inline;
+ * the panel's `margin-top: auto` holds it to the bottom whatever the menu's height. When the contents
+ * run taller than the column, the card gives way and scrolls inside itself; the menu always
+ * keeps its full height.
+ */
+.unit-column {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  top: 16px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 12px;
+  width: max-content;
+  /* The column's empty space is the board's. */
+  pointer-events: none;
+}
+.unit-column-menu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* The menu never gives way: it takes its full height, and the unit card scrolls under it. */
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+.unit-column-menu:empty {
+  display: none;
+}
+.unit-column > .tcm-tgt-slot {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  pointer-events: auto;
+}
+.unit-column > .tcm-tgt-slot:empty {
+  display: none;
+}
+.unit-column-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: auto;
+}
+/* Squeezed by the menu, the card scrolls rather than dropping content. */
+.unit-column-panel > .uic:not(.is-sheet) {
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Expanded into the sheet (Phase 2): the panel takes the column's height below the menu strip. */
+.unit-column-panel.is-expanded {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* A preview over a selection: the selection's card, invisible, holds the panel's height, and the
+   preview sits on it from the bottom, over the menu when it is taller. */
+.unit-column-hold {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.unit-column-panel.is-over > .uic {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  /* Over the menu's presence (`.tcm-presence`, z-index 20). */
+  z-index: 21;
+}
+/* A gone panel's card, fading out where it stood while a menu leaves above it. */
+.unit-column-panel.is-leaving {
+  animation: unit-column-panel-leave 200ms ease-in both;
+  pointer-events: none;
+}
+/* A hovered unit's card lets the pointer through, so the token beneath it stays hoverable and
+   clickable, and the pointer on it never drops the hover it shows. A card that just came up does
+   too for a moment (`useEnteringPassthrough`), so a double-click's second click reaches the token. */
+.unit-column-panel.is-hover .uic,
+.unit-column-panel.is-leaving .uic,
+.unit-column-panel.is-entering .uic {
+  pointer-events: none;
+}
+@keyframes unit-column-panel-leave {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unit-column-panel.is-leaving {
+    display: none;
+  }
+}
+/* The targeting banner centres on the stage right of the column (its 16px inset, 280px card and a
+   16px gap), so it never covers the panel's corner. */
+.combat-stage-wrap:has(.unit-column) .tcm-tgt-dock {
+  left: calc(50% + 156px);
+  max-width: calc(100% - 344px);
+}

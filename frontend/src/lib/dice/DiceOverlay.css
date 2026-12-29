@@ -1,0 +1,197 @@
+/*
+ * <DiceOverlay> — the app-wide 3D dice surface + roll toasts. The toasts wear the GMS brutalist
+ * look (paper, ink, GMS red; hard edges; JetBrains Mono) from `brutalist-tokens.css`. Prefixed
+ * `lvtt-dice-*` — an app-wide overlay peer of `.lvtt-directive-*` (index.css), so it must not
+ * collide with any surface's chrome.
+ */
+
+/*
+ * The canvas is mounted for the app's whole life (the stage is built and shader-warmed at boot —
+ * see DiceOverlay.tsx), so `.lvtt-dice-idle` is what "no roll in flight" looks like.
+ * `visibility: hidden` and not `display: none`: the element must keep a real layout box, because
+ * `DiceStage.resize()` sizes the drawing buffer against the viewport and the boot warmup frame
+ * draws into it before any roll has happened. A hidden element isn't painted or composited, so
+ * an idle overlay costs nothing on screen.
+ */
+.lvtt-dice-canvas {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.lvtt-dice-idle {
+  visibility: hidden;
+}
+
+/*
+ * A short stack of recent roll toasts, not a single slot: a Lancer barrage resolves as two
+ * separate throws, and with one slot the second overwrites the first before it can be read.
+ * `column-reverse` puts the NEWEST roll (DOM index 0) at the bottom, the older ones above it.
+ *
+ * The lane: `--lvtt-dice-readout-left/right` keep the stack between the shell's open rail page
+ * and COMMS (`shell/useRollToastLane.ts`); outside the shell they are unset and it centres on the
+ * viewport. `bottom` lifts clear of COMBAT's docked THE ACTION ASKS (`ActionAsksDock.tsx`).
+ */
+.lvtt-dice-readout {
+  pointer-events: none;
+  position: fixed;
+  left: var(--lvtt-dice-readout-left, 0px);
+  right: var(--lvtt-dice-readout-right, 0px);
+  bottom: var(--lvtt-dice-readout-bottom, 32px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+}
+
+/* One compact band: head over detail on the left, the big total and ✕ on the right. The value
+   wrapper dissolves so detail and total place themselves in the band's grid. */
+.lvtt-dice-card {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 200px;
+  max-width: min(100%, 420px);
+  padding: 4px 0 4px 10px;
+  border: 2px solid var(--brutalist-ink);
+  border-left: 6px solid var(--brutalist-accent);
+  background: var(--brutalist-paper);
+  color: var(--brutalist-ink);
+  font-family: "JetBrains Mono", monospace;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  animation: lvtt-dice-card-in 160ms ease-out;
+}
+
+@keyframes lvtt-dice-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lvtt-dice-card {
+    animation: none;
+  }
+}
+
+.lvtt-dice-head {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lvtt-dice-who {
+  font-weight: 800;
+}
+
+.lvtt-dice-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--brutalist-mute);
+}
+
+.lvtt-dice-tone {
+  padding: 0 4px;
+  background: var(--brutalist-ink);
+  color: var(--brutalist-paper);
+  font-weight: 800;
+}
+
+.lvtt-dice-value {
+  display: contents;
+}
+
+.lvtt-dice-detail {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #5f5f5f;
+}
+
+/* Kept in the text (" = ") for anyone reading the roll as one line; the band shows the total instead. */
+.lvtt-dice-eq {
+  display: none;
+}
+
+.lvtt-dice-total {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--brutalist-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lvtt-dice-dismiss {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  width: 32px;
+  margin: -4px 0;
+  border: 0;
+  border-left: 1px solid #d8d5ce;
+  background: transparent;
+  color: var(--brutalist-ink);
+  cursor: pointer;
+}
+.lvtt-dice-dismiss:hover,
+.lvtt-dice-dismiss:focus-visible {
+  background: var(--brutalist-ink);
+  color: var(--brutalist-paper);
+  outline: none;
+}
+
+/* The engine's own verdicts: a crit in GMS red, a miss greyed out. */
+.lvtt-dice-card--crit {
+  background: #fbe9e5;
+}
+.lvtt-dice-card--crit .lvtt-dice-total,
+.lvtt-dice-card--crit .lvtt-dice-tone {
+  color: var(--brutalist-accent);
+}
+.lvtt-dice-card--crit .lvtt-dice-tone {
+  background: transparent;
+  border: 1.5px solid var(--brutalist-accent);
+}
+.lvtt-dice-card--miss {
+  border-left-color: var(--brutalist-faint);
+}
+.lvtt-dice-card--miss .lvtt-dice-total {
+  color: var(--brutalist-mute);
+}
+
+/* Older rolls: still legible, visibly subordinate to the newest. */
+.lvtt-dice-card-prior {
+  opacity: 0.7;
+  box-shadow: none;
+  animation: none;
+}
+.lvtt-dice-card-prior .lvtt-dice-total {
+  font-size: 18px;
+}
+.lvtt-dice-card-prior .lvtt-dice-head {
+  display: none;
+}
+.lvtt-dice-card-prior .lvtt-dice-detail {
+  grid-row: 1 / span 2;
+}

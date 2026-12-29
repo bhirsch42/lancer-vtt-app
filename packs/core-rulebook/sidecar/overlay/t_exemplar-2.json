@@ -1,0 +1,48 @@
+{
+  "effects": [
+    {
+      "alsoSpends": [
+        "overwatch"
+      ],
+      "bystander": true,
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "has_status",
+            "source": {
+              "actor": "self"
+            },
+            "status": "Exemplar's Mark",
+            "who": "attacker"
+          },
+          {
+            "max": 3,
+            "op": "range_to",
+            "relativeTo": "self",
+            "who": "target"
+          }
+        ]
+      },
+      "effect": [
+        {
+          "op": "forced_attack",
+          "target": "attacker",
+          "weapon": {
+            "pick": {
+              "reach": "threat"
+            }
+          }
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "family": "attack"
+      },
+      "name": "Punishment",
+      "on": "attack",
+      "optional": true
+    }
+  ],
+  "id": "t_exemplar:2"
+}

@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Pain Transference",
+          "target": "target",
+          "until": {
+            "edge": "end",
+            "kind": "turn",
+            "who": "source"
+          }
+        },
+        {
+          "message": "PAIN TRANSFERENCE: until the end of the Witch's next turn, whenever the target gains heat, each of its allies within range 5 gains the same heat. Add it by hand (demand: heat_gained_amount_fact).",
+          "op": "advisory"
+        }
+      ],
+      "kind": "triggered",
+      "match": {
+        "actionId": "npcf_pain_transference_witch:0",
+        "family": "attack",
+        "hit": true
+      },
+      "on": "attack"
+    }
+  ],
+  "id": "npcf_pain_transference_witch"
+}

@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": 1,
+        "saveScope": {
+          "stat": "engineering"
+        }
+      }
+    }
+  ],
+  "id": "cb_armory_sculpted_chassis"
+}

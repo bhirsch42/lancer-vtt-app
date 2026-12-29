@@ -1,0 +1,462 @@
+/**
+ * COMMS.app — the chat & activity feed window body.
+ * A terminal-styled comms log: the feed filter (its icon sits in the shell's COMMS header), a
+ * scrolling interleaved feed (chat / system / roll / emote), and a post input. Uses the desktop's
+ * brutalist tokens (`--gms-ink` / `--gms-accent`) so it reads as one with the other apps.
+ */
+
+.comms {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #14130f;
+  color: #e8e4d8;
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ---- The feed filter: an icon in the COMMS column header and the menu it opens ---- */
+.comms-filter {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.comms-filter-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ff7a66;
+  white-space: nowrap;
+}
+
+/* A bare 15px icon (no box) in a 44px touch target: muted at rest, full ink on hover and while
+   the menu is open. */
+.comms-filter-toggle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8d8a83;
+  cursor: pointer;
+}
+
+.comms-filter-toggle:hover,
+.comms-filter-toggle.open {
+  color: #e8e4d8;
+}
+
+.comms-filter-toggle:focus-visible,
+.comms-filter-opt:focus-visible,
+.comms-filter-reset:focus-visible,
+.comms-empty-link:focus-visible {
+  outline: 3px solid var(--gms-accent);
+  outline-offset: 2px;
+}
+
+/* Away from the defaults. */
+.comms-filter-dot {
+  position: absolute;
+  top: 11px;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  background: var(--gms-accent);
+}
+
+.comms-filter-menu {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: 4px;
+  z-index: 20;
+  width: min(320px, calc(100% - 8px));
+  display: flex;
+  flex-direction: column;
+  background: #1b1a16;
+  color: #e8e4d8;
+  border: 2px solid #e8e4d8;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6);
+  font-family: Archivo, system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.comms-filter-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px 8px;
+}
+
+.comms-filter-title {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+
+.comms-filter-sub,
+.comms-filter-note {
+  font-size: 12px;
+  color: #8d8a83;
+}
+
+.comms-filter-opt {
+  min-height: 60px;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 8px 16px;
+  border: 0;
+  border-top: 1px solid #2f2d29;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.comms-filter-opt:hover,
+.comms-filter-opt:focus-visible {
+  background: #242320;
+}
+
+.comms-filter-box {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #8d8a83;
+  color: #fff;
+}
+
+.comms-filter-box.on {
+  background: var(--gms-accent);
+  border-color: var(--gms-accent);
+}
+
+.comms-filter-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.comms-filter-label {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.comms-filter-desc {
+  font-size: 12px;
+  color: #a9a59c;
+}
+
+.comms-filter-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid #2f2d29;
+}
+
+.comms-filter-note {
+  flex-grow: 1;
+}
+
+.comms-filter-reset {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid #e8e4d8;
+  background: transparent;
+  color: #e8e4d8;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.comms-filter-reset:hover:not(:disabled) {
+  background: #e8e4d8;
+  color: #1b1a16;
+}
+
+.comms-filter-reset:disabled {
+  border-color: #4a463c;
+  color: #6f6c66;
+  cursor: default;
+}
+
+.comms-feed {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The feed's content column — its OWN element so a ResizeObserver can watch its height and re-pin the
+   scroll to the bottom (see CommsApp's auto-scroll). `flex: none` so it never shrinks below its content
+   (the scroller takes the overflow); the inter-line gap lives here, not on the scroller. */
+.comms-feed-inner {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.comms-empty {
+  margin: auto;
+  padding: 0 8px;
+  text-align: center;
+  color: #6a665a;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.comms-empty-link {
+  padding: 12px 2px;
+  border: 0;
+  background: transparent;
+  color: #ff7a66;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.comms-empty-link:hover {
+  color: #fff;
+}
+
+.comms-line {
+  font-size: 12.5px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.comms-line-chat .comms-author {
+  color: var(--gms-accent);
+  font-weight: 700;
+  margin-right: 7px;
+}
+
+.comms-line-chat .comms-author::after {
+  content: ":";
+  color: #6a665a;
+}
+
+.comms-line-chat.mine .comms-author {
+  color: #e8e4d8;
+}
+
+.comms-line-system {
+  color: #8a877f;
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+.comms-sys-mark {
+  color: var(--gms-accent);
+  font-style: normal;
+}
+
+/* A resolved-decision outcome line (`event: "decision"`) — the durable record of a reaction/
+   checkpoint answer. Slightly brighter than plain system narration so an after-the-fact scan
+   ("wait, who declined that Overwatch?") can pick decisions out of the scrollback. */
+.comms-line-decision {
+  color: #a5a29a;
+}
+
+/* An undo/redo line (`event: "undo"`/`"redo"`) — who walked back what. */
+.comms-line-undo {
+  color: #a5a29a;
+}
+
+/* A resolution card an undo walked back. The feed is append-only, so the card stays; it reads as
+   no longer in effect until a redo lifts the strike. */
+.comms-undone {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+/* A `/kiss` emote line — third-person table narration, not a chat line or a
+   durable system event, so it gets its own italic treatment closer to the accent color than the
+   muted `.comms-line-system` gray (an emote is player-authored, not machine narration). */
+.comms-line-emote {
+  color: var(--gms-accent);
+  font-size: 12.5px;
+  font-style: italic;
+}
+
+/* The glyph's own span. PURPOSE: insurance for a client whose browser/OS does NOT auto-substitute
+   a colour-emoji font for U+1F48B (e.g. a Linux/Chromium box with no bundled emoji font) — there,
+   without this rule the glyph inherits the app's mono stack (`--font-mono`) and
+   `.comms-line-emote`'s `color`, rendering as a flat accent-tinted glyph instead of colour emoji.
+   **On a Mac this rule is a measured no-op** — real-Chrome CDP (`CSS.getPlatformFontsForNode` on
+   `.comms-emote-glyph`, with and without the rule) reports the same rasterizing font
+   (`Apple Color Emoji`) either way, because Chrome's own fallback already substitutes. Kept for
+   the client above; `kiss-emote.e2e.ts`'s header carries the method and why no stronger assertion
+   exists. */
+.comms-emote-glyph {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-style: normal;
+}
+
+/* A private `/roll` refusal — never persisted, unfilterable,
+   and visually its own thing rather than a durable log line: error-toned text on a dashed card
+   (dashed reads as provisional/transient, unlike the solid-bordered roll/resolution cards),
+   distinct from the muted italic `.comms-line-system` treatment used for durable system lines. */
+.comms-line-refusal {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  border: 1.5px dashed var(--color-err);
+  background: #1b1a16;
+  padding: 5px 9px;
+  color: var(--color-err);
+  font-size: 11.5px;
+}
+
+.comms-refusal-mark {
+  color: var(--color-err);
+  font-style: normal;
+}
+
+/* /roll dice card — a compact terminal card echoing the combat ResultCard:
+   headline + recorded faces (dropped dice dimmed/struck) + emphasized total. */
+.comms-line-roll {
+  border: 1.5px solid #34312a;
+  border-left: 3px solid var(--gms-accent);
+  background: #1b1a16;
+  padding: 6px 9px;
+}
+
+/* Combat-resolution card — the bridged ResultCard (an AttackCard or EventCard, self-styled
+   in AttackCard.css); this wrapper only gives it the feed's full width. */
+.comms-line-resolution {
+  display: block;
+}
+
+.comms-roll-head {
+  font-size: 11.5px;
+  color: #b8b4a8;
+}
+
+.comms-roll-label {
+  font-weight: 700;
+  color: #e8e4d8;
+}
+
+.comms-roll-notation {
+  color: var(--gms-accent);
+  font-weight: 700;
+}
+
+.comms-roll-body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.comms-roll-dice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.comms-die {
+  min-width: 20px;
+  padding: 1px 5px;
+  text-align: center;
+  border: 1.5px solid #4a463c;
+  background: #14130f;
+  color: #e8e4d8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* The +/− between two dice pools of a compound roll (`1d20 + 2d6`) — deliberately unboxed so it
+   reads as an operator between runs of faces, not as another die. */
+.comms-roll-op {
+  align-self: center;
+  padding: 0 1px;
+  color: #8a8578;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comms-die.dropped {
+  color: #6a665a;
+  border-color: #34312a;
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+.comms-roll-total {
+  font-weight: 700;
+  font-size: 13px;
+  color: #e8e4d8;
+}
+
+.comms-input {
+  /* Anchors the dice composer (`comms-dice.css`), which opens above this bar. */
+  position: relative;
+  display: flex;
+  gap: 0;
+  border-top: 2px solid var(--gms-ink);
+  background: #1b1a16;
+  flex: none;
+}
+
+.comms-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: #e8e4d8;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12.5px;
+}
+
+.comms-text:focus {
+  outline: none;
+  background: #211f1a;
+}
+
+.comms-text::placeholder {
+  color: #6a665a;
+}
+
+.comms-send {
+  flex: none;
+  padding: 0 16px;
+  border: none;
+  border-left: 2px solid var(--gms-ink);
+  background: var(--gms-accent);
+  color: #14130f;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.comms-send:disabled {
+  background: #2a2722;
+  color: #6a665a;
+  cursor: default;
+}

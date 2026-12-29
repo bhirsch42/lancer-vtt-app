@@ -1,0 +1,38 @@
+{
+  "effects": [
+    {
+      "bystander": true,
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "hostile_to",
+            "relativeTo": "target",
+            "who": "self"
+          },
+          {
+            "op": "line_of_sight",
+            "relativeTo": "target",
+            "who": "self"
+          },
+          {
+            "max": 10,
+            "op": "range_to",
+            "relativeTo": "target",
+            "who": "self"
+          }
+        ]
+      },
+      "effect": [],
+      "kind": "triggered",
+      "match": {
+        "family": "move",
+        "phase": "declared"
+      },
+      "name": "Impending Threat",
+      "on": "move",
+      "optional": true
+    }
+  ],
+  "id": "npcf_impending_threat_archer"
+}

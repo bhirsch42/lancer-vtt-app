@@ -1,0 +1,23 @@
+[
+  {
+    "id": "npcf_terraforming_treads",
+    "name": "Terraforming Treads",
+    "type": "System",
+    "effect": "The rig is always TERRAFORMING. While it is, it may move through spaces occupied by other characters and objects, and through solid cell terrain and edge walls, and it may end its movement overlapping characters and objects. Every space its Size 4 footprint sweeps along its path is graded flat: cell terrain and edge terrain (walls, low walls, cover) in that path are erased. Anything spawned in that path — character or object alike — takes 2d6 kinetic damage and is knocked back 2 spaces; anything still under the rig after that is moved to the nearest free space clear of it (away from the rig where there is a choice), or stays put if there is none. Map features its footprint sweeps over (trees, fallen trunks, horsetail stands, hauler wrecks) are no obstacle to it: they are flattened and removed from the map, leaving nothing behind.",
+    "tags": [{ "id": "tg_indestructible" }]
+  },
+  {
+    "id": "npcf_reinforced_chassis",
+    "name": "Reinforced Chassis",
+    "type": "Trait",
+    "effect": "Ablative plate over an industrial fusion plant. The rig has no heat track and does not overheat; it runs until it is broken. It is tough, but it is not invulnerable — if it is destroyed, the landing site is not getting flattened today.",
+    "tags": []
+  },
+  {
+    "id": "npcf_unarmed_plant",
+    "name": "Unarmed",
+    "type": "Trait",
+    "effect": "The rig mounts no weapons whatsoever. Its only offense is the blade on its front and the mass behind it — see Terraforming Treads. It cannot make attacks.",
+    "tags": []
+  }
+]

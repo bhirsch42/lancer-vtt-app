@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "saveCheckBonus": -1,
+        "saveScope": {
+          "stat": "hull"
+        }
+      }
+    }
+  ],
+  "id": "dusk_wing_fragile"
+}

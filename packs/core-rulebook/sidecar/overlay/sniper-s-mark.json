@@ -1,0 +1,52 @@
+{
+  "effects": [
+    {
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Prone",
+              "who": "target"
+            }
+          },
+          {
+            "op": "has_status",
+            "source": {
+              "actor": "attacker"
+            },
+            "status": "Sniper's Mark",
+            "who": "target"
+          }
+        ]
+      },
+      "kind": "modifier",
+      "match": {
+        "actionId": "npcf_anti_materiel_rifle_sniper",
+        "cover": "none",
+        "family": "attack"
+      },
+      "mod": {
+        "substituteStructureDamage": true
+      }
+    },
+    {
+      "activation": "free",
+      "effect": [
+        {
+          "op": "add_status",
+          "status": "Prone",
+          "target": "self",
+          "until": {
+            "kind": "until_removed"
+          }
+        }
+      ],
+      "kind": "action",
+      "name": "Drop Prone"
+    }
+  ],
+  "id": "Sniper's Mark"
+}

@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "kind": "modifier",
+      "mod": {
+        "resistance": "all"
+      }
+    },
+    {
+      "effect": [
+        {
+          "op": "split_pending_damage"
+        }
+      ],
+      "kind": "triggered",
+      "on": "damage"
+    }
+  ],
+  "id": "Argonaut Shield"
+}

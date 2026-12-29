@@ -1,0 +1,52 @@
+{
+  "effects": [
+    {
+      "activation": "full",
+      "condition": {
+        "op": "and",
+        "preds": [
+          {
+            "capability": "downAndOut",
+            "op": "has_capability",
+            "who": "target"
+          },
+          {
+            "op": "not",
+            "pred": {
+              "op": "has_status",
+              "status": "Down and Out",
+              "who": "target"
+            }
+          },
+          {
+            "op": "or",
+            "preds": [
+              {
+                "op": "target_is",
+                "who": "self"
+              },
+              {
+                "op": "adjacent_to",
+                "relativeTo": "target",
+                "who": "self"
+              }
+            ]
+          }
+        ]
+      },
+      "effect": [
+        {
+          "amount": {
+            "mult": 0.5,
+            "stat": "maxHp",
+            "who": "target"
+          },
+          "op": "heal",
+          "target": "target"
+        }
+      ],
+      "kind": "action"
+    }
+  ],
+  "id": "pg_patch"
+}
